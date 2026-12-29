@@ -83,6 +83,10 @@ const go=n=>{document.documentElement.classList.toggle('atras',n<step);const f=(
 function title(h,p){main.append(el('h1','',h));if(p)main.append(el('p','',p))}
 function card(top,big,bottom,on,pick){const b=el('button','card'+(on?' on':''));b.type='button';if(top)b.append(el('small','',top));b.append(el('b','',big));if(bottom)b.append(el('small','',bottom));b.onclick=pick;return b}
 const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+// días en que el local no abre; el servidor usa la misma lista y también los rechaza
+let cerrado={fechas:[],diasDeLaSemana:[]};
+const verCerrado=fetch('cerrado.json',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()).then(j=>{cerrado=j}).catch(()=>{});
+const estaCerrado=d=>cerrado.fechas.includes(iso(d))||cerrado.diasDeLaSemana.includes(d.getDay());
 // sectores con lugar por horario; null si no se sabe: se muestra todo y decide la confirmación
 let lugares=null;
 async function verLugares(){
@@ -107,7 +111,7 @@ const steps=[
   f.onsubmit=e=>{e.preventDefault();const n=Number(i.value);i.setCustomValidity(!Number.isInteger(n)||n<1?'Escribí cuántas personas son.':n<MIN?'Reservamos a partir de '+MIN+' personas. Si son menos, pueden venir sin reserva.':n>MAX?'Para más de '+MAX+' personas escribinos por WhatsApp.':'');if(i.reportValidity()){R.people=n;go(1)}};
   main.append(g,f);
  },
- ()=>{title('¿Qué día?');const g=el('div','grid three');for(let i=0;i<15;i++){const d=new Date();d.setDate(d.getDate()+i);g.append(card(i?day(d):'Hoy',String(d.getDate()),month(d),R.date&&R.date.toDateString()===d.toDateString(),async()=>{R.date=d;R.time=null;g.style.pointerEvents='none';await verLugares();go(2)}))}main.append(g)},
+ ()=>{title('¿Qué día?');const g=el('div','grid three');for(let i=0;i<15;i++){const d=new Date();d.setDate(d.getDate()+i);const no=estaCerrado(d),b=card(i?day(d):'Hoy',String(d.getDate()),no?'cerrado':month(d),R.date&&R.date.toDateString()===d.toDateString(),async()=>{R.date=d;R.time=null;g.style.pointerEvents='none';await verLugares();go(2)});b.disabled=no;g.append(b)}main.append(g)},
  ()=>{title('¿A qué hora?');const g=el('div','grid three'),now=new Date(),today=R.date.toDateString()===now.toDateString();const free=TIMES.filter(t=>{if(!today)return true;const [h,m]=t.split(':').map(Number);return h*60+m>now.getHours()*60+now.getMinutes()});for(const t of free){const hay=hayLugar(t),b=card('',t,hay?'':'Completo',R.time===t,()=>{R.time=t;go(3)});b.disabled=!hay;g.append(b)}main.append(g);if(!free.some(t=>hayLugar(t)))main.append(el('p','nota','No quedan mesas para '+R.people+' ese día.'),primary('Elegir otro día',()=>go(1)))},
  ()=>{title('¿Dónde?');const g=el('div','grid');for(const [name,src] of [['Salón','photos/local-barra.jpg'],['Vereda','photos/local-vereda.jpg']]){const b=el('button','card photo'+(R.room===name?' on':''));b.type='button';const i=el('img');i.src=src;i.alt='';b.disabled=!hayLugar(R.time,name);b.append(i,el('span','',name+(b.disabled?' · completo':'')));b.onclick=()=>{R.room=name;go(4)};g.append(b)}main.append(g,primary('Sin preferencia',()=>{R.room='Sin preferencia';go(4)}))},
  ()=>{title('Tus datos');const f=el('form'),field=(label,key,type,auto,required)=>{const l=el('label','',label),i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type;else i.rows=2;i.name=key;i.autocomplete=auto;if(key==='phone'){i.pattern='(\\D*\\d){8,}\\D*';i.maxLength=30;i.title='Ingresá tu número con característica (al menos 8 dígitos)'}i.required=required;i.value=R[key];i.oninput=()=>R[key]=i.value;l.append(i);f.append(l)};field('Nombre y apellido','name','text','name',true);field('Teléfono','phone','tel','tel',true);field('Mail','email','email','email',true);field('Comentarios','note','area','off',false);const b=el('button','go','Revisar reserva');f.append(b);f.onsubmit=e=>{e.preventDefault();if(R.name.trim()&&R.phone.trim())go(5)};main.append(f)},
@@ -142,6 +146,7 @@ function chips(){const c=el('div','chips');if(step>0&&step<5){c.append(el('span'
 function draw(){main.replaceChildren();chips();steps[step]();document.querySelector('#bar').style.width=(step+1)/steps.length*100+'%';document.querySelector('footer').hidden=step===6}
 document.querySelector('#back').onclick=()=>step?go(step-1):location.href='demo/index.html#/club';
 draw();
+verCerrado.then(()=>{if(step===1)draw()});
 </script>
 </body>
 </html>

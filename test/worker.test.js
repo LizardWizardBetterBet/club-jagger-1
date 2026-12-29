@@ -84,6 +84,17 @@ test('horarios y carta salen de la copia', async () => {
   assert.deepEqual(await r.json(), { horarios: { '22:30': ['Salón'] } });
 });
 
+test('un día cerrado no toma reservas ni consultas', async () => {
+  const date = '2026-12-31';
+  await pc({ copias: { lugares: { [date]: { '22:30': { Salón: 8, Vereda: 8 } } } } });
+  assert.deepEqual(await (await get(`/jagger/horarios?fecha=${date}&personas=5`)).json(), { horarios: { '22:30': [] } });
+  for (const [ruta, people] of [['reservar', 5], ['evento', 12]]) {
+    const r = await post('/jagger/' + ruta, { ...reserva, date, people });
+    assert.equal(r.status, 400);
+    assert.match((await r.json()).error, /cerrado/);
+  }
+});
+
 test('solo entra lo que está en la lista, con datos y con código', async () => {
   assert.equal(await (await get('/jagger/mozo')).status, 404);
   assert.equal((await get('/jagger/reservar')).status, 405);
