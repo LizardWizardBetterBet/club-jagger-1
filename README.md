@@ -7,7 +7,7 @@ Acá vive solo lo que se publica en Cloudflare. El sistema (Odoo + PostgreSQL) c
 
 ## Deploy
 
-Workers Builds, rama `main`, sin build command, deploy command `npx wrangler deploy`, root `/`.
+Workers Builds conectado a este repo, rama `main`, sin build command, deploy command `npx wrangler deploy`, root `/`.
 
 ## Conectar las reservas
 
