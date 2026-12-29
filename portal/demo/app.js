@@ -837,6 +837,7 @@ function viewStaff(sec) {
   return `<div class="staff"><nav class="rail" aria-label="Secciones"><span class="mark">${ic('chef')}</span><span class="wm">nova</span>${nav}<span class="sp"></span><button class="navb" data-act="reset">${ic('refresh')}Reiniciar</button><button class="navb" data-act="go" data-v="#/">${ic('home')}Salir</button></nav>
     <div class="main"><div class="topbar"><img class="club" src="../carta-logo.png" alt="Club Jagger"><h1>${cur.t}</h1><span class="spacer"></span>
       ${S.cash.open ? `<span class="tag ok"><span class="dot"></span>Caja abierta</span>` : `<span class="tag bad">${ic('lock')} Caja cerrada</span>`}
+      <span class="nova-firma">${ic('chef')}<b>nova</b></span>
       <span class="date">${cap(DOWL[n.getDay()])} ${n.getDate()} ${MON[n.getMonth()]}</span><span class="clk" data-clock></span></div>
       <div class="content ${fill ? 'fill' : ''} ${sec === 'cocina' || sec === 'barra' ? 'kdsv' : ''}">${body}</div></div>
     <nav class="bottombar" aria-label="Secciones">${nav}</nav></div>`;
@@ -1104,7 +1105,7 @@ function refreshPOS(keepScroll = true) {
 let pay = {table:null, method:null, arca:'Consumidor Final', arcaNote:'', done:null};
 function payHTML() {
   if (pay.done) { const d = pay.done; return `${mhead('Mesa cobrada y facturada', `${tname(d.tableId)} · ${d.method}`)}<div class="receipt">${d.lines.map(l => `<div class="r"><span>${l.qty} × ${esc(l.name)}</span><span>${$$(l.price * l.qty)}</span></div>`).join('')}<div class="r t"><span>Total</span><span>${$$(d.total)}</span></div></div>
-    <div class="resbox" style="background:#f3ecf1;color:#4f3247;margin:12px 0 0">${ic('receipt')}<div><b>Comprobante ARCA (demo): ${esc(d.arca)} · ${esc(d.arcaNum)}</b><div style="font-size:13px">CAE simulado: ${esc(d.arcaCae)}${d.arcaNote ? ` · ${esc(d.arcaNote)}` : ''}</div></div></div>
+    <div class="resbox" style="background:var(--violetSoft);color:var(--violetInk);margin:12px 0 0">${ic('receipt')}<div><b>Comprobante ARCA (demo): ${esc(d.arca)} · ${esc(d.arcaNum)}</b><div style="font-size:13px">CAE simulado: ${esc(d.arcaCae)}${d.arcaNote ? ` · ${esc(d.arcaNote)}` : ''}</div></div></div>
     <div class="resbox" style="background:var(--violetSoft);color:var(--violetInk)">${ic('star')}<div><b>+${d.points} puntos Jagger</b><div style="font-size:13px">Se suman si el cliente deja su celular.</div></div></div>
     <button class="btn primary lg block" data-act="closeModal">${ic('check')} Listo, mesa libre</button>`; }
   const a = acct(pay.table);
