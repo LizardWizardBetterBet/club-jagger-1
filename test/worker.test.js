@@ -22,7 +22,7 @@ const post = (ruta, datos, headers = { 'cf-connecting-ip': `10.0.0.${++visitante
   w.fetch('http://web.example' + ruta, { method: 'POST', body: typeof datos === 'string' ? datos : JSON.stringify(datos), headers });
 const get = (ruta) => w.fetch('http://web.example' + ruta);
 const pc = async (datos = {}) => (await post('/jagger/pc', datos, { authorization: `Bearer ${CODIGO}` })).json();
-const reserva = { name: 'Prueba', phone: '3489000000', date: '2027-01-08', time: '22:30', people: 5, room: 'Vereda' };
+const reserva = { name: 'Prueba', phone: '3489000000', date: '2027-01-08', time: '21:30', people: 5, room: 'Vereda' };
 async function recoger() {
   for (let i = 0; i < 50; i++) {
     const { pedidos } = await pc();
@@ -38,7 +38,7 @@ test('antes de conectar la PC por primera vez no se acepta nada', async () => {
 });
 
 test('con la PC apagada la reserva queda guardada y se entrega después', async () => {
-  await pc({ copias: { lugares: { '2027-01-08': { '22:30': { Salón: 8, Vereda: 5 } } } } });
+  await pc({ copias: { lugares: { '2027-01-08': { '21:30': { Salón: 8, Vereda: 5 } } } } });
   assert.equal((await get('/jagger/carta')).status, 503);
   await new Promise((r) => setTimeout(r, 30500)); // pasado este rato el buzón da la PC por apagada
   assert.equal((await post('/jagger/reservar', { ...reserva, people: 6 })).status, 409, 'la copia ya dice que no entra');
@@ -62,6 +62,13 @@ test('con PC: la web recibe la mesa en el momento', async () => {
   assert.deepEqual(await r.json(), { mesa: '101', sector: 'Vereda' });
 });
 
+test('por la web no se reserva después de las 21:30', async () => {
+  for (const time of ['22:00', '22:30', '23:00']) {
+    assert.equal((await post('/jagger/reservar', { ...reserva, time })).status, 400, time);
+  }
+  assert.equal((await pc()).pedidos.length, 0, 'no llega a la PC');
+});
+
 test('el rechazo de la PC llega a la web', async () => {
   const pedido = post('/jagger/reservar', reserva);
   const [p] = await recoger();
@@ -79,16 +86,16 @@ test('si la PC rechaza tarde, el pedido vuelve marcado como demorado', async () 
 });
 
 test('horarios y carta salen de la copia', async () => {
-  await pc({ copias: { carta: [{ name: 'Pizza' }], lugares: { '2027-01-08': { '22:30': { Salón: 8, Vereda: 4 } } } } });
+  await pc({ copias: { carta: [{ name: 'Pizza' }], lugares: { '2027-01-08': { '21:30': { Salón: 8, Vereda: 4 } } } } });
   assert.deepEqual(await (await get('/jagger/carta')).json(), [{ name: 'Pizza' }]);
   const r = await get('/jagger/horarios?fecha=2027-01-08&personas=6');
-  assert.deepEqual(await r.json(), { horarios: { '22:30': ['Salón'] } });
+  assert.deepEqual(await r.json(), { horarios: { '21:30': ['Salón'] } });
 });
 
 test('un día cerrado no toma reservas ni consultas', async () => {
   const date = '2026-12-31';
-  await pc({ copias: { lugares: { [date]: { '22:30': { Salón: 8, Vereda: 8 } } } } });
-  assert.deepEqual(await (await get(`/jagger/horarios?fecha=${date}&personas=5`)).json(), { horarios: { '22:30': [] } });
+  await pc({ copias: { lugares: { [date]: { '21:30': { Salón: 8, Vereda: 8 } } } } });
+  assert.deepEqual(await (await get(`/jagger/horarios?fecha=${date}&personas=5`)).json(), { horarios: { '21:30': [] } });
   for (const [ruta, people] of [['reservar', 5], ['evento', 12]]) {
     const r = await post('/jagger/' + ruta, { ...reserva, date, people });
     assert.equal(r.status, 400);
