@@ -885,7 +885,7 @@ function staffKDS(st) {
   ];
   return `<div class="kds">${cols.map(c => {
       const list = tk.filter(x => x.status === c.s);
-      return `<section class="kcol">
+      return `<section class="kcol k-${c.s} ${list.length ? '' : 'vacia'}">
         <header class="kh"><span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span></header>
         <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}">
           <div class="kth">
@@ -896,7 +896,7 @@ function staffKDS(st) {
           <ul>${x.items.map(i => `<li><span class="q">${i.qty}×</span><div class="ki"><b>${esc(i.name)}</b>${i.note ? `<span class="k-note">${esc(i.note)}</span>` : ''}</div></li>`).join('')}</ul>
           <div class="ka"><button class="kbtn ${c.b}" data-act="advance" data-st="${st}" data-key="${esc(x.key)}">${ic(c.ni)} ${c.next}</button></div>
         </article>`).join('')
-        : `<div class="kempty"><p>Libre</p></div>`}</div>
+        : `<p class="kvacio">Sin pedidos</p>`}</div>
       </section>`;
     }).join('')}</div>`;
 }
