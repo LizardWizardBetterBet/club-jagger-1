@@ -4,9 +4,10 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./portal", "binding": "ASSETS", "run_worker_first": ["/jagger/*"] },
-  // ORIGEN (dirección del túnel) se carga desde el panel; esto evita que un deploy la borre.
+  "durable_objects": { "bindings": [{ "name": "BUZON", "class_name": "Buzon" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Buzon"] }],
+  // Huella (SHA-256) del código que usa la PC del local. El código no va al repo; para cambiarlo, ver README.
+  "vars": { "HUELLA_PC": "7614388276c3180678fc0659d514e193712fb8c353f2089993a88125293399e2" },
   "keep_vars": true,
-  // Las ramas que no son main se compilan con "wrangler preview", que exige este bloque.
-  "previews": {},
   "observability": { "enabled": true }
 }

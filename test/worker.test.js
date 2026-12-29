@@ -1,45 +1,97 @@
-import { test } from 'node:test';
+// Corre el Worker de verdad (workerd) con un buzón vacío y hace de web y de PC.
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import worker from '../src/worker.js';
+import { createHash } from 'node:crypto';
+import { unstable_startWorker } from 'wrangler';
 
-const env = (ORIGEN) => ({ ORIGEN, ASSETS: { fetch: async () => new Response('web') } });
-const pedir = (ruta, opciones, origen = 'https://tunel.example') =>
-  worker.fetch(new Request('https://web.example' + ruta, opciones), env(origen));
-const conSistema = (t, respuesta) => t.mock.method(globalThis, 'fetch', async () => respuesta());
-const reserva = { method: 'POST', body: '{"name":"Prueba"}' };
+const CODIGO = 'PRUEBA';
+let w;
+before(async () => {
+  w = await unstable_startWorker({
+    config: 'wrangler.jsonc',
+    bindings: { HUELLA_PC: { type: 'plain_text', value: createHash('sha256').update(CODIGO).digest('hex') } },
+    dev: { persist: false, server: { port: 0 }, inspector: false, logLevel: 'error' },
+  });
+  await w.ready;
+});
+after(() => w.dispose());
 
-test('lo que no es /jagger sale de la web', async () => {
-  assert.equal(await (await pedir('/carta')).text(), 'web');
+let visitante = 0;
+const post = (ruta, datos, headers = { 'cf-connecting-ip': `10.0.0.${++visitante}` }) =>
+  w.fetch('http://web.example' + ruta, { method: 'POST', body: typeof datos === 'string' ? datos : JSON.stringify(datos), headers });
+const get = (ruta) => w.fetch('http://web.example' + ruta);
+const pc = async (datos = {}) => (await post('/jagger/pc', datos, { authorization: `Bearer ${CODIGO}` })).json();
+const reserva = { name: 'Prueba', phone: '3489000000', date: '2027-01-08', time: '22:30', people: 4, room: 'Vereda' };
+async function recoger() {
+  for (let i = 0; i < 50; i++) {
+    const { pedidos } = await pc();
+    if (pedidos.length) return pedidos;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  assert.fail('no llegó ningún pedido');
+}
+
+test('antes de conectar la PC por primera vez no se acepta nada', async () => {
+  assert.equal((await post('/jagger/reservar', reserva)).status, 503);
+  assert.equal((await pc()).pedidos.length, 0);
 });
 
-test('la reserva llega al sistema sin cookies ni encabezados del visitante', async (t) => {
-  const m = conSistema(t, () => Response.json({ mesa: 4 }, { headers: { 'set-cookie': 'a=1' } }));
-  const r = await pedir('/jagger/reservar', { ...reserva, headers: { cookie: 'x=1' } });
-  assert.deepEqual(await r.json(), { mesa: 4 });
-  assert.equal(r.headers.get('set-cookie'), null);
-  const [url, opciones] = m.mock.calls[0].arguments;
-  assert.equal(String(url), 'https://tunel.example/jagger/reservar');
-  assert.equal(opciones.headers, undefined);
+test('con la PC apagada la reserva queda guardada y se entrega después', async () => {
+  await pc({ copias: { lugares: { '2027-01-08': { '22:30': { Salón: 8, Vereda: 4 } } } } });
+  assert.equal((await get('/jagger/carta')).status, 503);
+  await new Promise((r) => setTimeout(r, 30500)); // pasado este rato el buzón da la PC por apagada
+  assert.equal((await post('/jagger/reservar', { ...reserva, people: 6 })).status, 409, 'la copia ya dice que no entra');
+  const r = await post('/jagger/reservar', reserva);
+  assert.equal(r.status, 202);
+  assert.deepEqual(await r.json(), { pendiente: true });
+  const [p] = (await pc()).pedidos;
+  assert.deepEqual([p.ruta, p.datos, p.demorado], ['/jagger/reservar', reserva, true]);
+  assert.equal((await pc()).pedidos.length, 1, 'se repite hasta que la PC contesta');
+  assert.equal((await pc({ respuestas: [{ id: p.id, estado: 200, cuerpo: {}, demorado: true }] })).pedidos.length, 0);
 });
 
-test('rutas y métodos fuera de la lista no se reenvían', async (t) => {
-  const m = conSistema(t, () => Response.json({}));
-  assert.equal((await pedir('/jagger/mozo', reserva)).status, 404);
-  assert.equal((await pedir('/jagger/constructor')).status, 404);
-  assert.equal((await pedir('/jagger/reservar')).status, 405);
-  assert.equal((await pedir('/jagger/evento', { method: 'POST', body: 'a'.repeat(5000) })).status, 413);
-  assert.equal(m.mock.callCount(), 0);
+test('con PC: la web recibe la mesa en el momento', async () => {
+  await pc();
+  const pedido = post('/jagger/reservar', reserva);
+  const [p] = await recoger();
+  assert.equal(p.demorado, false);
+  await pc({ respuestas: [{ id: p.id, estado: 200, cuerpo: { mesa: '101', sector: 'Vereda' } }] });
+  const r = await pedido;
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { mesa: '101', sector: 'Vereda' });
 });
 
-test('sin túnel, con el sistema caído o con una página de error responde 503', async (t) => {
-  assert.equal((await pedir('/jagger/carta', {}, '')).status, 503);
-  const m = conSistema(t, () => new Response('<html>', { headers: { 'content-type': 'text/html' } }));
-  assert.equal((await pedir('/jagger/carta')).status, 503);
-  m.mock.mockImplementation(async () => { throw new Error('caído'); });
-  assert.equal((await pedir('/jagger/carta')).status, 503);
+test('el rechazo de la PC llega a la web', async () => {
+  const pedido = post('/jagger/reservar', reserva);
+  const [p] = await recoger();
+  await pc({ respuestas: [{ id: p.id, estado: 409, cuerpo: { error: 'Lleno' } }] });
+  assert.equal((await pedido).status, 409);
 });
 
-test('los rechazos del sistema llegan a la web', async (t) => {
-  conSistema(t, () => Response.json({ error: 'No quedan mesas en ese horario.' }, { status: 409 }));
-  assert.equal((await pedir('/jagger/reservar', reserva)).status, 409);
+test('si la PC rechaza tarde, el pedido vuelve marcado como demorado', async () => {
+  const pedido = post('/jagger/reservar', reserva);
+  const [p] = await recoger();
+  assert.equal((await pedido).status, 202);
+  const { pedidos } = await pc({ respuestas: [{ id: p.id, estado: 409, cuerpo: {}, demorado: false }] });
+  assert.deepEqual([pedidos[0].id, pedidos[0].demorado], [p.id, true]);
+  assert.equal((await pc({ respuestas: [{ id: p.id, estado: 409, cuerpo: {}, demorado: true }] })).pedidos.length, 0);
+});
+
+test('horarios y carta salen de la copia', async () => {
+  await pc({ copias: { carta: [{ name: 'Pizza' }], lugares: { '2027-01-08': { '22:30': { Salón: 8, Vereda: 4 } } } } });
+  assert.deepEqual(await (await get('/jagger/carta')).json(), [{ name: 'Pizza' }]);
+  const r = await get('/jagger/horarios?fecha=2027-01-08&personas=6');
+  assert.deepEqual(await r.json(), { horarios: { '22:30': ['Salón'] } });
+});
+
+test('solo entra lo que está en la lista, con datos y con código', async () => {
+  assert.equal(await (await get('/jagger/mozo')).status, 404);
+  assert.equal((await get('/jagger/reservar')).status, 405);
+  assert.equal((await get('/jagger/constructor')).status, 404);
+  assert.equal((await post('/jagger/reservar', 'no es json')).status, 400);
+  assert.equal((await post('/jagger/reservar', { ...reserva, name: '' })).status, 400);
+  assert.equal((await post('/jagger/evento', 'a'.repeat(5000))).status, 413);
+  assert.equal((await post('/jagger/pc', {}, {})).status, 401);
+  assert.equal((await post('/jagger/pc', {}, { authorization: 'Bearer otro' })).status, 401);
+  assert.equal((await get('/reservar')).status, 200);
 });

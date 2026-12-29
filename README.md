@@ -3,18 +3,24 @@
 Acá vive solo lo que se publica en Cloudflare. El sistema (Odoo + PostgreSQL) corre en la PC del local y no está en este repo.
 
 - `portal/`: la web, estática y sin build.
-- `src/worker.js`: reenvía `/jagger/carta`, `/jagger/reservar` y `/jagger/evento` al sistema. Cualquier otra ruta `/jagger/*` devuelve 404.
+- `src/worker.js`: atiende las rutas públicas (`/jagger/carta`, `/jagger/horarios`, `/jagger/reservar`, `/jagger/evento`) y la de la PC (`/jagger/pc`, con código). Cualquier otra ruta `/jagger/*` devuelve 404.
+- `src/buzon.js`: el buzón (Durable Object con SQLite, entra en el plan gratis) donde la web deja los pedidos y la PC los recoge.
 
 ## Deploy
 
 Workers Builds conectado a este repo, rama `main`, sin build command, deploy command `npx wrangler deploy`, root `/`.
 
-## Conectar las reservas
+## Cómo se conectan las reservas
 
-1. En la PC del local, levantar un Cloudflare Tunnel hacia `http://localhost:8069` que publique **solo** `^/jagger/(carta|reservar|evento)$`. Todo lo demás (caja y administración) tiene que quedar cerrado.
-2. En el Worker, Settings > Variables: crear `ORIGEN` con la dirección del túnel (`https://...`).
+La PC del local no se publica en internet ni abre puertos: pregunta al buzón cada 3 segundos, se lleva los pedidos, los carga en el sistema y devuelve la mesa. También sube, cuando cambian, la carta y los lugares libres.
 
-Sin `ORIGEN`, o con la PC apagada, la carta muestra `portal/menu.json` y la reserva ofrece WhatsApp.
+- PC prendida: el cliente ve su mesa en el momento.
+- PC apagada: el cliente ve "Recibimos tu pedido" y la reserva entra al prenderla. Si ya no hay lugar, al local le llega el aviso para llamar.
+- PC nunca conectada: la reserva ofrece WhatsApp y la carta muestra `portal/menu.json`.
+
+En la PC: ícono "Club Jagger - Web", pegar el código y tocar "Conectar". El programa de la PC está en `ratwaredev/club-jagger` (`puente-impresora/nube.py`).
+
+El código no está en el repo: `HUELLA_PC` en `wrangler.jsonc` es su SHA-256 (sin guiones, en mayúsculas). Para cambiarlo, generar uno al azar de 20 letras, poner su huella ahí y cargarlo en la PC.
 
 ## Probar
 
