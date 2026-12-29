@@ -28,7 +28,6 @@ h1,h2,h3,p{margin:0}
 
 /* Botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 20px;border-radius:14px;font-weight:700;font-size:16px;background:var(--surface);border:1.5px solid var(--line2);color:var(--ink);transition:transform .1s,background .15s;user-select:none;white-space:nowrap}
-.btn:active{transform:scale(.97)}
 .btn svg.i{font-size:22px}
 .btn.primary{background:var(--violet);border-color:var(--violet);color:var(--onAccent)}
 .btn.primary:active{background:var(--violet2)}
@@ -74,7 +73,6 @@ h1,h2,h3,p{margin:0}
 .landing .lead{font-size:18px;color:var(--ink2);max-width:52ch}
 .tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
 .tile{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:var(--r2);background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);min-height:220px;transition:transform .15s,border-color .15s}
-.tile:active{transform:scale(.98)}
 .tile:hover{border-color:var(--violet)}
 .tile .ico{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:var(--violetSoft);color:var(--violet)}
 .tile h2{font-size:23px;letter-spacing:-.02em}
@@ -972,6 +970,8 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .sale>*{animation:bajar .2s forwards!important}
 @keyframes irse{to{opacity:0}}
 @keyframes bajar{to{transform:translateY(40px)}}
+@media (max-width:899px){.sheet-bg.sale>*{animation-name:caer!important}}
+@keyframes caer{to{transform:translateY(100%)}}
 .plan .t.picked .s{animation:pop .3s;transform-box:fill-box;transform-origin:center}
 .rsum{animation:fade .25s}
 

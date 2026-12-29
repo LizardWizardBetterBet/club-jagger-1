@@ -30,6 +30,15 @@ document.addEventListener('click', e => {
   if (e.target.closest?.('[data-act=cartAdd],[data-act=cartSub],[data-act=posAdd],[data-act=sendOrder],[data-act=resConfirm],[data-act=payConfirm],[data-act=callWaiter],[data-act=advance],main .item')) navigator.vibrate?.(8);
 });
 
+/* ---------- Computadora: la rueda del mouse también mueve las filas de costado ---------- */
+document.addEventListener('wheel', e => {
+  const fila = e.target.closest?.('.tabs,.chips-x,.hscroll,.pnav');
+  if (!fila || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || fila.scrollWidth <= fila.clientWidth) return;
+  const antes = fila.scrollLeft;
+  fila.scrollLeft += e.deltaY;
+  if (fila.scrollLeft !== antes) e.preventDefault(); // en la punta, la página sigue bajando
+}, {passive: false});
+
 /* ---------- Arrastrar para cerrar: hojas hacia abajo, menú lateral hacia la izquierda ---------- */
 let drag = null;
 document.addEventListener('touchstart', e => {

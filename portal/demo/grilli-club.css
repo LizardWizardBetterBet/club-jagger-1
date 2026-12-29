@@ -146,7 +146,6 @@
 .gc-btn:hover::before { transform: translateY(0); }
 .gc-btn:hover { color: #0c0b0a; }
 .gc-btn:focus-visible { outline: 2px solid var(--gc-gold-hi); outline-offset: 3px; }
-.gc-btn:active { transform: scale(.98); }
 
 .gc-btn.solid {
   background: var(--gc-gold);

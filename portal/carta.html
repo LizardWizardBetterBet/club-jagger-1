@@ -69,7 +69,7 @@ dialog[open]{animation:subir .3s cubic-bezier(.2,.8,.2,1)}
 <body>
 <header><img class="cover" src="photos/local-mural.jpg" alt=""><a href="demo/index.html#/club" aria-label="Volver">‹</a><img class="logo" src="logo-blanco.png" alt="Club Jagger"></header>
 <nav><div class="tabs" id="tabs" aria-label="Categorías"></div></nav>
-<div class="find"><input id="search" type="search" placeholder="Buscar en la carta" aria-label="Buscar en la carta"></div>
+<div class="find"><input id="search" type="search" enterkeyhint="search" placeholder="Buscar en la carta" aria-label="Buscar en la carta"></div>
 <main id="menu"></main>
 <button class="bar" id="bar" type="button" hidden></button>
 <dialog id="dlg" aria-label="Tu pedido"><h2>Tu pedido</h2><div id="list"></div><p class="total"><span>Total</span><span id="total"></span></p><div class="acts"><button type="button" id="empty">Vaciar</button><button type="button" id="close">Seguir viendo</button></div></dialog>
@@ -124,7 +124,14 @@ function sync(){
     if(s.textContent!==String(n)){s.textContent=n;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.animate([{scale:1},{scale:1.35},{scale:1}],{duration:260})}
   }
 }
-bar.onclick=()=>dlg.showModal();$('#close').onclick=()=>dlg.close();$('#empty').onclick=()=>{basket.clear();sync()};
+bar.onclick=()=>dlg.showModal();// sale por donde entró
+function cerrar(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return dlg.close();
+  const a=dlg.animate([{translate:'0 0',opacity:1},{translate:'0 60%',opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  a.onfinish=()=>{dlg.close();a.cancel()};
+}
+$('#close').onclick=cerrar;
+dlg.addEventListener('cancel',e=>{e.preventDefault();cerrar()});$('#empty').onclick=()=>{basket.clear();sync()};
 function mark(){
   const secs=[...menu.querySelectorAll('section')];if(!secs.length)return;
   const s=[...secs].reverse().find(s=>s.getBoundingClientRect().top<=120)||secs[0];

@@ -831,7 +831,7 @@ function viewStaff(sec) {
   if (!SECTIONS.some(s => s.k === sec)) sec = 'salon';
   const badge = {cocina: stationTickets('cocina').filter(t => t.status === 'pendiente').length, barra: stationTickets('barra').filter(t => t.status === 'pendiente').length, salon: S.calls.length};
   const cur = SECTIONS.find(s => s.k === sec), n = new Date();
-  const nav = SECTIONS.map(s => `<button class="navb ${s.k === sec ? 'on' : ''}" data-act="go" data-v="#/personal/${s.k}">${ic(s.i)}${s.t}${badge[s.k] ? `<span class="badge">${badge[s.k]}</span>` : ''}</button>`).join('');
+  const nav = SECTIONS.map(s => `<button class="navb ${s.k === sec ? 'on' : ''}" title="${s.t} (tecla ${SECTIONS.indexOf(s) + 1})" data-act="go" data-v="#/personal/${s.k}">${ic(s.i)}${s.t}${badge[s.k] ? `<span class="badge">${badge[s.k]}</span>` : ''}</button>`).join('');
   const body = {salon:staffSalon, cocina:() => staffKDS('cocina'), barra:() => staffKDS('barra'), reservas:staffReservas, caja:staffCaja}[sec]();
   const fill = ['salon','cocina','barra'].includes(sec);
   return `<div class="staff"><nav class="rail" aria-label="Secciones"><span class="mark">${ic('chef')}</span><span class="wm">nova</span>${nav}<span class="sp"></span><button class="navb" data-act="reset">${ic('refresh')}Reiniciar</button><button class="navb" data-act="go" data-v="#/">${ic('home')}Salir</button></nav>
@@ -1147,13 +1147,27 @@ function readEvForm() {
   if (g('#evNotes')) ui.ev.notes = g('#evNotes').value;
 }
 
+// anima la salida de una capa y recién después la saca
+function salida(capas, listo) {
+  const vivas = capas.filter(([el]) => el && !el.dataset.saliendo);
+  if (!vivas.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return listo();
+  const anims = vivas.map(([el, hasta]) => { el.dataset.saliendo = '1'; el.style.pointerEvents = 'none'; return el.animate([hasta], {duration:220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}); });
+  anims[0].onfinish = () => { listo(); anims.forEach(a => a.cancel()); };
+}
+
 const A = {
   go: d => { location.hash = d.v; },
   goEventos: () => { location.hash = '#/club'; setTimeout(() => document.getElementById('eventos')?.scrollIntoView({behavior:'smooth'}), 180); },
   clubScroll: d => { ui.drawer = false; if (route.name !== 'club') { location.hash = '#/club'; setTimeout(() => document.getElementById(d.v)?.scrollIntoView({behavior:'smooth'}), 160); } else { render(); document.getElementById(d.v)?.scrollIntoView({behavior:'smooth'}); } },
-  clubDrawer: d => { ui.drawer = d.v === '1'; render(); },
+  clubDrawer: d => {
+    const panel = $('.gc-drawer');
+    // si ya se arrastró afuera, no se vuelve a animar
+    if (d.v === '1' || !panel || panel.getBoundingClientRect().right <= 1) { ui.drawer = d.v === '1'; render(); return; }
+    salida([[panel, {translate:'-100% 0'}], [$('.gc-drawer-bg'), {opacity:0}]], () => { ui.drawer = false; render(); });
+  },
   clubLB: d => { ui.lightbox = {src:d.src, cap:d.cap || ''}; render(); },
-  clubLBClose: () => { ui.lightbox = null; render(); },
+  clubLBClose: () => salida([[$('.gc-lightbox'), {opacity:0}]], () => { ui.lightbox = null; render(); }),
   evMark: d => { const ev = (S.events || []).find(x => x.id === d.id); if (ev) ev.status = 'contactado'; commit(); toast('Consulta marcada como contactada'); },
   evDel: d => { if (!confirm('¿Eliminar esta consulta de evento?')) return; S.events = (S.events || []).filter(x => x.id !== d.id); commit(); toast('Consulta eliminada', 'x'); },
   savePtsPhone: () => { const inp = $('#ptsPhone'); if (inp) ui.mesa.ptsPhone = inp.value.trim(); if (ui.mesa.ptsPhone.replace(/\D/g, '').length < 6) { toast('Ingresá un celular válido', 'alert'); return; } ui.mesa.ptsSaved = true; render(); toast('Celular guardado para sumar puntos', 'star'); },
@@ -1299,6 +1313,16 @@ document.addEventListener('click', e => {
   fn(el.dataset, el);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); if (ui.lightbox) { ui.lightbox = null; render(); } if (ui.drawer) { ui.drawer = false; render(); } } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g.t')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles:true})); } });
+/* Computadora: 1-5 cambia de sección, / busca en la carta del mozo, flechas pasan de foto */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select')) return;
+  if (ui.lightbox && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const i = CLUB_GALLERY.findIndex(g => g.src === ui.lightbox.src), g = CLUB_GALLERY[(i + (e.key === 'ArrowRight' ? 1 : -1) + CLUB_GALLERY.length) % CLUB_GALLERY.length];
+    ui.lightbox = {src:g.src, cap:`${g.title} · ${g.tag}`}; render(); return;
+  }
+  if (e.key === '/' && $('#posQ')) { e.preventDefault(); $('#posQ').focus(); return; }
+  if (route.name === 'personal' && !ui.modal && SECTIONS[+e.key - 1]) location.hash = '#/personal/' + SECTIONS[+e.key - 1].k;
+});
 document.addEventListener('input', e => {
   if (e.target.id === 'posQ') { pos.q = e.target.value; refreshPOS(); }
   else if (e.target.dataset && e.target.dataset.noteI !== undefined) { ui.mesa.notes.set(+e.target.dataset.noteI, e.target.value); }
