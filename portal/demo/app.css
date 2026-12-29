@@ -981,15 +981,8 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 @media (max-width:900px){.nova-firma{display:inline-flex}}
 @media (max-width:420px){.nova-firma b{display:none}}
 
-/* Salón en cualquier pantalla: el plano entra entero, sin scroll; lo que cede son los contadores */
+/* Salón en cualquier pantalla: el plano entra entero, sin scroll, y los contadores siempre a la vista */
 .staff .salon{min-height:0}
-@media (max-height:700px){.staff .stats{display:none}}
-@media (max-width:600px){
-  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  .staff .stat{min-width:0}.staff .stat .ic{display:none}
-  .staff .stat{padding:6px 4px;justify-content:center;text-align:center}
-  .staff .stat span{font-size:11px;line-height:1.15;display:block}
-}
 /* teléfono acostado: las secciones pasan al costado para ganar alto */
 @media (max-height:500px) and (orientation:landscape){
   .staff{grid-template-columns:68px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
@@ -1008,7 +1001,7 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 /* vertical: con mesa elegida el panel no tapa el plano (solo tablets; en teléfono quedaba sin lugar para la comanda) */
 @media (min-width:700px) and (max-width:900px) and (orientation:portrait){
   .staff .salon .panel{max-height:44dvh;height:44dvh}
-  .staff .content.fill:has(.salon:not(.nosel)) :is(.alerts,.stats){display:none}
+  .staff .content.fill:has(.salon:not(.nosel)) .alerts{display:none}
   .staff .content.fill:has(.salon:not(.nosel)){padding-bottom:0;overflow:hidden}
   .staff .content.fill .salon:not(.nosel){min-height:0;margin-bottom:calc(44dvh - 76px)}
 }
@@ -1019,26 +1012,88 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .staff .panel .ph,.staff .panel .pf{padding:8px 12px;gap:8px}
 }
 
-/* Contadores del salón: centrados, con el color de su estado, y filtran el plano */
-.staff .stats{gap:14px}
-.staff .stat{--c:#a9a4c4;--cs:var(--surface2);--ct:var(--ink);justify-content:center;min-width:0;padding:8px 10px;border-radius:16px;border:1.5px solid var(--line);border-bottom:4px solid var(--c);text-align:center;transition:background .15s,border-color .15s}
-.staff .stat.st-busy{--c:var(--violet);--cs:var(--violetSoft);--ct:var(--violetInk)}
-.staff .stat.st-bill{--c:var(--green);--cs:var(--greenSoft);--ct:var(--greenInk)}
-.staff .stat.st-res{--c:var(--amber);--cs:var(--amberSoft);--ct:var(--amberInk)}
-.staff .stat.on{background:var(--cs);border-color:var(--c)}
-.staff .stat>div{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;column-gap:7px}
-.staff .stat b{font-size:22px;color:var(--ct)}
-.staff .stat span:not(.ic){display:inline;font-size:13.5px}
-.staff .stat.on span:not(.ic){color:var(--ct);font-weight:750}
 .staff .rrow .acts{gap:10px}
 .staff .res-days{gap:9px}
+
+/* Contadores del salón: botones rellenos con el color de su estado; filtran el plano */
+.staff .stats{flex:none;gap:14px;margin-bottom:14px}
+.staff .stat{--c:#d5cfea;--on:#17142e;--cs:#eeebf7;--ct:#55526e;justify-content:center;gap:12px;min-width:0;min-height:60px;padding:8px 12px;border:0;border-radius:16px;background:var(--c);color:var(--on);text-align:center;box-shadow:0 2px 6px rgba(23,20,46,.16);transition:background .15s,color .15s,box-shadow .15s,scale .12s}
+.staff .stat.st-busy{--c:var(--violet);--on:#fff;--cs:var(--violetSoft);--ct:var(--violetInk)}
+.staff .stat.st-bill{--c:#0b8354;--on:#fff;--cs:var(--greenSoft);--ct:var(--greenInk)}
+.staff .stat.st-res{--c:#f5b32f;--on:#3d2700;--cs:var(--amberSoft);--ct:var(--amberInk)}
+.staff .stat:active{scale:.96}
+/* con un filtro puesto, el elegido queda pleno y con aro; el resto se aclara, igual que las mesas */
+.staff .stats:has(.on) .stat:not(.on){background:var(--cs);color:var(--ct);box-shadow:none}
+.staff .stat.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.staff .stat:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.staff .stat .ic{width:40px;height:40px;background:rgba(255,255,255,.24);color:inherit}
+.staff .stat>div{display:flex;align-items:center;justify-content:center;column-gap:9px;min-width:0}
+.staff .stat b{font-size:27px;line-height:1;font-weight:850;color:inherit}
+.staff .stat span:not(.ic){display:block;font-size:15.5px;line-height:1.15;font-weight:750;color:inherit}
+@media (max-width:1100px){.staff .stat .ic{display:none}}
 @media (max-width:600px){
-  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .staff .stat{padding:6px 2px}
-  .staff .stat>div{flex-direction:column;align-items:center;row-gap:1px}
-  .staff .stat b{font-size:19px}
-  .staff .stat span:not(.ic){font-size:11px;line-height:1.15}
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:11px}
+  .staff .stat{min-height:54px;padding:6px 3px;border-radius:13px}
+  .staff .stat>div{flex-direction:column;row-gap:3px}
+  .staff .stat b{font-size:21px}
+  .staff .stat span:not(.ic){font-size:11.5px;letter-spacing:-.01em}
 }
+/* pantallas bajas y anchas: los contadores van al costado y el plano usa todo el alto */
+@media (max-height:700px) and (orientation:landscape){
+  .staff .content.fill:has(>.stats){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:16px}
+  .staff .content.fill>.alerts{grid-area:1/1/2/3}
+  .staff .content.fill>.stats{grid-area:2/1;width:128px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:14px;margin:0}
+  .staff .content.fill>.salon{grid-area:2/2}
+  .staff .stat{min-height:0;padding:6px}
+  .staff .stat .ic{display:none}
+  .staff .stat>div{flex-direction:column;row-gap:5px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .staff .content.fill:has(>.stats){column-gap:12px}
+  .staff .content.fill>.stats{width:88px;gap:10px}
+  .staff .stat{border-radius:13px}
+  .staff .stat>div{row-gap:2px}
+  .staff .stat b{font-size:20px}
+  .staff .stat span:not(.ic){font-size:12px}
+}
+/* panel de mesa: cantidades cómodas para el dedo y borrar lejos del "+" */
+.staff .panel .oi{position:relative;align-items:flex-start}
+.staff .panel .oi>div>b{padding-right:80px}
+.staff .panel .oi .amt{position:absolute;right:0;top:11px}
+.staff .panel .oi-ctrl{gap:8px;margin-top:9px}
+.staff .panel .oi-ctrl button{width:44px;height:44px;border-radius:12px;font-size:19px}
+.staff .panel .oi-ctrl button.del{margin-left:auto}
+.staff .panel .oi-ctrl span{min-width:30px;font-size:17px}
+/* pie del panel en dos filas: deja lugar a los platos */
+.staff .panel .pf{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px 16px}
+.staff .panel .pf>.row,.staff .panel .pf>.btn:first-child,.staff .panel .pf>.row+.btn:last-child{grid-column:1/-1}
+.staff .panel .pf .btn{min-height:50px;font-size:15px;padding-inline:12px;gap:6px;white-space:nowrap}
+.staff .panel .pf>.row+.btn:not(:last-child){padding-inline:14px}
+.staff .panel .pf>.row~.btn:last-child{white-space:normal;line-height:1.15;min-width:0}
+@media (max-width:1400px){.staff .panel .pf>.row+.btn:not(:last-child) svg,.staff .panel .pf>.btn+.btn:last-child svg{display:none}}
+.staff .panel .pf .icon-btn{width:50px!important;height:50px!important;border-radius:14px!important}
+@media (max-height:850px) and (orientation:landscape){
+  .staff .panel .ph{padding:10px 16px}
+  .staff .panel .resbox{margin-top:10px;padding:8px 12px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .staff .panel .ph{padding:6px 12px;gap:10px}
+  .staff .panel .ph .badge-n{width:40px;height:40px;font-size:17px;border-radius:12px}
+  .staff .panel .ph h2{font-size:17px}
+  .staff .panel .ph .who .muted{display:none}
+  .staff .panel .ph .icon-btn{width:44px;height:44px}
+  .staff .panel .pf{padding:8px 12px;gap:8px}
+  .staff .panel .pf .btn{min-height:44px;font-size:14px}
+  .staff .panel .pf .icon-btn{width:44px!important;height:44px!important}
+}
+@media (max-width:700px) and (max-height:500px) and (orientation:landscape){
+  .staff .content.fill:has(>.stats){column-gap:8px}
+  .staff .content.fill>.stats{width:72px}
+  .staff .stat{padding:4px 2px}.staff .stat span:not(.ic){font-size:11.5px}
+}
+/* teléfono: con mesa elegida se guarda el aviso para que el panel no corte los contadores */
+@media (max-width:600px) and (orientation:portrait){.staff .content.fill:has(.salon:not(.nosel)) .alerts{display:none}}
+@media (max-width:380px){.main:has(.salon) .topbar{gap:8px}.main:has(.salon) .topbar .nova-firma{display:none}}
 
 /* ===== Reservas de gestión: días en una fila, estados por color y botones con texto ===== */
 .res-main{container:reservas/inline-size}
