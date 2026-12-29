@@ -1,0 +1,600 @@
+[
+ {
+  "category": "Braseados",
+  "name": "Gimme Shelter",
+  "price": 20000,
+  "description": "Bondiola braseada en cerveza Amber, pan brioche, lechuga, cheddar fundido, cebolla crispy y salsa barbacoa. Con papas fritas.",
+  "photo": "f01"
+ },
+ {
+  "category": "Braseados",
+  "name": "Midnight Rambler",
+  "price": 20000,
+  "description": "Vacío braseado en Malbec, rúcula, tomate fresco, queso Dambo fundido y alioli de berenjenas ahumadas. Con papas fritas.",
+  "photo": "f02"
+ },
+ {
+  "category": "Hamburguesas",
+  "name": "Brown Sugar",
+  "price": 20000,
+  "description": "Medallón de 200 g de tapa de asado, lechuga, tomate, cebolla, salsa Mil Islas y hongos de estación salteados. Pan brioche de papa. Con papas fritas.",
+  "photo": "f03"
+ },
+ {
+  "category": "Hamburguesas",
+  "name": "Bitch",
+  "price": 20000,
+  "description": "Medallón de 200 g de tapa de asado, doble cheddar, panceta crocante, cebolla crispy, pepinillos y salsa Mil Islas. Con papas fritas.",
+  "photo": "f04"
+ },
+ {
+  "category": "Hamburguesas",
+  "name": "Wild Horses",
+  "price": 20000,
+  "description": "Medallón de 200 g de tapa de asado, rúcula, cheddar fundido, cebolla morada, hongos de estación a la plancha y alioli de berenjenas asadas. Con papas fritas.",
+  "photo": "f05"
+ },
+ {
+  "category": "Hamburguesas",
+  "name": "Dead Flowers",
+  "price": 18500,
+  "description": "Medallón de quinoa y espinaca, pan de papa, lechuga, tomate, cebolla crispy y salsa Mil Islas. Con papas fritas.",
+  "photo": "f06"
+ },
+ {
+  "category": "Pizzas",
+  "name": "Mozzarella",
+  "price": 18000,
+  "description": "Mozzarella, salsa de tomate fresco y orégano.",
+  "photo": "f07"
+ },
+ {
+  "category": "Pizzas",
+  "name": "Mozzarella Especial",
+  "price": 22000,
+  "description": "Mozzarella, jamón, morrones asados y pesto genovés.",
+  "photo": "f08"
+ },
+ {
+  "category": "Pizzas",
+  "name": "Miss You",
+  "price": 18000,
+  "description": "Mozzarella, albahaca fresca y pesto genovés.",
+  "photo": "f09"
+ },
+ {
+  "category": "Pizzas",
+  "name": "Beast of Burden",
+  "price": 22000,
+  "description": "Mozzarella, hongos de estación salteados, rúcula, tomates cherry asados y pesto genovese.",
+  "photo": "f10"
+ },
+ {
+  "category": "Pizzas",
+  "name": "Jagger",
+  "price": 25000,
+  "description": "Mozzarella, bondiola braseada en cerveza Amber, batatas crujientes y salsa barbacoa.",
+  "photo": "f11"
+ },
+ {
+  "category": "Pizzas",
+  "name": "Napolitana",
+  "price": 20000,
+  "description": "Rodajas de tomate, mozzarella, parmesano y pesto genovés.",
+  "photo": "f12"
+ },
+ {
+  "category": "Panchos",
+  "name": "(I Can’t Get No) Satisfaction",
+  "price": 7000,
+  "description": "Pan brioche, salchicha alemana, pepinillos, cebolla crispy y queso fundido.",
+  "photo": "f13"
+ },
+ {
+  "category": "Panchos",
+  "name": "The Last Time",
+  "price": 7000,
+  "description": "Pan brioche, salchicha alemana y aderezos a elección.",
+  "photo": "f14"
+ },
+ {
+  "category": "Picadas",
+  "name": "Picada caliente · para 2",
+  "price": 39000,
+  "description": "Milanesa de ternera, croquetas de papa, papas fritas, buñuelos de espinaca, albóndigas estofadas, bastoncitos de mozzarella y panificación.",
+  "photo": "f15"
+ },
+ {
+  "category": "Picadas",
+  "name": "Picada caliente · para 4",
+  "price": 49000,
+  "description": "Milanesa de ternera, croquetas de papa, papas fritas, buñuelos de espinaca, albóndigas estofadas, bastoncitos de mozzarella y panificación.",
+  "photo": "f15"
+ },
+ {
+  "category": "Picadas",
+  "name": "Picada de mar · para 2",
+  "price": 49000,
+  "description": "Rabas, cornalitos, mejillones a la provenzal, tentáculos en escabeche, papas fritas, panes y alioli de berenjenas asadas.",
+  "photo": "f16"
+ },
+ {
+  "category": "Picadas",
+  "name": "Picada de mar · para 4",
+  "price": 59000,
+  "description": "Rabas, cornalitos, mejillones a la provenzal, tentáculos en escabeche, papas fritas, panes y alioli de berenjenas asadas.",
+  "photo": "f16"
+ },
+ {
+  "category": "Fritas",
+  "name": "Start Me Up",
+  "price": 15000,
+  "description": "Papas fritas, cheddar fundido, panceta crocante y verdeo.",
+  "photo": "f17"
+ },
+ {
+  "category": "Fritas",
+  "name": "Clásicas",
+  "price": 8000,
+  "description": "Papas fritas, aderezos a elección: BBQ, barbacoa, Mil Islas o mostaza.",
+  "photo": "f18"
+ },
+ {
+  "category": "Al plato",
+  "name": "Sympathy for the Devil",
+  "price": 25000,
+  "description": "Milanesa de ternera a la napolitana. A elección: papas fritas o ensalada.",
+  "photo": "f19"
+ },
+ {
+  "category": "Al plato",
+  "name": "Jagger al plato",
+  "price": 27000,
+  "description": "Vacío braseado al Malbec con ensalada y fritas."
+ },
+ {
+  "category": "Al plato",
+  "name": "Ruby Tuesday",
+  "price": 18000,
+  "description": "Hojas verdes, tomates cherry, hongos de estación salteados, cebolla morada y crutones. Huevo duro y pollo salteado opcionales.",
+  "photo": "f20"
+ },
+ {
+  "category": "Postres",
+  "name": "Angie",
+  "price": 10000,
+  "description": "Torta húmeda de chocolate con helado de americana.",
+  "photo": "f21"
+ },
+ {
+  "category": "Postres",
+  "name": "Flan con dulce de leche y crema",
+  "price": 10000,
+  "description": "",
+  "photo": "f22"
+ },
+ {
+  "category": "Menú Kids",
+  "name": "Little Queenie",
+  "price": 15000,
+  "description": "Bastoncitos de pollo crocantes con papas fritas y bochita de helado.",
+  "photo": "f23"
+ },
+ {
+  "category": "Menú Kids",
+  "name": "Milanesa de ternera",
+  "price": 15000,
+  "description": "Con papas fritas y bochita de helado.",
+  "photo": "f24"
+ },
+ {
+  "category": "Sin alcohol",
+  "name": "Agua sin gas / con gas",
+  "price": 4000,
+  "description": "Botellita.",
+  "photo": "d01"
+ },
+ {
+  "category": "Sin alcohol",
+  "name": "Agua saborizada",
+  "price": 4000,
+  "description": "Consultar sabores disponibles. Botellita.",
+  "photo": "d02"
+ },
+ {
+  "category": "Sin alcohol",
+  "name": "Coca-Cola / Zero",
+  "price": 5000,
+  "description": "Lata.",
+  "photo": "d03"
+ },
+ {
+  "category": "Sin alcohol",
+  "name": "Sprite / Zero",
+  "price": 4000,
+  "description": "Lata.",
+  "photo": "d04"
+ },
+ {
+  "category": "Sin alcohol",
+  "name": "Speed",
+  "price": 7000,
+  "description": "Lata.",
+  "photo": "d05"
+ },
+ {
+  "category": "Cervezas",
+  "name": "Corona",
+  "price": 8000,
+  "description": "330 cc.",
+  "photo": "d06"
+ },
+ {
+  "category": "Cervezas",
+  "name": "Patagonia 24/7",
+  "price": 12000,
+  "description": "730 cc.",
+  "photo": "d07"
+ },
+ {
+  "category": "Cervezas",
+  "name": "Patagonia Amber",
+  "price": 12000,
+  "description": "730 cc.",
+  "photo": "d10"
+ },
+ {
+  "category": "Cervezas",
+  "name": "Patagonia Lager del Sur",
+  "price": 12000,
+  "description": "730 cc.",
+  "photo": "d07"
+ },
+ {
+  "category": "Tiradas",
+  "name": "Sin sol no hay corona",
+  "price": 6000,
+  "description": "Mexican Lager, liviana y refrescante.",
+  "photo": "d07"
+ },
+ {
+  "category": "Tiradas",
+  "name": "Avistamientos",
+  "price": 8000,
+  "description": "West Coast Hazy IPA, cítrica y herbal, frutas tropicales.",
+  "photo": "d08"
+ },
+ {
+  "category": "Tiradas",
+  "name": "Encuentro Cercano",
+  "price": 8000,
+  "description": "Hazy American Pale Ale, frutas tropicales, balance de amargo y maltosidad.",
+  "photo": "d09"
+ },
+ {
+  "category": "Tiradas",
+  "name": "Anomalía Calculada",
+  "price": 6000,
+  "description": "Amber Lager, notas a caramelo y toffee.",
+  "photo": "d10"
+ },
+ {
+  "category": "Tiradas",
+  "name": "Gin Tonic Lumpen",
+  "price": 10000,
+  "description": "Copón, tónica y London Dry.",
+  "photo": "d11"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Cordero con piel de lobo Malbec",
+  "price": 12000,
+  "description": "750 ml.",
+  "photo": "d12"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Cordero con piel de lobo Cabernet Sauvignon",
+  "price": 12000,
+  "description": ""
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Don David Syrah Tinto",
+  "price": 18000,
+  "description": "750 ml.",
+  "photo": "d12"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Santa Julia Chenin Dulce",
+  "price": 15000,
+  "description": "750 ml.",
+  "photo": "d13"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Cosecha tardía blanco",
+  "price": 10000,
+  "description": "750 ml.",
+  "photo": "d13"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Don David Torrontés",
+  "price": 18000,
+  "description": "750 ml.",
+  "photo": "d13"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Alma Mora Syrah Rosé",
+  "price": 15000,
+  "description": "750 ml.",
+  "photo": "d14"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Mumm",
+  "price": 30000,
+  "description": "Espumante, 750 ml.",
+  "photo": "d15"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Baron B",
+  "price": 70000,
+  "description": "Espumante, 750 ml.",
+  "photo": "d15"
+ },
+ {
+  "category": "Bebidas de autor",
+  "name": "Jagger Sunrise",
+  "price": 15000,
+  "description": "500 ml. Jägermeister, jugo de naranja, tequila blanco, granadina, jugo de lima y soda.",
+  "photo": "d16"
+ },
+ {
+  "category": "Bebidas de autor",
+  "name": "La Pulga",
+  "price": 12000,
+  "description": "400 ml. Vino Syrah, infusión de yerba mate, gaseosa lima-limón; menta y limón deshidratado.",
+  "photo": "d17"
+ },
+ {
+  "category": "Bebidas de autor",
+  "name": "El Comandante",
+  "price": 20000,
+  "description": "600 ml. Jack Daniel’s clarificado de Marroc, almíbar simple, angostura de chocolate y champagne extra brut.",
+  "photo": "d18"
+ },
+ {
+  "category": "Bebidas de autor",
+  "name": "Fondo de Bikini",
+  "price": 15000,
+  "description": "600 ml. Smirnoff, Blue Curaçao, jalea de ananá, jugo de lima, almíbar simple y soda.",
+  "photo": "d19"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Fernet con Coca",
+  "price": 9000,
+  "description": "430 ml. Fernet Branca y Coca-Cola.",
+  "photo": "d20"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Smirnoff + Speed",
+  "price": 12000,
+  "description": "430 ml. Consultar sabores.",
+  "photo": "d05"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Absolut + Speed",
+  "price": 15000,
+  "description": "430 ml. Consultar sabores.",
+  "photo": "d05"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Gin Tonic",
+  "price": 8000,
+  "description": "430 ml. Gordon’s y tónica, consultar sabores.",
+  "photo": "d11"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Garibaldi",
+  "price": 8000,
+  "description": "430 ml. Campari y jugo de naranja Citric.",
+  "photo": "d21"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Cuba Libre",
+  "price": 8000,
+  "description": "430 ml. Bacardí dorado, Coca-Cola y rodaja de limón.",
+  "photo": "d20"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Caipirinha / Caipiroska",
+  "price": 8000,
+  "description": "320 ml. Cachaça o vodka, lima y azúcar.",
+  "photo": "d11"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Negroni",
+  "price": 10000,
+  "description": "430 ml. Gordon’s, Campari, Martini Rosso y piel de naranja.",
+  "photo": "d22"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Mojito cubano / Virgin",
+  "price": 10000,
+  "description": "430 ml. Bacardí dorado, lima, menta, azúcar y agua gasificada. Virgin al mismo precio.",
+  "photo": "d23"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Tom Collins",
+  "price": 10000,
+  "description": "430 ml. Gordon’s, mix sour, agua gasificada y limón.",
+  "photo": "d11"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Aperol Spritz",
+  "price": 10000,
+  "description": "430 ml. Aperol, Champagne extra brut y soda.",
+  "photo": "d24"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Daikiri Frozen / Virgin",
+  "price": 10000,
+  "description": "430 ml. Bacardí blanco, azúcar, hielo y fruta. Virgin al mismo precio.",
+  "photo": "d16"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Sex on the Beach / Virgin",
+  "price": 10000,
+  "description": "430 ml. Vodka, naranja, licor de durazno y granadina. Virgin al mismo precio.",
+  "photo": "d16"
+ },
+ {
+  "category": "Los de siempre",
+  "name": "Piña Colada Frozen / Virgin",
+  "price": 15000,
+  "description": "430 ml. Ron blanco, leche de coco, hielo y ananá. Virgin al mismo precio.",
+  "photo": "d19"
+ },
+ {
+  "category": "Mocktails",
+  "name": "Limonada tradicional",
+  "price": 5000,
+  "description": "430 ml. Lima, almíbar simple, hielo y agua sin gas.",
+  "photo": "d02"
+ },
+ {
+  "category": "Mocktails",
+  "name": "Limonada frutos rojos / maracuyá",
+  "price": 8000,
+  "description": "430 ml. Base tradicional y frutos rojos o maracuyá.",
+  "photo": "d16"
+ },
+ {
+  "category": "Mocktails",
+  "name": "Limonada menta y jengibre",
+  "price": 8000,
+  "description": "430 ml. Base tradicional, menta fresca y almíbar de jengibre.",
+  "photo": "d23"
+ },
+ {
+  "category": "Medidas",
+  "name": "Tequila José Cuervo blanco / dorado",
+  "price": 10000,
+  "description": "60 ml.",
+  "photo": "d18"
+ },
+ {
+  "category": "Medidas",
+  "name": "Johnnie Walker Red Label",
+  "price": 10000,
+  "description": "60 ml.",
+  "photo": "d18"
+ },
+ {
+  "category": "Medidas",
+  "name": "Jack Daniel’s",
+  "price": 12000,
+  "description": "60 ml.",
+  "photo": "d18"
+ },
+ {
+  "category": "Medidas",
+  "name": "J&B",
+  "price": 8000,
+  "description": "60 ml.",
+  "photo": "d18"
+ },
+ {
+  "category": "Medidas",
+  "name": "Jameson",
+  "price": 10000,
+  "description": ""
+ },
+ {
+  "category": "Medidas",
+  "name": "Gordon’s",
+  "price": 12000,
+  "description": "60 ml.",
+  "photo": "d11"
+ },
+ {
+  "category": "Medidas",
+  "name": "Bombay",
+  "price": 15000,
+  "description": "60 ml.",
+  "photo": "d11"
+ },
+ {
+  "category": "Medidas",
+  "name": "Tanqueray",
+  "price": 12000,
+  "description": "60 ml.",
+  "photo": "d11"
+ },
+ {
+  "category": "Medidas",
+  "name": "Beefeater",
+  "price": 12000,
+  "description": ""
+ },
+ {
+  "category": "Medidas",
+  "name": "Johnnie Walker Black Label",
+  "price": 15000,
+  "description": "60 ml. Consultar precio.",
+  "photo": "d18"
+ },
+ {
+  "category": "Medidas",
+  "name": "Copa de vino",
+  "price": null,
+  "description": "150 ml. Tintos y blancos. Consultar precio.",
+  "photo": "d12"
+ },
+ {
+  "category": "Medidas",
+  "name": "Copa de champagne",
+  "price": null,
+  "description": "150 ml. Mumm Extra Brut. Consultar precio.",
+  "photo": "d15"
+ },
+ {
+  "category": "Medidas de autor",
+  "name": "Fuego Tropical",
+  "price": 22000,
+  "description": "Ronda de 4 chupitos, 90 ml. Vodka Tropical Fruit, Malibú y granadina.",
+  "photo": "d16"
+ },
+ {
+  "category": "Medidas de autor",
+  "name": "Tiramisú Shot",
+  "price": 29500,
+  "description": "Ronda de 4 chupitos, 90 ml. Licor de café, Baileys y crema batida.",
+  "photo": "d18"
+ },
+ {
+  "category": "Medidas de autor",
+  "name": "Mordida Azteca",
+  "price": 36000,
+  "description": "Ronda de 4 chupitos, 90 ml. Almíbar de maracuyá, tequila blanco, borde de sal y paprika picante.",
+  "photo": "d21"
+ }
+]
