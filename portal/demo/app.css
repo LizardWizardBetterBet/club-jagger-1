@@ -1276,3 +1276,18 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .caja-hist .crow2 .sbtn{margin-left:0;padding:0}
   .caja-hist .crow2 .sbtn span{display:none}
 }
+
+/* aviso compacto y cabecera de mesa baja: más lugar para los platos */
+.staff .alerts{gap:8px;margin-bottom:8px}
+.staff .alert{min-height:40px;padding:4px 4px 4px 12px;gap:8px;border-radius:12px;font-size:14px}
+.staff .alert svg.i{font-size:18px}
+.staff .alert .btn{position:relative;min-height:32px;height:32px;padding:0 12px;font-size:13px;border-radius:9px}
+.staff .alert .btn::after{content:"";position:absolute;inset:-4px}
+.staff .panel .ph{padding:8px 12px;gap:10px}
+.staff .panel .ph .badge-n{min-width:40px;height:40px;padding:0 8px;font-size:17px;border-radius:12px}
+.staff .panel .ph .who{min-width:0}
+.staff .panel .ph .tl{display:flex;align-items:center;flex-wrap:wrap;column-gap:8px}
+.staff .panel .ph h2{font-size:18px;line-height:1.2}
+.staff .panel .ph .muted{display:block;font-size:13px;line-height:1.3}
+.staff .panel .ph .icon-btn{width:44px;height:44px}
+@media (max-height:500px) and (orientation:landscape){.staff .panel .ph{padding:6px 12px}.staff .panel .ph .muted{display:none}}
