@@ -42,7 +42,7 @@ h1{margin-bottom:26px}
 label{display:block;text-align:left;font-weight:500;margin:0 0 14px}
 input,textarea{width:100%;margin-top:6px;padding:13px 14px;border:0;border-bottom:1px solid #8d877d;border-radius:0;background:rgba(255,255,255,.55);font:16px Poppins,sans-serif;color:#111}
 input:focus,textarea:focus{outline:2px solid #000;border-color:transparent}
-[hidden]{display:none!important}.aviso{margin:14px 0 0;color:#751414}
+[hidden]{display:none!important}.card:disabled{cursor:default;background:rgba(255,255,255,.2);border-color:#cfcac0;color:#8d877d}.card:disabled small{color:#6f6a61}.card.photo:disabled img{filter:grayscale(1);opacity:.45}.nota{margin:20px 0 0}.aviso{margin:14px 0 0;color:#751414}
 footer{display:flex;align-items:center;gap:16px;padding:16px 24px max(16px,env(safe-area-inset-bottom));background:rgba(255,255,255,.65);position:sticky;bottom:0}
 footer button{width:44px;height:44px;flex:none;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer}
 .track{flex:1;height:6px;border-radius:3px;background:#d6d2ca;overflow:hidden}
@@ -82,27 +82,48 @@ const dateText=d=>d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',mon
 const go=n=>{document.documentElement.classList.toggle('atras',n<step);const f=()=>{step=n;draw();scrollTo(0,0)};document.startViewTransition?document.startViewTransition(f).ready.catch(()=>{}):f()};
 function title(h,p){main.append(el('h1','',h));if(p)main.append(el('p','',p))}
 function card(top,big,bottom,on,pick){const b=el('button','card'+(on?' on':''));b.type='button';if(top)b.append(el('small','',top));b.append(el('b','',big));if(bottom)b.append(el('small','',bottom));b.onclick=pick;return b}
+const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+// sectores con lugar por horario; null si no se sabe: se muestra todo y decide la confirmación
+let lugares=null;
+async function verLugares(){
+  lugares=null;
+  try{const r=await fetch(API+'/jagger/horarios?fecha='+iso(R.date)+'&personas='+R.people,{signal:AbortSignal.timeout(4000)});if(r.ok)lugares=(await r.json()).horarios}catch{}
+}
+const hayLugar=(t,sector)=>!lugares||(sector?(lugares[t]||[]).includes(sector):(lugares[t]||[]).length>0);
+function whatsapp(texto,msg){const a=el('a','go',texto);a.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';return a}
+function ticket(rows){const t=el('div','ticket');for(const [k,v] of rows){const d=el('div');d.append(el('span','',k),el('b','',v));t.append(d)}return t}
+const datos=()=>{const rows=[['Nombre',R.name],['Día',dateText(R.date)],['Horario',R.time+' h'],['Comensales',String(R.people)],['Sector',R.room],['Teléfono',R.phone],['Mail',R.email]];if(R.note.trim())rows.push(['Comentarios',R.note]);return rows};
+const mensaje=t=>t+'\n'+datos().map(([k,v])=>k+': '+v).join('\n');
 function primary(text,fn,disabled){const b=el('button','go',text);b.type='button';b.disabled=!!disabled;b.onclick=fn;return b}
 const steps=[
  ()=>{title('¿Cuántos son?');const g=el('div','grid');for(let n=1;n<=8;n++)g.append(card('',String(n),n===1?'persona':'personas',R.people===n,()=>{R.people=n;go(1)}));main.append(g)},
- ()=>{title('¿Qué día?');const g=el('div','grid three');for(let i=0;i<15;i++){const d=new Date();d.setDate(d.getDate()+i);g.append(card(i?day(d):'Hoy',String(d.getDate()),month(d),R.date&&R.date.toDateString()===d.toDateString(),()=>{R.date=d;R.time=null;go(2)}))}main.append(g)},
- ()=>{title('¿A qué hora?');const g=el('div','grid three'),now=new Date(),today=R.date.toDateString()===now.toDateString();const free=TIMES.filter(t=>{if(!today)return true;const [h,m]=t.split(':').map(Number);return h*60+m>now.getHours()*60+now.getMinutes()});for(const t of free)g.append(card('',t,'',R.time===t,()=>{R.time=t;go(3)}));main.append(g);if(!free.length)main.append(primary('Elegir otro día',()=>go(1)))},
- ()=>{title('¿Dónde?');const g=el('div','grid');for(const [name,src] of [['Salón','photos/local-barra.jpg'],['Vereda','photos/local-vereda.jpg']]){const b=el('button','card photo'+(R.room===name?' on':''));b.type='button';const i=el('img');i.src=src;i.alt='';b.append(i,el('span','',name));b.onclick=()=>{R.room=name;go(4)};g.append(b)}main.append(g,primary('Sin preferencia',()=>{R.room='Sin preferencia';go(4)}))},
+ ()=>{title('¿Qué día?');const g=el('div','grid three');for(let i=0;i<15;i++){const d=new Date();d.setDate(d.getDate()+i);g.append(card(i?day(d):'Hoy',String(d.getDate()),month(d),R.date&&R.date.toDateString()===d.toDateString(),async()=>{R.date=d;R.time=null;g.style.pointerEvents='none';await verLugares();go(2)}))}main.append(g)},
+ ()=>{title('¿A qué hora?');const g=el('div','grid three'),now=new Date(),today=R.date.toDateString()===now.toDateString();const free=TIMES.filter(t=>{if(!today)return true;const [h,m]=t.split(':').map(Number);return h*60+m>now.getHours()*60+now.getMinutes()});for(const t of free){const hay=hayLugar(t),b=card('',t,hay?'':'Completo',R.time===t,()=>{R.time=t;go(3)});b.disabled=!hay;g.append(b)}main.append(g);if(!free.some(t=>hayLugar(t)))main.append(el('p','nota','No quedan mesas para '+R.people+' ese día.'),primary('Elegir otro día',()=>go(1)))},
+ ()=>{title('¿Dónde?');const g=el('div','grid');for(const [name,src] of [['Salón','photos/local-barra.jpg'],['Vereda','photos/local-vereda.jpg']]){const b=el('button','card photo'+(R.room===name?' on':''));b.type='button';const i=el('img');i.src=src;i.alt='';b.disabled=!hayLugar(R.time,name);b.append(i,el('span','',name+(b.disabled?' · completo':'')));b.onclick=()=>{R.room=name;go(4)};g.append(b)}main.append(g,primary('Sin preferencia',()=>{R.room='Sin preferencia';go(4)}))},
  ()=>{title('Tus datos');const f=el('form'),field=(label,key,type,auto,required)=>{const l=el('label','',label),i=el(type==='area'?'textarea':'input');if(type!=='area')i.type=type;else i.rows=2;i.name=key;i.autocomplete=auto;if(key==='phone'){i.pattern='(\\D*\\d){8,}\\D*';i.maxLength=30;i.title='Ingresá tu número con característica (al menos 8 dígitos)'}i.required=required;i.value=R[key];i.oninput=()=>R[key]=i.value;l.append(i);f.append(l)};field('Nombre y apellido','name','text','name',true);field('Teléfono','phone','tel','tel',true);field('Mail','email','email','email',true);field('Comentarios','note','area','off',false);const b=el('button','go','Revisar reserva');f.append(b);f.onsubmit=e=>{e.preventDefault();if(R.name.trim()&&R.phone.trim())go(5)};main.append(f)},
- ()=>{title('Confirmá tu reserva');const t=el('div','ticket');const rows=[['Nombre',R.name],['Día',dateText(R.date)],['Horario',R.time+' h'],['Comensales',String(R.people)],['Sector',R.room],['Teléfono',R.phone],['Mail',R.email]];if(R.note.trim())rows.push(['Comentarios',R.note]);for(const [k,v] of rows){const d=el('div');d.append(el('span','',k),el('b','',v));t.append(d)}const msg='Hola Club Jagger, quiero reservar:\n'+rows.map(([k,v])=>k+': '+v).join('\n');const a=el('a','go','Enviar por WhatsApp');a.href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg);a.target='_blank';a.rel='noopener';const aviso=el('p','aviso');aviso.setAttribute('role','alert');const b=primary('Confirmar reserva',()=>enviar(b,aviso,a));main.append(t,aviso,b)}
-,
- ()=>{title('Reserva confirmada');const t=el('div','ticket');for(const [k,v] of [['Día',dateText(R.date)],['Horario',R.time+' h'],['Comensales',String(R.people)],['Mesa',String(R.table)]]){const d=el('div');d.append(el('span','',k),el('b','',v));t.append(d)}if(R.mailed)main.append(el('p','','Te mandamos el detalle a '+R.email));main.append(t,primary('Listo',()=>location.href='demo/index.html#/club'))}
+ ()=>{title('Confirmá tu reserva');const aviso=el('p','aviso');aviso.setAttribute('role','alert');const b=primary('Confirmar reserva',()=>enviar(b,aviso));main.append(ticket(datos()),aviso,b)},
+ ()=>{
+  const listo=primary('Listo',()=>location.href='demo/index.html#/club');
+  if(R.pending){
+   title('Recibimos tu pedido','El local te confirma la mesa. Para que lo vean antes, mandalo también por WhatsApp.');
+   main.append(ticket(datos()),whatsapp('Enviar por WhatsApp',mensaje('Hola Club Jagger, pedí esta reserva en la web:')),listo);return;
+  }
+  title('Reserva confirmada','Te esperamos, '+R.name.trim().split(/\s+/)[0]+'.');
+  if(R.mailed)main.append(el('p','','Te mandamos el detalle a '+R.email));
+  main.append(ticket([['Día',dateText(R.date)],['Horario',R.time+' h'],['Comensales',String(R.people)],[R.table.includes('+')?'Mesas':'Mesa',R.table+' · '+R.sector],['Dirección','Av. Mitre 1155, Campana']]),whatsapp('Avisar por WhatsApp',mensaje('Hola Club Jagger, reservé en la web:')),listo);
+ }
 ];
-// si el sistema no responde, queda el WhatsApp
-async function enviar(b,aviso,wa){
-  b.disabled=true;aviso.textContent='';
-  const d=R.date,date=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+async function enviar(b,aviso){
+  const texto=b.textContent;b.disabled=true;b.textContent='Reservando…';aviso.textContent='';
   try{
-    const r=await fetch(API+'/jagger/reservar',{method:'POST',body:JSON.stringify({name:R.name,phone:R.phone,email:R.email,note:R.note,people:R.people,date,time:R.time,room:R.room}),signal:AbortSignal.timeout(12000)});
+    const r=await fetch(API+'/jagger/reservar',{method:'POST',body:JSON.stringify({name:R.name,phone:R.phone,email:R.email,note:R.note,people:R.people,date:iso(R.date),time:R.time,room:R.room}),signal:AbortSignal.timeout(12000)});
+    if(r.status>=500)throw 0;
     const j=await r.json();
-    if(r.ok){R.table=j.mesa;R.mailed=j.mail;go(6);return}
-    aviso.textContent=j.error;b.disabled=false;
-  }catch{aviso.textContent='No pudimos conectar.';b.replaceWith(wa)}
+    if(r.ok){R.pending=!!j.pendiente;R.table=String(j.mesa||'');R.sector=j.sector;R.mailed=j.mail;go(6);return}
+    aviso.textContent=j.error;
+    if(r.status===409){await verLugares();b.replaceWith(primary('Elegir otro horario',()=>go(2)));return}
+    b.textContent=texto;b.disabled=false;
+  }catch{aviso.textContent='No pudimos conectar.';b.replaceWith(whatsapp('Enviar por WhatsApp',mensaje('Hola Club Jagger, quiero reservar:')))}
 }
 function chips(){const c=el('div','chips');if(step>0&&step<5){c.append(el('span','',R.people+(R.people>1?' personas':' persona')));if(step>1&&R.date)c.append(el('span','',day(R.date)+' '+R.date.getDate()));if(step>2&&R.time)c.append(el('span','',R.time+' h'))}main.append(c)}
 function draw(){main.replaceChildren();chips();steps[step]();document.querySelector('#bar').style.width=(step+1)/steps.length*100+'%';document.querySelector('footer').hidden=step===6}

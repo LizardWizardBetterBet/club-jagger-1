@@ -1,19 +1,29 @@
-// Sirve la web y reenvía al sistema del local solo las rutas públicas de la lista.
+// Sirve la web y le pasa lo público de /jagger/ al buzón, donde lo recoge la PC del local.
+import { Buzon } from './buzon.js';
+export { Buzon };
+
 const RUTAS = {
   '/jagger/carta': 'GET',
+  '/jagger/horarios': 'GET',
   '/jagger/reservar': 'POST',
   '/jagger/evento': 'POST',
+  '/jagger/pc': 'POST',
 };
-const MAX_BYTES = 4096;
-const ESPERA_MS = 10000;
+const MAX_WEB = 4096;
+const MAX_PC = 512 * 1024;
 
-// Respuesta en texto plano a propósito: la web no puede leerla como JSON
-// y muestra su alternativa (botón de WhatsApp o carta fija).
-const sinSistema = () => new Response('Sistema no disponible', { status: 503 });
+const responder = ({ estado, cuerpo }) =>
+  Response.json(cuerpo, { status: estado, headers: { 'cache-control': 'no-store' } });
+
+async function esLaPc(request, env) {
+  const codigo = (request.headers.get('authorization') ?? '').replace(/^Bearer /, '');
+  const huella = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(codigo));
+  return [...new Uint8Array(huella)].map((b) => b.toString(16).padStart(2, '0')).join('') === env.HUELLA_PC;
+}
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
     if (!pathname.startsWith('/jagger/')) return env.ASSETS.fetch(request);
 
     const metodo = Object.hasOwn(RUTAS, pathname) ? RUTAS[pathname] : null;
@@ -21,29 +31,25 @@ export default {
     if (request.method !== metodo) {
       return new Response('Método no permitido', { status: 405, headers: { Allow: metodo } });
     }
-    if (!env.ORIGEN) return sinSistema();
+    const dePc = pathname === '/jagger/pc';
+    if (dePc && !(await esLaPc(request, env))) return responder({ estado: 401, cuerpo: { error: 'Código incorrecto.' } });
 
-    let body;
-    if (metodo === 'POST') {
-      body = await request.arrayBuffer();
-      if (body.byteLength > MAX_BYTES) return new Response('Pedido demasiado grande', { status: 413 });
+    const buzon = env.BUZON.get(env.BUZON.idFromName('local'));
+    if (pathname === '/jagger/carta') return responder(await buzon.carta());
+    if (pathname === '/jagger/horarios') {
+      return responder(await buzon.horarios(searchParams.get('fecha') ?? '', Number(searchParams.get('personas'))));
     }
 
+    const texto = await request.text();
+    if (texto.length > (dePc ? MAX_PC : MAX_WEB)) return new Response('Pedido demasiado grande', { status: 413 });
+    let datos;
     try {
-      const r = await fetch(new URL(pathname, env.ORIGEN), {
-        method: metodo,
-        body,
-        redirect: 'manual',
-        signal: AbortSignal.timeout(ESPERA_MS),
-      });
-      const tipo = r.headers.get('content-type') ?? '';
-      if (r.status >= 500 || !tipo.includes('application/json')) return sinSistema();
-      return new Response(r.body, {
-        status: r.status,
-        headers: { 'content-type': tipo, 'cache-control': 'no-store' },
-      });
-    } catch {
-      return sinSistema();
+      datos = JSON.parse(texto);
+    } catch {}
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+      return responder({ estado: 400, cuerpo: { error: 'Revisá los datos.' } });
     }
+    if (dePc) return responder(await buzon.pc(datos));
+    return responder(await buzon.recibir(pathname, datos, request.headers.get('cf-connecting-ip') ?? ''));
   },
 };
