@@ -857,8 +857,8 @@ function staffSalon() {
   const sel = ui.staff.sel && tableById(ui.staff.sel);
   const sub = id => { const st = tableStatus(id); if (st === 'res') return resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0]?.time || ''; if (st === 'bill') return 'cuenta'; if (st === 'busy') { const a = acct(id); return a && a.items.length ? `$${Math.round(acctTotal(a)/1000)}k` : 'llegó'; } return `${tableById(id).seats}p`; };
   return `${alertsBar()}
-    <div class="stats">${[['free','checkCircle','n','Libres'], ['busy','utensils','v','En espera'], ['bill','receipt','g','Por cerrar'], ['res','calendar','a','Reservadas']].map(([st, i, tono, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><span class="ic ${tono}">${ic(i)}</span><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}
-      <div class="vista" role="group" aria-label="Cómo ver las mesas">${[[false,'Plano'],[true,'Lista']].map(([v, t]) => `<button type="button" aria-pressed="${!!ui.staff.lista === v}" data-act="vistaSalon" data-v="${v ? 'lista' : 'plano'}">${v ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>' : '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'}<span>${t}</span></button>`).join('')}</div></div>
+    <div class="stats">${[['free','Libres'], ['busy','En espera'], ['bill','Por cerrar'], ['res','Reservadas']].map(([st, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><i class="pto"></i><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}
+      <div class="vista ${ui.staff.lista ? 'en-lista' : ''}" role="group" aria-label="Cómo ver las mesas">${[[false,'Plano'],[true,'Lista']].map(([v, t]) => `<button type="button" aria-pressed="${!!ui.staff.lista === v}" data-act="vistaSalon" data-v="${v ? 'lista' : 'plano'}">${v ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>' : '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'}<span>${t}</span></button>`).join('')}</div></div>
     <div class="salon ${sel ? '' : 'nosel'} ${!sel && ui.staff.lista && listaAlLado.matches ? 'lado' : ''}">${ui.staff.lista && !listaAlLado.matches ? listaMesas() : `<div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700, ui.staff.filtro && (id => tableStatus(id) !== ui.staff.filtro))}</div>`}
       ${sel ? tablePanel(sel) : ui.staff.lista && listaAlLado.matches ? listaMesas() : ''}</div>`;
 }
@@ -872,6 +872,7 @@ function listaMesas() {
   const peso = {bill:id => call(id).at, busy:id => acct(id)?.openedAt || 0, res:id => tmin(prox(id).time), free:id => +id};
   const VACIO = {free:'No quedan mesas libres.', busy:'Ninguna mesa en espera.', bill:'Ninguna mesa pidió la cuenta.', res:'No hay reservas por llegar.'};
   const TIT = {free:'Libres', busy:'En espera', bill:'Por cerrar', res:'Reservadas'};
+  let orden = 0; // las filas entran de a una
   const fila = (t, st) => {
     const a = acct(t.id), hay = !!a?.items.length, r = prox(t.id), aca = resOf(t.id).find(x => x.status === 'llego');
     const quien = aca?.name || a?.guest, listos = hay ? a.items.filter(i => i.status === 'listo').length : 0;
@@ -884,25 +885,25 @@ function listaMesas() {
       res: () => [`${r.time} h`, `${esc(r.name)}`],
     }[st]();
     const [act, id, txt] = st === 'free' ? ['openPOS', t.id, 'Tomar pedido'] : st === 'res' ? ['resArrive', r.id, 'Llegó'] : st === 'bill' && hay ? ['openPay', t.id, 'Cobrar'] : ['selTable', t.id, 'Ver mesa'];
-    return `<li class="lm st-${st}"><button type="button" class="lm-ver" data-act="selTable" data-id="${t.id}" aria-label="Ver ${tlow(t.id)}, ${STATUS_TXT[st]}"><span class="lm-n">${t.id}</span><span class="lm-tx"><b>${dato}</b>${extra ? `<span>${extra}</span>` : ''}${st === 'free' ? '' : `<small>${lugar}</small>`}</span></button><button type="button" class="lm-go" data-act="${act}" data-id="${id}" aria-label="${txt}, ${tlow(t.id)}">${txt}</button></li>`;
+    return `<li class="lm st-${st}" style="--i:${Math.min(orden++, 9)}"><button type="button" class="lm-ver" data-act="selTable" data-id="${t.id}" aria-label="Ver ${tlow(t.id)}, ${STATUS_TXT[st]}"><span class="lm-n">${t.id}</span><span class="lm-tx"><b>${dato}</b>${extra ? `<span>${extra}</span>` : ''}${st === 'free' ? '' : `<small>${lugar}</small>`}</span></button><button type="button" class="lm-go" data-act="${act}" data-id="${id}" aria-label="${txt}, ${tlow(t.id)}">${txt}</button></li>`;
   };
   const grupo = st => {
     const l = TABLES.filter(t => tableStatus(t.id) === st).sort((x, y) => peso[st](x.id) - peso[st](y.id));
     if (!l.length) return f ? `<p class="lm-vacio">${VACIO[st]}</p>` : '';
     return `${f ? '' : `<h2 class="lm-t">${TIT[st]}</h2>`}<ul>${l.map(t => fila(t, st)).join('')}</ul>`;
   };
-  return `<section class="lista-m" aria-label="${f ? TIT[f] : 'Todas las mesas'}">${(f ? [f] : ['bill','busy','res','free']).map(grupo).join('')}</section>`;
+  return `<section class="lista-m" data-key="${f || 'todas'}" aria-label="${f ? TIT[f] : 'Todas las mesas'}">${(f ? [f] : ['bill','busy','res','free']).map(grupo).join('')}</section>`;
 }
 function tablePanel(t) {
   const st = tableStatus(t.id), a = acct(t.id), items = a ? a.items : [];
   const r = resOf(t.id)[0], ready = items.filter(i => i.status === 'listo').length;
   const col = {free:'#c9c4dc', res:'var(--amber)', busy:'var(--violet)', bill:'var(--green)'}[st];
   const toda = ui.staff.hojaToda;
-  return `<aside class="panel ${toda ? 'toda' : ''}"><button type="button" class="asa" data-act="hojaMesa" aria-expanded="${!!toda}" aria-label="Ver la mesa completa"></button><div class="ph"><div class="badge-n" style="background:${st === 'free' ? 'var(--surface2)' : col};color:${st === 'free' || st === 'res' ? 'var(--ink)' : st === 'bill' ? '#082018' : '#fff'}">${t.id}</div><div class="who"><div class="tl"><h2>${tname(t.id)}</h2><span class="tag ${st}">${STATUS_TXT[st]}</span></div><span class="muted">${t.sector} · ${t.seats} personas</span></div><span class="spacer"></span><button class="icon-btn" data-act="selTable" data-id="" aria-label="Cerrar">${ic('x')}</button></div>
+  return `<aside class="panel ${toda ? 'toda' : ''} ${items.length ? '' : r ? 'corta' : 'corta libre'}"><button type="button" class="asa" data-act="hojaMesa" aria-expanded="${!!toda}" aria-label="Ver la mesa completa"></button><div class="ph"><div class="badge-n" style="background:${st === 'free' ? 'var(--surface2)' : col};color:${st === 'free' || st === 'res' ? 'var(--ink)' : st === 'bill' ? '#082018' : '#fff'}">${t.id}</div><div class="who"><div class="tl"><h2>${tname(t.id)}</h2><span class="tag ${st}">${STATUS_TXT[st]}</span></div><span class="muted">${t.sector} · ${t.seats} personas</span></div><span class="spacer"></span><button class="icon-btn" data-act="selTable" data-id="" aria-label="Cerrar">${ic('x')}</button></div>
     <div class="pb">
       ${r ? `<div class="resbox">${ic('calendar')}<div><b>${esc(r.name)} · ${r.time} h</b><div style="font-size:13px">${r.people} personas · ${tname(r.tableId)} · ${r.status === 'llego' ? 'ya llegaron' : r.code}</div></div></div>` : ''}
       ${items.length ? ['cocina', 'barra'].map(sta => { const g = items.filter(i => i.station === sta); return g.length ? `<h4 class="sta">${sta === 'barra' ? 'Barra' : 'Cocina'}</h4>` + g.map(i => `<div class="oi"><img src="${photo(i.idx)}" alt=""><div style="min-width:0;flex:1"><b><span class="q">${i.qty}×</span> ${esc(i.name)}</b><small><span class="tag ${i.status === 'listo' ? 'ok' : i.status === 'preparando' ? 'res' : 'free'}" style="padding:2px 8px">${ic(ITEM_IC[i.status])} ${ITEM_TXT[i.status]}</span>${i.by}</small>${i.note ? `<span class="oi-note">Nota: ${esc(i.note)}</span>` : ''}<div class="oi-ctrl"><button data-act="itemSub" data-id="${t.id}" data-uid="${i.uid}" aria-label="Restar 1">${ic('minus')}</button><span>${i.qty}</span><button data-act="itemAdd" data-id="${t.id}" data-uid="${i.uid}" aria-label="Sumar 1">${ic('plus')}</button><button class="del" data-act="itemDel" data-id="${t.id}" data-uid="${i.uid}" aria-label="Eliminar ítem">${ic('x')}</button></div></div><span class="amt">${$$(i.price * i.qty)}</span></div>`).join('') : ''; }).join('')
-        : `<div class="empty" style="padding:28px 8px">${ic(st === 'res' ? 'calendar' : 'utensils')}<p>${st === 'res' ? 'Esperando que lleguen.' : 'Sin consumos todavía.'}</p></div>`}
+        : `<div class="empty">${ic(st === 'res' ? 'calendar' : 'utensils')}<p>${st === 'res' ? 'Esperando que lleguen.' : 'Sin consumos todavía.'}</p></div>`}
       ${items.length ? `<div class="ptotal"><span class="muted">Total</span><b>${$$(acctTotal(a))}</b></div>` : ''}
     </div>
     <div class="pf">
@@ -912,11 +913,29 @@ function tablePanel(t) {
       ${items.length ? `<button class="btn primary lg" data-act="openPay" data-id="${t.id}">${ic('cash')} Cobrar ${$$(acctTotal(a))}</button>` : ''}
     </div></aside>`;
 }
-/* Teléfono en vertical: la mesa abierta es una hoja a media altura, con el plano a la vista arriba.
+/* Teléfono en vertical: la mesa abierta es una hoja a media altura y el plano se desliza hasta esa mesa.
+   La altura de reposo es el min-height del panel (--media en app.css).
    Se arrastra desde la manija o la cabecera: arriba muestra todo, abajo vuelve a la mitad o cierra.
    No usa la clase .sheet, así touch.js (arrastrar para cerrar) no la toca. */
 const hojaCelu = matchMedia('(max-width:699px) and (orientation:portrait)');
 let hoja = null, hojaMovida = 0;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const deslizar = (el, top) => el.scrollTo({top, behavior: quieto.matches ? 'auto' : 'smooth'});
+let planoAntes = null; // dónde estaba la pantalla antes de abrir la mesa
+function mostrarMesa() { // deja la mesa elegida en el centro de lo que la hoja no tapa
+  const cont = $('.staff .content'), slot = $('.staff .floor .konva-slot'), panel = $('.staff .panel');
+  const y = slot && window.JaggerFloorPlan?.centro(slot);
+  if (!panel || y == null) return;
+  planoAntes ??= cont.scrollTop;
+  const c = cont.getBoundingClientRect(), libre = innerHeight - parseFloat(getComputedStyle(panel).minHeight) - c.top;
+  deslizar(cont, cont.scrollTop + slot.getBoundingClientRect().top - c.top + y - libre / 2);
+}
+function volverPlano() {
+  if (planoAntes != null) deslizar($('.staff .content'), planoAntes);
+  planoAntes = null;
+}
+// con reloj y no con onfinish: en un equipo exigido ese aviso llega tarde
+function sacarHoja(el, ms) { setTimeout(() => { if (el.isConnected && el.dataset.sale) A.selTable({ya: true}); }, quieto.matches ? 0 : ms); }
 function ponerHoja(toda) { // sin render(): redibujar el plano frenaría la animación
   ui.staff.hojaToda = toda;
   $('.staff .panel')?.classList.toggle('toda', toda);
@@ -927,7 +946,7 @@ document.addEventListener('pointerdown', e => {
   const el = e.target.closest('.staff .panel .asa,.staff .panel .ph')?.closest('.panel');
   if (!el) return;
   const alto = el.offsetHeight, techo = innerHeight - 64;
-  hoja = {el, id: e.pointerId, y: e.clientY, alto, techo, media: Math.round(innerHeight * .44), h: alto, v: 0, uy: e.clientY, ut: e.timeStamp, activo: false};
+  hoja = {el, id: e.pointerId, y: e.clientY, alto, techo, media: parseFloat(getComputedStyle(el).minHeight) || alto, h: alto, v: 0, uy: e.clientY, ut: e.timeStamp, activo: false};
 });
 document.addEventListener('pointermove', e => {
   if (!hoja || e.pointerId !== hoja.id) return;
@@ -951,8 +970,10 @@ function soltarHoja(e) {
   hojaMovida = e.timeStamp;
   const cancelado = e.type === 'pointercancel', desdeMedia = alto < (media + techo) / 2;
   if (!cancelado && (h < media * .65 || (v > .5 && desdeMedia && h < media))) {
-    const fin = el.animate([{translate: el.style.translate}, {translate: '0 100%'}], {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200, easing: 'ease-out', fill: 'forwards'});
-    fin.onfinish = () => A.selTable({});
+    el.dataset.sale = 1;
+    el.animate([{translate: el.style.translate}, {translate: '0 100%'}], {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200, easing: 'ease-out', fill: 'forwards'});
+    sacarHoja(el, 200);
+    volverPlano();
     return;
   }
   el.classList.remove('arrastra');
@@ -1280,7 +1301,7 @@ const A = {
       if (!opts.length) { toast(tableById(d.id) && R.people > 4 && !tableById(d.id).pair ? 'Esa mesa es chica para tu grupo' : 'Esa mesa no está libre en ese horario', 'alert'); return; }
       R.table = opts[0].id; R.error = ''; render();
       if (window.innerWidth < 900) document.querySelector('.pick')?.scrollIntoView({behavior:'smooth', block:'center'});
-    } else if (route.name === 'personal') { ui.staff.sel = ui.staff.sel === d.id ? null : d.id; render(); }
+    } else if (route.name === 'personal') A.selTable({id: ui.staff.sel === d.id ? '' : d.id});
   },
   resConfirm: () => {
     readForm(); const R = ui.res;
@@ -1311,10 +1332,24 @@ const A = {
   callWaiter: d => { S.calls.push({id:uid(), tableId:d.id, type:'mozo', at:Date.now()}); closeAll(); commit(); toast('Listo, el mozo ya viene', 'bell'); },
   askBill: d => { if (acct(d.id)?.items.length) billSheet(d.id); },
   sendBill: d => { const inp = $('#arcaNote'); if (inp) ui.mesa.arcaNote = inp.value.trim(); S.calls = S.calls.filter(c => !(c.tableId === d.id && c.type === 'cuenta')); S.calls.push({id:uid(), tableId:d.id, type:'cuenta', method:d.m, arca:ui.mesa.arca, arcaNote:ui.mesa.arca === 'Consumidor Final' ? '' : ui.mesa.arcaNote, at:Date.now()}); closeAll(); ui.mesa.tab = 'pedido'; commit(); toast('Le avisamos al mozo', 'receipt'); },
-  filtroEstado: d => { const s = ui.staff, otra = s.filtro !== d.v; s.filtro = otra ? d.v : null; s.lista = otra; s.sel = null; render(); },
-  vistaSalon: d => { ui.staff.lista = d.v === 'lista'; if (!ui.staff.lista) ui.staff.filtro = null; ui.staff.sel = null; render(); },
+  filtroEstado: d => { const s = ui.staff, otra = s.filtro !== d.v; s.filtro = otra ? d.v : null; s.lista = otra; s.sel = null; render(); if (hojaCelu.matches) $('.staff .content').scrollTop = 0; },
+  vistaSalon: d => { ui.staff.lista = d.v === 'lista'; if (!ui.staff.lista) ui.staff.filtro = null; ui.staff.sel = null; render(); if (hojaCelu.matches) $('.staff .content').scrollTop = 0; },
   hojaMesa: () => ponerHoja(!ui.staff.hojaToda),
-  selTable: d => { if ((d.id || null) !== ui.staff.sel) ui.staff.hojaToda = false; ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
+  selTable: d => {
+    const panel = $('.staff .panel');
+    if (!d.id && !d.ya && panel && hojaCelu.matches && !quieto.matches) { // la hoja baja antes de irse
+      if (panel.dataset.sale) return;
+      panel.dataset.sale = 1;
+      panel.animate([{translate: '0 0'}, {translate: '0 100%'}], {duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'});
+      sacarHoja(panel, 220);
+      return volverPlano();
+    }
+    if (panel?.dataset.sale) panel.getAnimations().forEach(x => x.cancel()); // eligió otra mesa mientras bajaba
+    if ((d.id || null) !== ui.staff.sel) ui.staff.hojaToda = false;
+    ui.staff.sel = d.id || null;
+    if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render();
+    if (hojaCelu.matches) d.id ? mostrarMesa() : volverPlano();
+  },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },
   kdsFold: (d, el) => { ui.staff.kds[d.col] = el.getAttribute('aria-expanded') !== 'true'; render(); },
   advance: d => {

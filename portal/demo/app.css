@@ -981,7 +981,7 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 @media (max-width:900px){.nova-firma{display:inline-flex}}
 @media (max-width:420px){.nova-firma b{display:none}}
 
-/* Salón en cualquier pantalla: el plano entra entero, sin scroll, y los contadores siempre a la vista */
+/* Salón: el plano entra entero y sin scroll, salvo en teléfono vertical (ver el final) */
 .staff .salon{min-height:0}
 /* teléfono acostado: las secciones pasan al costado para ganar alto */
 @media (max-height:500px) and (orientation:landscape){
@@ -1015,28 +1015,29 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .rrow .acts{gap:10px}
 .staff .res-days{gap:9px}
 
-/* Contadores del salón: botones rellenos con el color de su estado; filtran el plano */
+/* Contadores del salón: neutros en reposo, con un punto de su estado; se rellenan solo al tocarlos */
 .staff .stats{flex:none;gap:14px;margin-bottom:14px}
-.staff .stat{--c:#d5cfea;--on:#17142e;--cs:#eeebf7;--ct:#55526e;justify-content:center;gap:12px;min-width:0;min-height:60px;padding:8px 12px;border:0;border-radius:16px;background:var(--c);color:var(--on);text-align:center;box-shadow:0 2px 6px rgba(23,20,46,.16);transition:background .15s,color .15s,box-shadow .15s,scale .12s}
-.staff .stat.st-busy{--c:var(--violet);--on:#fff;--cs:var(--violetSoft);--ct:var(--violetInk)}
-.staff .stat.st-bill{--c:#0b8354;--on:#fff;--cs:var(--greenSoft);--ct:var(--greenInk)}
-.staff .stat.st-res{--c:#f5b32f;--on:#3d2700;--cs:var(--amberSoft);--ct:var(--amberInk)}
+.staff .stat{--c:#d5cfea;--p:#aaa3c6;--on:#17142e;position:relative;isolation:isolate;overflow:hidden;justify-content:center;gap:10px;min-width:0;min-height:52px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:center;transition:color .2s,border-color .2s,scale .12s}
+.staff .stat.st-busy{--c:var(--violet);--p:var(--c);--on:#fff}
+.staff .stat.st-bill{--c:#0b8354;--p:var(--c);--on:#fff}
+.staff .stat.st-res{--c:#f5b32f;--p:var(--c);--on:#3d2700}
+.staff .stat::before{content:"";position:absolute;z-index:-1;inset:-1px;background:var(--c);clip-path:circle(0 at 50% 50%);transition:clip-path .36s cubic-bezier(.3,.7,.2,1)}
+.staff .stat.on{color:var(--on);border-color:var(--c)}
+.staff .stat.on::before{clip-path:circle(75% at 50% 50%)}
 .staff .stat:active{scale:.96}
-/* con un filtro puesto, el elegido queda pleno y con aro; el resto se aclara, igual que las mesas */
-.staff .stats:has(.on) .stat:not(.on){background:var(--cs);color:var(--ct);box-shadow:none}
-.staff .stat.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .staff .stat:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.staff .stat .ic{width:40px;height:40px;background:rgba(255,255,255,.24);color:inherit}
-.staff .stat>div{display:flex;align-items:center;justify-content:center;column-gap:9px;min-width:0}
-.staff .stat b{font-size:27px;line-height:1;font-weight:850;color:inherit}
-.staff .stat span:not(.ic){display:block;font-size:15.5px;line-height:1.15;font-weight:750;color:inherit}
-@media (max-width:1100px){.staff .stat .ic{display:none}}
+.staff .stat .pto{flex:none;width:9px;height:9px;border-radius:50%;background:var(--p);transition:background .2s}
+.staff .stat.on .pto{background:currentColor}
+.staff .stat>div{display:flex;align-items:center;justify-content:center;column-gap:8px;min-width:0}
+.staff .stat b{font-size:24px;line-height:1;font-weight:800;color:inherit}
+.staff .stat span{display:block;font-size:15px;line-height:1.15;font-weight:650;color:var(--ink2);transition:color .2s}
+.staff .stat.on span{color:inherit}
 @media (max-width:600px){
   .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:11px}
   .staff .stat{min-height:54px;padding:6px 3px;border-radius:13px}
   .staff .stat>div{flex-direction:column;row-gap:3px}
   .staff .stat b{font-size:21px}
-  .staff .stat span:not(.ic){font-size:11.5px;letter-spacing:-.01em}
+  .staff .stat span{font-size:11.5px;letter-spacing:-.01em}
 }
 /* tablet y computadora: fila arriba, centrados, angostos (los cuatro iguales) y separados */
 @media (min-width:700px) and (min-height:500px){
@@ -1049,7 +1050,6 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .staff .content.fill>.stats{grid-area:2/1;width:128px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:14px;margin:0}
   .staff .content.fill>.salon{grid-area:2/2}
   .staff .stat{min-height:0;padding:6px}
-  .staff .stat .ic{display:none}
   .staff .stat>div{flex-direction:column;row-gap:5px}
 }
 @media (max-height:499.98px) and (orientation:landscape){
@@ -1058,7 +1058,7 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .staff .stat{border-radius:13px}
   .staff .stat>div{row-gap:2px}
   .staff .stat b{font-size:20px}
-  .staff .stat span:not(.ic){font-size:12px}
+  .staff .stat span{font-size:12px}
 }
 /* panel de mesa: cantidades cómodas para el dedo y borrar lejos del "+" */
 .staff .panel .oi{position:relative;align-items:flex-start}
@@ -1093,10 +1093,8 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 @media (max-width:700px) and (max-height:499.98px) and (orientation:landscape){
   .staff .content.fill:has(>.stats){column-gap:8px}
   .staff .content.fill>.stats{width:72px}
-  .staff .stat{padding:4px 2px}.staff .stat span:not(.ic){font-size:11.5px}
+  .staff .stat{padding:4px 2px}.staff .stat span{font-size:11.5px}
 }
-/* teléfono: con mesa elegida se guarda el aviso para que el panel no corte los contadores */
-@media (max-width:600px) and (orientation:portrait){.staff .content.fill:has(.salon:not(.nosel)) .alerts{display:none}}
 @media (max-width:380px){.main:has(.salon) .topbar{gap:8px}.main:has(.salon) .topbar .nova-firma{display:none}}
 
 /* ===== Reservas de gestión: días en una fila, estados por color y botones con texto ===== */
@@ -1331,16 +1329,14 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .panel .pf .btn{min-height:44px;font-size:14px}
 .staff .panel .pf .icon-btn{width:44px!important;height:44px!important}
 
-/* Teléfono en vertical: la mesa abierta es una hoja a media altura y el plano entra entero arriba.
-   La altura (44dvh) y el tope (100dvh - 64px) se repiten en app.js, en el arrastre. */
+/* Teléfono en vertical: la mesa abierta es una hoja a media altura y el plano se desliza hasta esa mesa.
+   La altura de reposo es --media (app.js la lee del min-height); el tope (100dvh - 64px) se repite en app.js. */
 .staff .panel .asa{display:none}
 @media (max-width:699px) and (orientation:portrait){
-  .staff:has(.salon>.panel) :is(.alerts,.stats,.bottombar){display:none}
-  .staff .content.fill:has(.salon>.panel){padding:8px 12px 0;overflow:hidden}
-  .staff .salon:has(>.panel){margin-bottom:calc(44dvh + 8px)}
-  .staff .salon:has(>.panel) .floor{padding:6px}
-  .staff .salon .floor .konva-slot{display:grid;place-items:center}
-  .staff .salon .panel{height:44dvh;max-height:none;transition:height .28s cubic-bezier(.2,.8,.2,1),translate .28s cubic-bezier(.2,.8,.2,1)}
+  .staff .salon .panel{--media:58dvh;height:var(--media);min-height:var(--media);max-height:none;animation:hoja-sube .34s cubic-bezier(.2,.8,.2,1);transition:height .28s cubic-bezier(.2,.8,.2,1),translate .28s cubic-bezier(.2,.8,.2,1)}
+  /* sin platos cargados la hoja mide lo que necesita */
+  .staff .salon .panel.corta{--media:min(66dvh,calc(290px + env(safe-area-inset-bottom)))}
+  .staff .salon .panel.libre{--media:min(66dvh,calc(196px + env(safe-area-inset-bottom)))}
   .staff .salon .panel.toda{height:calc(100dvh - 64px)}
   .staff .salon .panel.arrastra{transition:none}
   .staff .panel .asa{display:grid;place-items:center;flex:none;width:100%;height:24px;margin-bottom:-6px;padding:0;border:0;background:none;touch-action:none;cursor:grab}
@@ -1370,15 +1366,11 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 
 /* teléfono en vertical: cabecera del salón apretada, contadores bajos y hoja de mesa compacta */
 @media (max-width:699px) and (orientation:portrait){
-  .staff .content.fill:has(.salon):not(:has(.salon>.panel)){padding:6px 12px 8px}
-  .staff .content.fill:has(.salon) .alerts{margin-bottom:6px}
-  .staff .content.fill:has(.salon) .stats{margin-bottom:8px}
   .staff .stat{position:relative;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;padding:3px 2px 2px;border-radius:10px}
   .staff .stat::after{content:"";position:absolute;inset:-4px 0}
   .staff .stat>div{row-gap:1px}
   .staff .stat b{font-size:18px}
-  .staff .stat span:not(.ic){font-size:10px;line-height:1.1;white-space:nowrap}
-  .staff .panel:not(.toda) .resbox div div{display:none}
+  .staff .stat span{font-size:10px;line-height:1.1;white-space:nowrap}
   .staff .panel .resbox{margin:6px 0 0;padding:5px 10px;gap:8px;border-radius:10px;font-size:13px;line-height:1.25}
   .staff .panel .resbox svg.i{font-size:18px}
   .staff .panel .pf{padding-top:6px;gap:6px}
@@ -1456,18 +1448,10 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .lm-vacio{padding:20px 12px;font-size:14px}
 }
 @media (max-width:699px) and (orientation:portrait){
-  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr)) 72px;gap:7px}
-  .staff .vista{grid-column:auto}
-  /* el plano arranca pegado a los contadores */
-  .staff .salon .floor{padding-top:0}
-  .staff .salon .floor .konva-slot{place-items:start center}
-  .staff .salon .floor .konva-plan-host{margin-top:-7px}
 }
 @media (max-height:499.98px) and (orientation:landscape){
   .staff .vista{grid-column:auto}
 }
-/* con el conmutador al lado, sin íconos los nombres entran en un renglón */
-@media (min-width:700px) and (max-width:1300px){.staff .stat .ic{display:none}}
 
 /* Cobro de mesa: comprobante y medio de pago comparten los mismos botones */
 .paysec{margin-top:16px}
@@ -1524,3 +1508,82 @@ html[data-view=mesa] body.jg .cartbar{font-family:"EB Garamond",serif;font-weigh
 html[data-view=mesa] body.jg .cat .tx b{font-size:18px;letter-spacing:0}
 html[data-view=mesa] body.jg .ctop .t b{letter-spacing:.12em}
 @media(max-width:380px){html[data-view=mesa] body.jg .cat .tx b{font-size:16px}}
+
+/* ===== Salón: cabecera sobria, plano a todo el ancho en teléfono y animaciones ===== */
+html[data-view=personal],html[data-view=personal] body{overflow:hidden;overscroll-behavior:none}
+.staff .content{overscroll-behavior:contain}
+.staff .topbar .tag.ok{background:none;padding-inline:0;color:var(--ink2)}
+.staff .topbar .tag.ok .dot{background:var(--green)}
+/* aviso: un renglón, blanco, con el color solo en el ícono */
+.staff .alert{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:650;animation:aviso .3s ease-out}
+.staff .alert>svg.i{color:var(--green)}
+.staff .alert.mozo>svg.i{color:var(--amber)}
+.staff .alert>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.staff .alert .btn{flex:none;border-color:transparent;background:var(--surface2);color:var(--violetInk)}
+.staff .panel .empty{padding:28px 8px}
+/* conmutador: la pastilla se desliza */
+.staff .vista{position:relative;isolation:isolate;background:#e9e6f3}
+.staff .vista::before{content:"";position:absolute;z-index:-1;inset:3px 50% 3px 3px;border-radius:10px;background:var(--surface);box-shadow:0 1px 4px rgba(23,20,46,.16);transition:translate .28s cubic-bezier(.3,.7,.2,1)}
+.staff .vista.en-lista::before{translate:100% 0}
+.staff .vista button{color:var(--ink2);transition:color .2s}
+.staff .vista button[aria-pressed=true]{background:none;box-shadow:none}
+/* lista: número en tono suave; solo Cobrar va pleno */
+.lm{--c:var(--surface2);--on:var(--ink)}
+.lm.st-busy{--c:var(--violetSoft);--on:var(--violetInk)}
+.lm.st-bill{--c:var(--greenSoft);--on:var(--greenInk)}
+.lm.st-res{--c:var(--amberSoft);--on:var(--amberInk)}
+.lm.st-res .lm-go{background:var(--violetSoft);color:var(--violetInk)}
+.lm{animation:fila .3s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*28ms)}
+.lm-t,.lm-vacio{animation:fade .25s ease-out}
+.salon>.floor{animation:plano .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes fila{from{opacity:0;translate:14px 0}}
+@keyframes plano{from{opacity:0;translate:-14px 0}}
+@keyframes aviso{from{opacity:0;translate:0 -6px}}
+@keyframes hoja-sube{from{translate:0 100%}}
+@media (min-width:700px) and (min-height:500px){
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,170px)) minmax(190px,1fr);justify-content:stretch;gap:10px;margin-bottom:12px}
+  .staff .vista{justify-self:end;width:190px}
+}
+@media (min-width:700px) and (max-width:1000px) and (min-height:500px){
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr)) 164px}
+  .staff .vista{width:auto;justify-self:stretch}
+  .staff .stat{gap:6px;padding-inline:6px}
+  .staff .stat span{font-size:14px}
+}
+@media (max-height:499.98px) and (orientation:landscape){
+  .staff .stat .pto{position:absolute;top:7px;left:7px;width:7px;height:7px}
+  .staff .vista::before{inset:2px 50% 2px 2px;border-radius:8px}
+}
+@media (max-width:699px) and (orientation:portrait){
+  .staff .content.fill:has(>.salon){padding:8px 10px 10px}
+  .staff .content.fill>.alerts{margin-bottom:8px}
+  .staff .content.fill>.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px;margin-bottom:8px}
+  .staff .stat{min-height:50px;padding:5px 2px;border-radius:12px;justify-content:center}
+  .staff .stat>div{row-gap:3px}
+  .staff .stat b{font-size:19px}
+  .staff .stat span{font-size:12px}
+  .staff .stat .pto{position:absolute;top:7px;right:7px;width:7px;height:7px}
+  /* el conmutador va en su renglón, con texto */
+  .staff .vista{grid-column:1/-1;padding:3px;border-radius:11px}
+  .staff .vista::before{border-radius:8px}
+  .staff .vista button{min-height:34px;font-size:14px}
+  .staff .vista button svg{width:16px;height:16px}
+  .staff .vista button span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  .staff .vista button::after{inset:-5px 0}
+  /* la pantalla entera se desliza: el plano usa todo el ancho y la lista no scrollea aparte */
+  .staff .content.fill>.salon{flex:none;display:block}
+  .staff .salon>.floor{padding:3px;border-width:1px;border-radius:16px}
+  .staff .salon>.floor .konva-slot{display:block;flex:none;height:auto;aspect-ratio:772/1012}
+  .staff .salon>.floor .konva-plan-host{justify-content:center}
+  .lista-m{overflow:visible}
+  .staff .content.fill:has(>.salon>.lista-m)>.stats{position:sticky;z-index:5;top:-8px;margin:-8px -10px 0;padding:8px 10px;background:var(--bg)}
+  /* con la mesa abierta queda lugar para llevar cualquier mesa por encima de la hoja */
+  .staff .content.fill:has(>.salon>.panel){padding-bottom:60dvh}
+  .staff:has(.salon>.panel:not([data-sale])) .bottombar{visibility:hidden}
+  .staff .panel .pb{overscroll-behavior:contain}
+  .staff .panel .pf{flex:none}
+  .staff .panel:not(.toda) .empty{padding:12px 8px}
+  .staff .panel:not(.toda) .empty svg.i{display:none}
+}
+@media (prefers-reduced-motion:reduce){.staff .stat::before,.staff .vista::before{transition:none}}
+@media (max-width:380px){.staff .alert{padding-left:9px;gap:6px;font-size:13px}.staff .alert .btn{padding-inline:9px}}
