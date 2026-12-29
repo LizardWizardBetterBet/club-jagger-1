@@ -987,7 +987,7 @@ function staffCaja() {
             <small class="muted">${hhmm(x.at)} · ${x.method}</small>
           </div>
           <b class="camt">${$$(x.total)}</b>
-          <button class="sbtn" data-act="viewArca" data-id="${x.id}" aria-label="Ver comprobante ARCA">${ic('receipt')}</button>
+          <button class="sbtn" data-act="viewArca" data-id="${x.id}" aria-label="Ver comprobante ARCA">${ic('receipt')}<span>Ver</span></button>
         </div>`).join('') : `<div class="kempty"><p>Sin cobros</p></div>`}</div>
         ${S.cash.open ? `<div class="cfoot"><button class="btn primary block" style="min-height:46px" data-act="openCloseCash">${ic('lock')} Cerrar caja</button></div>` : ''}
       </section>
