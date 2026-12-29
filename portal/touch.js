@@ -42,7 +42,9 @@ document.addEventListener('wheel', e => {
 /* ---------- Arrastrar para cerrar: hojas hacia abajo, menú lateral hacia la izquierda ---------- */
 let drag = null;
 document.addEventListener('touchstart', e => {
+  if (drag?.activo) drag.el.style.translate = ''; // un segundo dedo no deja la hoja a medio arrastrar
   drag = null;
+  if (window.visualViewport?.scale > 1) return; // ampliado, el dedo mueve la vista
   if (e.touches.length !== 1 || e.target.closest('input,textarea,select')) return;
   const el = e.target.closest('.sheet,dialog[open],.gc-drawer');
   if (!el) return;
