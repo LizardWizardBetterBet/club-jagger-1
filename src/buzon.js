@@ -1,7 +1,7 @@
 // Buzón entre la web y la PC del local. La PC no recibe conexiones: pregunta cada pocos segundos,
 // se lleva los pedidos y devuelve la respuesta. Lo que llega con la PC apagada queda guardado.
 import { DurableObject } from 'cloudflare:workers';
-import cerrado from '../portal/cerrado.json';
+import { estaCerrado } from './cerrado.js';
 
 const ESPERA_MS = 9000; // la web corta a los 12 s
 const PC_VIVA_MS = 30000;
@@ -12,8 +12,6 @@ const MAX_PENDIENTES = 200;
 const PERSONAS = { '/jagger/reservar': [5, 8], '/jagger/evento': [9, 80] };
 const SECTORES = ['Salón', 'Vereda'];
 
-const estaCerrado = (fecha) =>
-  cerrado.fechas.includes(fecha) || cerrado.diasDeLaSemana.includes(new Date(fecha + 'T12:00:00Z').getUTCDay());
 const error = (estado, texto) => ({ estado, cuerpo: { error: texto } });
 
 export class Buzon extends DurableObject {
