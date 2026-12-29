@@ -234,7 +234,7 @@ function tableStatus(id) {
   if (r.some(x => x.status === 'confirmada')) return 'res';
   return 'free';
 }
-const STATUS_TXT = {free:'Libre', res:'Reservada', busy:'Con comanda', bill:'Por cerrar'};
+const STATUS_TXT = {free:'Libre', res:'Reservada', busy:'En espera', bill:'Por cerrar'};
 const ITEM_TXT = {pendiente:'Recibido', preparando:'En preparación', listo:'Listo', entregado:'En la mesa'};
 const ITEM_IC = {pendiente:'clock', preparando:'flame', listo:'checkCircle', entregado:'check'};
 
@@ -857,7 +857,7 @@ function staffSalon() {
   const sel = ui.staff.sel && tableById(ui.staff.sel);
   const sub = id => { const st = tableStatus(id); if (st === 'res') return resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0]?.time || ''; if (st === 'bill') return 'cuenta'; if (st === 'busy') { const a = acct(id); return a && a.items.length ? `$${Math.round(acctTotal(a)/1000)}k` : 'llegó'; } return `${tableById(id).seats}p`; };
   return `${alertsBar()}
-    <div class="stats">${[['free','checkCircle','n','Libres'], ['busy','utensils','v','Con comanda'], ['bill','receipt','g','Por cerrar'], ['res','calendar','a','Reservadas']].map(([st, i, tono, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><span class="ic ${tono}">${ic(i)}</span><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}</div>
+    <div class="stats">${[['free','checkCircle','n','Libres'], ['busy','utensils','v','En espera'], ['bill','receipt','g','Por cerrar'], ['res','calendar','a','Reservadas']].map(([st, i, tono, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><span class="ic ${tono}">${ic(i)}</span><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}</div>
     <div class="salon ${sel ? '' : 'nosel'}"><div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700, ui.staff.filtro && (id => tableStatus(id) !== ui.staff.filtro))}</div>
       ${sel ? tablePanel(sel) : ''}</div>`;
 }

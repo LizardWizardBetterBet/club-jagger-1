@@ -1367,3 +1367,31 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff{--ink3:#6d6a86}
 .navb .badge{color:#190504}
 .staff .ckpi.hero span{color:#f3f0ff}
+
+/* teléfono en vertical: cabecera del salón apretada, contadores bajos y hoja de mesa compacta */
+@media (max-width:699px) and (orientation:portrait){
+  .staff .content.fill:has(.salon):not(:has(.salon>.panel)){padding:6px 12px 8px}
+  .staff .content.fill:has(.salon) .alerts{margin-bottom:6px}
+  .staff .content.fill:has(.salon) .stats{margin-bottom:8px}
+  .staff .stat{position:relative;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;padding:3px 2px 2px;border-radius:10px}
+  .staff .stat::after{content:"";position:absolute;inset:-4px 0}
+  .staff .stat>div{row-gap:1px}
+  .staff .stat b{font-size:18px}
+  .staff .stat span:not(.ic){font-size:10px;line-height:1.1;white-space:nowrap}
+  .staff .panel:not(.toda) .resbox div div{display:none}
+  .staff .panel .resbox{margin:6px 0 0;padding:5px 10px;gap:8px;border-radius:10px;font-size:13px;line-height:1.25}
+  .staff .panel .resbox svg.i{font-size:18px}
+  .staff .panel .pf{padding-top:6px;gap:6px}
+  .staff .panel .pf .btn:is([data-act=deliverReady],[data-act=resArrive]){min-height:40px}
+}
+@media (max-width:600px){
+  [data-act=payConfirm]{white-space:normal;height:auto;line-height:1.2;font-size:16px;padding:8px 12px;gap:8px;text-wrap:balance}
+  [data-act=payConfirm] svg{flex:none}
+}
+/* teléfono bajo: cabecera de la hoja más corta para que se vea el plato */
+@media (max-width:699px) and (orientation:portrait) and (max-height:700px){
+  .staff .panel .asa{height:18px;margin-bottom:-4px}
+  .staff .panel .ph{padding-block:0 4px}
+  .staff .panel:not(.toda) .ph .muted{display:none}
+  .staff .panel h4.sta{margin-top:4px}
+}
