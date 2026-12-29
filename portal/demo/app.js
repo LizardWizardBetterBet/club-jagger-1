@@ -486,10 +486,10 @@ function viewClub() {
           <img class="gc-hero-logo" src="../logo-blanco.png" alt="Club Jagger">
           <h1 class="gc-sr">Club Jagger, bar en Campana</h1>
           <nav class="gc-hero-links" aria-label="Accesos">
-            <a href="#/reservar">Reservas</a>
-            <a href="#/carta">Carta</a>
+            <a class="gc-btn solid" href="#/reservar">Reservas</a>
+            <a class="gc-btn ghost" href="#/carta">Carta</a>
           </nav>
-          <p class="gc-hero-meta">${CLUB_ADDR} · Todos los días desde las 19 h</p>
+          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Todos los días desde las 19 h</span></p>
         </div>
         <div class="gc-hero-scroll" aria-hidden="true"><i></i></div>
       </section>
@@ -524,8 +524,8 @@ function viewClub() {
           <ul class="gc-special-list">
             ${sig.map(({m}) => `<li><div><b>${esc(m.name)}</b><small>${esc(m.description)}</small></div><span class="pr">${$$(m.price)}</span></li>`).join('')}
           </ul>
-          <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <a class="gc-btn solid" href="#/carta">Carta</a>
+          <div class="gc-acts">
+            <a class="gc-btn" href="#/carta">Carta</a>
           </div>
         </div>
       </section>
@@ -546,9 +546,9 @@ function viewClub() {
               </div>
             </article>`).join('')}
           </div>
-          <div class="gc-text-center" style="margin-top:42px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <a class="gc-btn solid" href="#/carta">Carta completa</a>
-            <a class="gc-btn" href="#/reservar">Reservar</a>
+          <div class="gc-acts center">
+            <a class="gc-btn" href="#/carta">Carta completa</a>
+            <a class="gc-btn solid" href="#/reservar">Reservar</a>
           </div>
         </div>
       </section>
@@ -614,7 +614,7 @@ function viewClub() {
               <b>${CLUB_ADDR}</b>
               <p>Todos los días desde las 19 h · Viernes en vivo</p>
             </div>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div class="gc-acts">
               <a class="gc-btn" href="${CLUB_MAPS}" target="_blank" rel="noopener">Cómo llegar</a>
               <a class="gc-btn solid" href="#/reservar">Reservar</a>
             </div>
