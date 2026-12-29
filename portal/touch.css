@@ -1,0 +1,34 @@
+/* Sensación táctil compartida (ver touch.js) */
+html{-webkit-tap-highlight-color:transparent}
+button,a,[role=button]{touch-action:manipulation}
+button,[role=button],.btn,.gc-btn,.gc-hero-links a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* el scroll de una capa no arrastra la página de atrás */
+.sheet,.modal,.gc-drawer,.gc-drawer-bg,.pos .pgrid,.pos .rb,.pnav,.panel .pb,.kcol .kb,dialog{overscroll-behavior:contain}
+html:has(.sheet-bg:not(.sale),.modal-bg:not(.sale),.pos-bg:not(.sale),.gc-drawer,.gc-lightbox,dialog[open]){overflow:hidden}
+/* filas que se deslizan de costado: frenan alineadas */
+.chips-x,.hscroll,.tabs,.pnav{scroll-snap-type:x proximity;overscroll-behavior-x:contain;scroll-padding-inline:16px}
+.chips-x>*,.hscroll>*,.tabs>button,.pnav>button{scroll-snap-align:start}
+.sheet,dialog{touch-action:pan-y pinch-zoom}
+.gc-drawer{touch-action:pan-y pinch-zoom}
+.gc-lightbox{touch-action:pinch-zoom}
+
+/* iPhone hace zoom al escribir en campos de menos de 16px */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+
+/* ---------- Computadora (mouse) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .kt,.rrow,.ev-card,.crow2,.stat,.item,.cat,.pt,.card{transition:translate .16s ease,box-shadow .16s ease,filter .16s ease}
+  .kt:hover,.ev-card:hover,.pos .pt:hover,.card:hover,.cat:hover{translate:0 -2px;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+  .rrow:hover,.crow2:hover{box-shadow:0 4px 14px rgba(0,0,0,.09)}
+  .btn:not(:disabled):hover,.addb:hover,.cartbar:hover,.navb:hover,.chip:hover{filter:brightness(1.07)}
+  .pnav,.kcol .kb,.panel .pb,.pgrid,.sheet,.modal{scrollbar-width:thin}
+  /* con mouse las filas no necesitan frenar alineadas */
+  .chips-x,.hscroll,.tabs,.pnav{scroll-snap-type:none}
+}
+/* en pantalla ancha la hoja de abajo pasa a ser una ventana centrada */
+@media (min-width:900px) and (pointer:fine){
+  .sheet-bg{align-items:center}
+  .sheet{border-radius:22px;border-bottom:1px solid var(--line2);max-height:86vh}
+  .sheet .grab{visibility:hidden}
+  dialog[open]{margin:auto;border:1px solid #6d675d;border-radius:8px}
+}

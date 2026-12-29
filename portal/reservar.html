@@ -10,7 +10,7 @@
 <meta property="og:description" content="Club Jagger, bar en Campana. Reservas y carta. Av. Mitre 1155.">
 <meta property="og:image" content="https://club-jagger.ivaneliaspalavecino.workers.dev/photos/local-vereda.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Poppins:wght@400;500;600&display=swap">
 <style>
 /* Calcado de Meitre (reservas de Don Julio, Crizia, Aramburu): foto del local, paneles claros, un paso por pantalla */
 *{box-sizing:border-box}
@@ -20,7 +20,7 @@
 ::view-transition-new(root){animation:entra .28s cubic-bezier(.2,.65,.3,1) both}
 @keyframes sale{to{opacity:0;transform:translateX(-24px)}}
 @keyframes entra{from{opacity:0;transform:translateX(24px)}}
-body{margin:0;min-height:100dvh;background:#121110;color:#111;font:400 15px/1.4 Inter,system-ui,sans-serif}
+body{margin:0;min-height:100dvh;background:#121110;color:#111;font:400 15px/1.4 Poppins,system-ui,sans-serif}
 .app{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:rgba(246,244,240,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 header{height:76px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6)}
 header img{height:44px;filter:brightness(0)}
@@ -28,29 +28,36 @@ main{flex:1;padding:22px 24px 30px;text-align:center}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:30px;margin-bottom:18px}
 .chips span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#3d3934}
 .chips span+span::before{content:'·';margin-right:8px}
-h1{font:400 30px/1.2 "DM Serif Display",serif;margin:0 0 8px}
+h1{font:400 28px/1.2 "EB Garamond",serif;margin:0 0 8px}
 h1{margin-bottom:26px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid.three{grid-template-columns:repeat(3,1fr)}
-.card{border:1px solid #bdb8ae;background:rgba(255,255,255,.55);border-radius:2px;padding:14px 6px;font:inherit;color:#111;cursor:pointer;min-height:80px}
-.card b{display:block;font:500 24px/1.2 Inter,sans-serif}
-.card small{color:#6b665f;font-size:13px}
+.card{border:1px solid #bdb8ae;background:rgba(255,255,255,.55);border-radius:2px;padding:14px 6px;font:inherit;font-size:13px;color:#111;cursor:pointer;min-height:80px}
+.card b{display:block;font:500 22px/1.2 "EB Garamond",serif}
+.card small{color:#5c5750;font-size:12px}
 .card.on{background:#000;border-color:#000;color:#fff}.card.on small{color:#ddd}
 .card.photo{padding:0 0 10px;overflow:hidden}.card.photo img{display:block;width:100%;height:110px;object-fit:cover;margin-bottom:10px}
-.go{width:100%;height:52px;margin-top:22px;border:1px solid #111;border-radius:0;background:transparent;color:#111;font:500 12px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{width:100%;height:52px;margin-top:22px;border:1px solid #111;border-radius:0;background:transparent;color:#111;font:500 12px Poppins,sans-serif;letter-spacing:.24em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
 .go:disabled{opacity:.35}
 label{display:block;text-align:left;font-weight:500;margin:0 0 14px}
-input,textarea{width:100%;margin-top:6px;padding:13px 14px;border:0;border-bottom:1px solid #8d877d;border-radius:0;background:rgba(255,255,255,.55);font:16px Inter,sans-serif;color:#111}
+input,textarea{width:100%;margin-top:6px;padding:13px 14px;border:0;border-bottom:1px solid #8d877d;border-radius:0;background:rgba(255,255,255,.55);font:16px Poppins,sans-serif;color:#111}
 input:focus,textarea:focus{outline:2px solid #000;border-color:transparent}
-[hidden]{display:none!important}.aviso{margin:14px 0 0;color:#9b1c1c}
+[hidden]{display:none!important}.aviso{margin:14px 0 0;color:#751414}
 footer{display:flex;align-items:center;gap:16px;padding:16px 24px max(16px,env(safe-area-inset-bottom));background:rgba(255,255,255,.65);position:sticky;bottom:0}
 footer button{width:44px;height:44px;flex:none;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer}
 .track{flex:1;height:6px;border-radius:3px;background:#d6d2ca;overflow:hidden}
 .track i{display:block;height:100%;background:#000;transition:width .3s}
 .ticket{background:rgba(255,255,255,.8);border:1px solid #bdb8ae;border-radius:2px;padding:6px 18px;text-align:left}
 .ticket div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ddd8cf}.ticket div:last-child{border:0}
-.ticket span{color:#6b665f}
+.ticket span{color:#5c5750}.ticket b{min-width:0;overflow-wrap:anywhere;text-align:right}
+.atras::view-transition-old(root){animation-name:sale-der}
+.atras::view-transition-new(root){animation-name:entra-izq}
+@keyframes sale-der{to{opacity:0;transform:translateX(24px)}}
+@keyframes entra-izq{from{opacity:0;transform:translateX(-24px)}}
+.card,.go{transition:background .2s,color .2s,border-color .2s}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="touch.css">
 </head>
 <body>
 <video id="fondo" src="media/salon.mp4" poster="photos/local-mural.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
@@ -59,6 +66,7 @@ footer button{width:44px;height:44px;flex:none;border:0;background:transparent;f
 <main id="main"></main>
 <footer><button type="button" id="back" aria-label="Volver">‹</button><div class="track"><i id="bar"></i></div></footer>
 </div>
+<script src="touch.js"></script>
 <script>
 // WhatsApp del local en formato internacional sin signos (54911...). Vacío: WhatsApp deja elegir el contacto.
 const WHATSAPP='5493489216598';
@@ -71,7 +79,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const day=d=>d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','');
 const month=d=>d.toLocaleDateString('es-AR',{month:'short'}).replace('.','');
 const dateText=d=>d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
-const go=n=>{const f=()=>{step=n;draw();scrollTo(0,0)};document.startViewTransition?document.startViewTransition(f).ready.catch(()=>{}):f()};
+const go=n=>{document.documentElement.classList.toggle('atras',n<step);const f=()=>{step=n;draw();scrollTo(0,0)};document.startViewTransition?document.startViewTransition(f).ready.catch(()=>{}):f()};
 function title(h,p){main.append(el('h1','',h));if(p)main.append(el('p','',p))}
 function card(top,big,bottom,on,pick){const b=el('button','card'+(on?' on':''));b.type='button';if(top)b.append(el('small','',top));b.append(el('b','',big));if(bottom)b.append(el('small','',bottom));b.onclick=pick;return b}
 function primary(text,fn,disabled){const b=el('button','go',text);b.type='button';b.disabled=!!disabled;b.onclick=fn;return b}
