@@ -1500,3 +1500,7 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .modal .receipt{padding:12px 14px}
   .modal:has(.receipt) .resbox{padding:8px 12px}
 }
+
+/* Pedir la cuenta (cliente): mismos botones que el cobro del personal */
+.sheet:has(.paysec) .foot{padding:12px 4px 0}
+@media (max-width:600px){.sheet .paysec input::placeholder{font-size:13.5px}}

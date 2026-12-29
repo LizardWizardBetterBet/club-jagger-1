@@ -1148,13 +1148,15 @@ function billSheet(id) {
   const M = ui.mesa;
   const arcaTypes = ['Consumidor Final', 'Factura B (DNI)', 'Factura A (CUIT)'];
   openSheet(`<h2>Pedir la cuenta</h2><p class="muted">${tname(id)} · total ${$$(acctTotal(acct(id)))}</p>
-    <div class="arca-box">
-      <label>Comprobante fiscal ARCA (opcional)</label>
-      <div class="arca-opts">${arcaTypes.map(t => `<button type="button" class="${M.arca === t ? 'on' : ''}" data-act="pickArca" data-id="${id}" data-v="${t}">${t}</button>`).join('')}</div>
-      ${M.arca !== 'Consumidor Final' ? `<input id="arcaNote" placeholder="Ingresá DNI / CUIT y razón social (opcional)" value="${esc(M.arcaNote)}">` : ''}
+    <div class="paysec" role="group" aria-labelledby="billLblArca">
+      <h3 id="billLblArca">Comprobante fiscal ARCA (opcional)</h3>
+      <div class="payopts tres">${arcaTypes.map(t => `<button type="button" class="${M.arca === t ? 'on' : ''}" aria-pressed="${M.arca === t}" data-act="pickArca" data-id="${id}" data-v="${t}">${t}</button>`).join('')}</div>
+      ${M.arca !== 'Consumidor Final' ? `<input id="arcaNote" aria-label="DNI / CUIT y razón social" placeholder="Ingresá DNI / CUIT y razón social (opcional)" value="${esc(M.arcaNote)}">` : ''}
     </div>
-    <p style="margin:14px 0 4px;font-weight:750">¿Cómo vas a pagar?</p>
-    <div class="paygrid">${METHODS.map(([m, i]) => `<button data-act="sendBill" data-id="${id}" data-m="${m}">${ic(i)}${m}</button>`).join('')}</div>
+    <div class="paysec" role="group" aria-labelledby="billLblMedio">
+      <h3 id="billLblMedio">¿Cómo vas a pagar?</h3>
+      <div class="payopts">${METHODS.map(([m, i]) => `<button type="button" data-act="sendBill" data-id="${id}" data-m="${m}">${ic(i)}<span>${m}</span></button>`).join('')}</div>
+    </div>
     <p class="foot">El mozo se acerca con la cuenta. Demo sin cobros reales.</p>`);
 }
 
