@@ -1144,20 +1144,6 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .ev-card .ev-note{margin-top:9px;padding:9px 11px;border-radius:10px !important;border:0;background:var(--surface2);font-size:13.5px}
 .staff .ev-acts{justify-content:flex-end;gap:10px;margin-top:12px}
 .staff .ev-acts .sbtn{flex:1;max-width:220px}
-/* agenda angosta: los botones bajan y se reparten todo el ancho */
-@container reservas (max-width:659px){
-  .staff .rrow{grid-template-columns:62px 56px minmax(0,1fr)}
-  .staff .rrow .acts{grid-column:1/-1;grid-auto-columns:1fr}
-}
-@container reservas (max-width:420px){
-  .staff .rrow{grid-template-columns:52px 48px minmax(0,1fr);gap:10px;padding:12px}
-  .staff .rrow .rtime b{font-size:18px}
-  .staff .rrow .rmesa{font-size:16px}
-  .staff .rmeta{gap:2px 10px;font-size:13px}
-  .staff .rrow .acts{gap:8px}
-  .staff .rtop b{flex-basis:100%}
-  .staff .rrow .acts .sbtn{padding:0 6px}
-}
 @media (min-width:1025px) and (max-width:1300px){.res-layout{grid-template-columns:minmax(0,1fr) 300px}}
 @media (max-width:1024px){.res-layout{grid-template-columns:minmax(0,1fr)}}
 /* teléfono: la barra superior entra completa, con el reloj entero */
@@ -1337,31 +1323,50 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .rrow .tag,.staff .rrow.arrived .tag,.staff .ev-top .tag{padding:0;background:none}
 .staff .rrow.arrived .tag{color:var(--violetInk)}
 .staff .ev-cnt,.staff .ev-pill{background:var(--surface2);color:var(--ink)}
-.staff .rextra>div{display:flex;gap:8px}
-.staff .rrow .rmas{display:none}
+.staff .rrow .rtime{display:grid;place-items:center;height:46px;border-radius:12px;background:var(--violetSoft)}
+.staff .rrow .rtime b{font-size:18px;color:var(--violetInk)}
+.staff .rmeta{gap:2px 12px}
+.staff .rrow:is(.cancel,.fin) .rtime{background:var(--surface2)}
+.staff .rrow:is(.cancel,.fin) .rtime b{color:var(--ink2)}
+.staff .rpie{display:flex;align-items:center;gap:8px}
+.staff .rwa{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--line2);border-radius:12px;color:#128c4a;transition:background .15s,border-color .15s,color .15s}
+.staff .rwa svg{width:21px;height:21px}
+.staff .rwa:active{background:#128c4a;border-color:#128c4a;color:#fff}
+.staff .rrow .rmas,.staff :is(.rnum,.rpers,.rtel2){display:none}
 .staff .rrow .rmas svg.i{rotate:-90deg}
 .staff .rrow.abierta .rmas svg.i{rotate:90deg}
 @container reservas (min-width:660px){.staff .rrow:has(.rextra){grid-template-columns:62px 56px minmax(0,1fr) auto auto;column-gap:10px}}
+/* teléfono: hora en bloque, nombre, mesa y personas; el teléfono y el resto de las acciones van en el desplegable */
 @container reservas (max-width:659px){
-  .staff .rrow{grid-template-columns:54px 50px minmax(0,1fr) auto;gap:0 10px;padding:8px 10px}
-  .staff .rrow .rmesa{height:44px}
-  .staff .rrow .acts{grid-column:auto;grid-auto-columns:auto;gap:4px}
-  .staff .rrow .rmas{display:inline-flex;width:40px;padding:0;border-color:transparent}
+  .staff .rrow{grid-template-columns:62px minmax(0,1fr) auto;gap:0 10px;padding:10px;border-radius:16px !important}
+  .staff .rrow.cancel{opacity:1}
+  .staff .rrow .rtime{align-self:stretch;height:auto;min-height:52px}
+  .staff .rrow .rtime b{font-size:17px}
+  .staff .rrow :is(.rmesa,.rtel,.rmeta svg.i),.staff .rrow .sbtn:not(.rmas) svg.i{display:none}
+  .staff .rrow .rinfo{display:flex;flex-direction:column;align-items:flex-start}
+  .staff .rrow .rtop{display:contents}
+  .staff .rrow .rtop b{font-size:16px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+  .staff .rrow.cancel .rtop b{color:var(--ink2);font-weight:600}
+  .staff .rrow .rtop .tag{order:1;margin-top:3px;font-size:13.5px;font-weight:700}
+  .staff .rrow .rmeta{gap:2px 10px;margin-top:4px;font-size:14px}
+  .staff .rrow .rnum{display:inline-flex}
+  .staff .rrow .rnum b{font-size:inherit;font-weight:850;color:var(--amberInk)}
+  .staff .rrow.arrived .rnum b{color:var(--violetInk)}
+  .staff .rrow:is(.cancel,.fin) .rnum b{color:var(--ink2)}
+  .staff .rrow .rpers{display:inline}
+  .staff .rrow .acts{grid-column:auto;grid-auto-columns:auto;gap:2px;margin-right:-6px}
+  .staff .rrow .acts .sbtn.primary{padding:0 14px;font-size:15px}
+  .staff .rrow .acts .rmas{display:inline-flex;width:44px;padding:0;border-color:transparent}
   .staff .rextra{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden}
   .staff .rextra>div{min-height:0;overflow:hidden}
-  .staff .rextra .sbtn{flex:1;margin-top:8px}
+  .staff .rpie{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .staff .rtel2{display:block;flex:1;min-width:0;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums}
   .staff .rrow.abierta .rextra{grid-template-rows:1fr;visibility:visible}
 }
-@container reservas (max-width:420px){
-  .staff .rrow{grid-template-columns:46px 44px minmax(0,1fr) auto;gap:0 8px;padding:8px 4px 8px 8px}
-  .staff .rrow .rtime b{font-size:16.5px}
-  .staff .rrow .rmesa{font-size:15px}
-  .staff .rtop{gap:0 8px}
-  .staff .rtop b{flex-basis:auto;font-size:15px;line-height:1.2}
-  .staff .rmeta{gap:0 8px;font-size:12.5px;white-space:nowrap}
-  .staff .rrow .acts .sbtn.primary{padding:0 11px}
-  .staff .rrow .acts .sbtn.primary svg.i{display:none}
-  .staff .rrow .acts .rmas{width:36px}
+@container reservas (max-width:345px){
+  .staff .rpie{gap:6px}
+  .staff .rpie .sbtn{padding:0 9px}
+  .staff .rtel2{font-size:13.5px}
 }
 @media (max-width:600px){
   .staff .res-main{padding:12px 0 0;border:0;background:none}
