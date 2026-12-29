@@ -4,7 +4,7 @@
    Copyright (c) 2022 Sadee — Licencia MIT (vendor/grilli/LICENSE)
    Adaptado y encapsulado bajo .gc-root para convivir con reservas, QR
    y el panel del personal estilo Odoo sin colisiones de CSS.
-   Estética real Club Jagger: negro mate #0c0b0a / #121110, blanco hueso
+   Paleta: negro mate #0c0b0a / #121110, blanco hueso
    #f4efe6, dorado fino #c89b4b / #e4c590.
    ===================================================================== */
 
@@ -68,176 +68,36 @@
 }
 
 .gc-section.alt { background: var(--gc-black-2); }
-.gc-section.deep { background: #090807; }
 
 .gc-text-center { text-align: center; }
-
-/* Subtítulo con separador de diamantes (firma de Grilli MIT) */
-.gc-subtitle {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--gc-font-body);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.34em;
-  color: var(--gc-gold-hi);
-  margin-bottom: 14px;
-}
-.gc-subtitle::after {
-  content: '';
-  display: block;
-  width: 96px;
-  height: 12px;
-  background: url('vendor/grilli/separator.svg') center / contain no-repeat;
-  opacity: 0.9;
-}
-.gc-subtitle.left {
-  align-items: flex-start;
-}
 
 .gc-title {
   font-size: clamp(36px, 5.2vw, 62px);
   color: var(--gc-ivory);
 }
 
-.gc-lead {
-  color: var(--gc-muted);
-  font-size: 16.5px;
-  line-height: 1.7;
-  max-width: 58ch;
-}
-.gc-text-center .gc-lead { margin: 16px auto 0; }
-
-/* Botones editoriales estilo Grilli MIT */
+/* Botones */
 .gc-btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   min-height: 54px;
   padding: 0 30px;
-  border: 1.5px solid var(--gc-gold);
-  color: var(--gc-gold-hi);
-  font-family: var(--gc-font-body);
-  font-size: 12.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  overflow: hidden;
-  z-index: 1;
-  transition: color var(--gc-tr), border-color var(--gc-tr), transform .15s ease;
-  white-space: nowrap;
-  cursor: pointer;
+  border: 1px solid rgba(240, 232, 218, 0.45);
   background: transparent;
-}
-.gc-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--gc-gold);
-  transform: translateY(102%);
-  transition: transform var(--gc-tr-slow);
-  z-index: -1;
-}
-.gc-btn:hover::before { transform: translateY(0); }
-.gc-btn:hover { color: #0c0b0a; }
-.gc-btn:focus-visible { outline: 2px solid var(--gc-gold-hi); outline-offset: 3px; }
-.gc-btn:active { transform: scale(.98); }
-
-.gc-btn.solid {
-  background: var(--gc-gold);
-  color: #0c0b0a;
-}
-.gc-btn.solid::before { background: var(--gc-ivory); }
-.gc-btn.solid:hover { border-color: var(--gc-ivory); color: #0c0b0a; }
-
-.gc-btn.ghost {
-  border-color: rgba(244, 239, 230, 0.34);
   color: var(--gc-ivory);
-  background: rgba(12, 11, 10, 0.45);
-  backdrop-filter: blur(6px);
-}
-.gc-btn.ghost::before { background: var(--gc-ivory); }
-.gc-btn.ghost:hover { color: #0c0b0a; border-color: var(--gc-ivory); }
-
-.gc-btn svg.i { font-size: 18px; }
-
-.gc-btn-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--gc-gold-hi);
+  font-family: var(--gc-font-body);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.24em;
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(228, 197, 144, 0.45);
-  transition: color var(--gc-tr), border-color var(--gc-tr);
-}
-.gc-btn-text:hover { color: var(--gc-ivory); border-color: var(--gc-ivory); }
-
-/* Shine effect (Grilli MIT) */
-.gc-shine {
-  position: relative;
-  overflow: hidden;
-  display: block;
-}
-.gc-shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 55%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
-  transform: translateX(-140%) skewX(-18deg);
-  transition: transform 850ms ease;
-  pointer-events: none;
-}
-.gc-shine:hover::after { transform: translateX(280%) skewX(-18deg); }
-
-/* ===== TOPBAR ===== */
-.gc-topbar {
-  background: rgba(9, 8, 7, 0.92);
-  border-bottom: 1px solid var(--gc-line-soft);
-  font-size: 12.5px;
-  color: var(--gc-muted);
-  position: relative;
-  z-index: 45;
-}
-.gc-topbar .gc-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 40px;
-  flex-wrap: wrap;
-}
-.gc-tb-grp {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-.gc-tb-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--gc-tr), border-color var(--gc-tr), transform .15s ease;
 }
-.gc-tb-item svg.i { color: var(--gc-gold); font-size: 14px; }
-.gc-tb-sep {
-  width: 6px;
-  height: 6px;
-  border: 1px solid var(--gc-gold);
-  transform: rotate(45deg);
-  flex: none;
-  opacity: 0.7;
-}
-.gc-tb-item a:hover { color: var(--gc-gold-hi); }
+.gc-btn:hover { background: var(--gc-ivory); border-color: var(--gc-ivory); color: #0c0b0a; }
+.gc-btn:focus-visible { outline: 2px solid var(--gc-gold-hi); outline-offset: 3px; }
+.gc-btn:active { transform: scale(.98); }
 
 /* ===== HEADER ===== */
 .gc-header {
@@ -343,7 +203,7 @@
   background: rgba(18, 17, 16, 0.7);
 }
 
-/* Mobile drawer */
+/* Menú móvil */
 .gc-drawer-bg {
   position: fixed;
   inset: 0;
@@ -402,7 +262,7 @@
 }
 .gc-drawer-links button:hover, .gc-drawer-links a:hover { color: var(--gc-gold-hi); }
 
-/* ===== HERO CINEMATOGRÁFICO (VIDEO REAL IG) ===== */
+/* ===== PORTADA ===== */
 .gc-hero {
   position: relative;
   min-height: calc(100svh - 76px);
@@ -433,6 +293,23 @@
   filter: saturate(1.02) contrast(1.05) brightness(0.78);
   transform: scale(1.02);
 }
+.gc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gc-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 44px;
+}
+.gc-hero-links a {
+  padding-bottom: 8px;
+  border-bottom: 1px solid transparent;
+  color: var(--gc-ivory);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  transition: border-color .25s;
+}
+.gc-hero-links a:hover, .gc-hero-links a:focus-visible { border-color: var(--gc-ivory); }
 .gc-hero-scrim {
   position: absolute;
   inset: 0;
@@ -452,195 +329,23 @@
   align-items: center;
 }
 .gc-hero-logo {
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  background: #fff;
-  padding: 2px;
-  border: 2px solid var(--gc-gold);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
-  margin-bottom: 22px;
-}
-.gc-hero h1 {
-  font-size: clamp(42px, 7.6vw, 88px);
-  line-height: 1.02;
-  letter-spacing: 0.02em;
-  color: var(--gc-ivory);
-  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
-  max-width: 15ch;
-}
-.gc-hero-sub {
-  margin-top: 20px;
-  font-size: clamp(16px, 2vw, 20px);
-  color: #e6dfd2;
-  max-width: 48ch;
-  line-height: 1.55;
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
-}
-.gc-hero-meta {
-  margin-top: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--gc-gold-hi);
-}
-.gc-hero-ctas {
-  margin-top: 34px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-}
-.gc-hero-sound {
-  position: absolute;
-  right: 20px;
-  bottom: 22px;
-  z-index: 3;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(244, 239, 230, 0.65);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.gc-hero-scroll {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  transform: translateX(-50%);
-  z-index: 3;
-  color: var(--gc-gold-hi);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  opacity: 0.85;
-}
-.gc-hero-scroll i {
-  display: block;
-  width: 1px;
-  height: 28px;
-  background: linear-gradient(180deg, var(--gc-gold), transparent);
+  width: min(360px, 70vw);
+  height: auto;
+  margin-bottom: 56px;
+  object-fit: contain;
 }
 
-/* Marquee editorial strip */
-.gc-strip {
-  background: var(--gc-black-3);
-  border-top: 1px solid var(--gc-line);
-  border-bottom: 1px solid var(--gc-line);
-  padding: 18px 0;
-  overflow: hidden;
-}
-.gc-strip-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 24px;
-  flex-wrap: wrap;
-  font-family: var(--gc-font-display);
-  font-size: 19px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gc-gold-hi);
-}
-.gc-strip-inner span.dm {
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--gc-gold);
-  transform: rotate(45deg);
-  display: inline-block;
-}
-
-/* ===== ABOUT / MANIFESTO (GrilliMIT) ===== */
-.gc-about-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 56px;
-  align-items: center;
-}
-.gc-about-copy .gc-title { margin-bottom: 20px; }
-.gc-about-copy p + p { margin-top: 14px; }
-.gc-about-facts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin: 30px 0;
-  padding: 20px 0;
-  border-top: 1px solid var(--gc-line);
-  border-bottom: 1px solid var(--gc-line);
-}
-.gc-about-facts b {
-  display: block;
-  font-family: var(--gc-font-display);
-  font-size: 32px;
-  color: var(--gc-gold-hi);
-  line-height: 1.05;
-}
-.gc-about-facts span {
+.gc-hero-in .gc-hero-meta {
+  margin-top: 56px;
   font-size: 12px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--gc-dim);
-}
-.gc-about-media {
-  position: relative;
-  padding-bottom: 42px;
-  padding-right: 32px;
-}
-.gc-about-media img.main {
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border: 1px solid var(--gc-line);
-}
-.gc-about-media img.inset {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 52%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border: 4px solid var(--gc-black-2);
-  outline: 1px solid var(--gc-gold-dim);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-}
-.gc-year-badge {
-  position: absolute;
-  top: 20px;
-  left: -14px;
-  background: var(--gc-black-1);
-  border: 1px solid var(--gc-gold);
-  padding: 12px 16px;
-  text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-}
-.gc-year-badge small {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--gc-gold);
-}
-.gc-year-badge b {
-  display: block;
-  font-family: var(--gc-font-display);
-  font-size: 28px;
-  color: var(--gc-ivory);
-  line-height: 1.1;
+  letter-spacing: 0.14em;
+  color: var(--gc-gold-hi);
+  opacity: 0.7;
 }
 
-/* ===== EL BAR & LA NOCHE (GALERÍA REAL IG + MURAL + VEREDA) ===== */
+/* ===== EL BAR (galería) ===== */
 .gc-gallery-grid {
   margin-top: 44px;
   display: grid;
@@ -660,80 +365,48 @@
 }
 .gc-gcard:hover { border-color: var(--gc-gold); }
 .gc-gcard img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 700ms ease;
 }
 .gc-gcard:hover img { transform: scale(1.06); }
-.gc-gcard figcaption, .gc-gcard .cap {
+.gc-gcard .cap {
   position: absolute;
   inset: auto 0 0 0;
   padding: 28px 16px 14px;
-  background: linear-gradient(180deg, transparent, rgba(12, 11, 10, 0.92));
-}
-.gc-gcard .cap b {
-  display: block;
   font-family: var(--gc-font-display);
   font-size: 20px;
-  color: var(--gc-ivory);
   line-height: 1.15;
+  color: var(--gc-ivory);
+  background: linear-gradient(180deg, transparent, rgba(12, 11, 10, 0.92));
 }
-.gc-gcard .cap span {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gc-gold-hi);
-  margin-top: 4px;
-}
-.gc-gcard.wide { grid-column: span 2; aspect-ratio: 16 / 10; }
-
-/* Posters de identidad IG */
-.gc-ig-row {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-.gc-ig-poster {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border: 1px solid var(--gc-line);
-  background: #141414;
-  cursor: pointer;
-  padding: 0;
-}
-.gc-ig-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms ease; }
-.gc-ig-poster:hover img { transform: scale(1.04); }
+.gc-gcard.wide { grid-column: span 2; aspect-ratio: auto; }
 
 /* ===== SPECIAL DISH (TRAGOS DE AUTOR — Grilli MIT) ===== */
 .gc-special {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  padding: 0 max(20px, calc((100% - 1200px) / 2));
   background: var(--gc-black-3);
   border-top: 1px solid var(--gc-line);
   border-bottom: 1px solid var(--gc-line);
 }
-.gc-special-img {
-  position: relative;
-  min-height: 460px;
-  overflow: hidden;
-}
+.gc-special-img { align-self: center; }
 .gc-special-img img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+  border: 1px solid var(--gc-line);
 }
 .gc-special-body {
-  padding: 64px clamp(28px, 5vw, 72px);
+  padding: 64px 0 64px clamp(28px, 5vw, 72px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 16px;
 }
+.gc-special-body .gc-btn { align-self: flex-start; }
 .gc-special-list {
   margin: 12px 0 18px;
   border-top: 1px solid var(--gc-line-soft);
@@ -783,7 +456,6 @@
   width: 92px;
   height: 92px;
   object-fit: cover;
-  border-radius: 10px;
   border: 1px solid var(--gc-line);
   flex: none;
 }
@@ -819,15 +491,6 @@
   margin-top: 6px;
   line-height: 1.5;
 }
-.gc-mitem-tag {
-  display: inline-block;
-  margin-top: 7px;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--gc-gold);
-}
 
 /* ===== CLUB DE PUNTOS ===== */
 .gc-pts-grid {
@@ -837,24 +500,10 @@
   gap: 20px;
 }
 .gc-pcard {
-  position: relative;
   padding: 36px 28px;
   background: var(--gc-black-3);
   border: 1px solid var(--gc-line);
   text-align: center;
-  transition: border-color var(--gc-tr), transform var(--gc-tr);
-}
-.gc-pcard:hover { border-color: var(--gc-gold); transform: translateY(-4px); }
-.gc-pcard .ico {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1px solid var(--gc-gold);
-  display: grid;
-  place-items: center;
-  margin: 0 auto 18px;
-  color: var(--gc-gold-hi);
-  font-size: 26px;
 }
 .gc-pcard .pts {
   font-family: var(--gc-font-display);
@@ -884,25 +533,10 @@
 .gc-ev-grid {
   margin-top: 42px;
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 36px;
-  align-items: start;
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
 }
-.gc-ev-info {
-  padding: 34px;
-  border: 1px solid var(--gc-line);
-  background: var(--gc-black-3);
-}
-.gc-ev-info h3 { font-size: 32px; margin-bottom: 12px; }
-.gc-ev-list { margin-top: 20px; display: grid; gap: 14px; }
-.gc-ev-list li {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  color: var(--gc-muted);
-  font-size: 14.5px;
-}
-.gc-ev-list svg.i { color: var(--gc-gold); font-size: 20px; flex: none; margin-top: 2px; }
+
 .gc-ev-form {
   padding: 34px;
   border: 1px solid var(--gc-gold-dim);
@@ -981,37 +615,12 @@
   font-size: 14px;
 }
 
-/* ===== UBICACIÓN & CÓMO FUNCIONA ===== */
-.gc-loc-grid {
-  margin-top: 42px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.gc-fcard {
-  padding: 32px 26px;
-  border: 1px solid var(--gc-line-soft);
-  background: var(--gc-black-3);
-  text-align: center;
-}
-.gc-fcard .ico {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 16px;
-  border: 1px solid var(--gc-gold-dim);
-  display: grid;
-  place-items: center;
-  color: var(--gc-gold-hi);
-  font-size: 25px;
-}
-.gc-fcard h3 { font-size: 24px; margin-bottom: 8px; }
-.gc-fcard p { font-size: 14.5px; color: var(--gc-muted); }
+/* ===== UBICACIÓN ===== */
 
 .gc-map-bar {
-  margin-top: 32px;
   padding: 30px;
   border: 1px solid var(--gc-line);
-  background: linear-gradient(120deg, #161412, #0d0c0a);
+  background: var(--gc-black-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1036,8 +645,6 @@
   display: grid;
   grid-template-columns: 1.2fr 1fr 1fr;
   gap: 40px;
-  padding-bottom: 42px;
-  border-bottom: 1px solid var(--gc-line-soft);
 }
 .gc-foot-brand img {
   width: 68px;
@@ -1067,7 +674,9 @@
 }
 .gc-foot-col a:hover, .gc-foot-col button:hover { color: var(--gc-gold-hi); }
 .gc-foot-bottom {
+  margin-top: 42px;
   padding-top: 26px;
+  border-top: 1px solid var(--gc-line-soft);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1141,51 +750,24 @@
 @media (max-width: 1024px) {
   .gc-nav, .gc-hdr-cta { display: none; }
   .gc-burger { display: flex; }
-  .gc-about-grid, .gc-special, .gc-ev-grid { grid-template-columns: 1fr; }
-  .gc-special-img { min-height: 360px; }
+  .gc-special { grid-template-columns: 1fr; padding: 0; }
+  .gc-special-img img { border: 0; }
+  .gc-special-body { padding: 48px 20px; }
   .gc-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gc-gcard.wide { grid-column: span 2; }
+  .gc-gcard.wide { aspect-ratio: 16 / 10; }
   .gc-menu-grid { grid-template-columns: 1fr; }
-  .gc-pts-grid, .gc-loc-grid { grid-template-columns: 1fr; }
+  .gc-pts-grid { grid-template-columns: 1fr; }
   .gc-foot-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .gc-topbar { display: none; }
   .gc-header .gc-container { height: 66px; }
   .gc-section { padding: 58px 0; }
   .gc-hero { min-height: calc(100svh - 66px); padding: 48px 16px 76px; }
-  .gc-hero-logo { width: 68px; height: 68px; margin-bottom: 16px; }
-  .gc-hero-ctas { width: 100%; flex-direction: column; }
-  .gc-hero-ctas .gc-btn { width: 100%; }
-  .gc-hero-sound { display: none; }
-  .gc-about-facts { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .gc-about-facts b { font-size: 26px; }
-  .gc-about-media { padding-right: 18px; padding-bottom: 28px; }
-  .gc-year-badge { left: 10px; top: 10px; padding: 8px 12px; }
-  .gc-year-badge b { font-size: 22px; }
   .gc-gallery-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .gc-gcard.wide { grid-column: span 2; }
-  .gc-ig-row { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
   .gc-frow { grid-template-columns: 1fr; }
-  .gc-ev-info, .gc-ev-form { padding: 22px 18px; }
+  .gc-ev-form { padding: 22px 18px; }
   .gc-mitem { gap: 12px; }
   .gc-mitem img { width: 76px; height: 76px; }
   .gc-mitem-hd b { font-size: 19px; }
   .gc-mitem-hd .pr { font-size: 19px; }
-  .gc-strip-inner { font-size: 14px; gap: 12px; }
 }
-
-/* Portada y botones como Don Julio y Florería Atlántico: enlaces en mayúsculas espaciadas, sin rellenos ni íconos */
-.gc-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.gc-topbar { display:none; }
-.gc-hero-logo { width:min(360px,70vw) !important; height:auto !important; margin-bottom:56px !important; }
-.gc-hero-links { display:flex; flex-wrap:wrap; justify-content:center; gap:20px 44px; }
-.gc-hero-links a { color:var(--gc-ivory); text-decoration:none; text-transform:uppercase; letter-spacing:.24em; font-size:14px; padding-bottom:8px; border-bottom:1px solid transparent; transition:border-color .25s; }
-.gc-hero-links a:hover, .gc-hero-links a:focus-visible { border-color:var(--gc-ivory); }
-.gc-hero-in p.gc-hero-meta { margin-top:56px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; opacity:.7; }
-.gc-btn, .gc-btn.solid, .gc-btn.ghost { background:transparent; color:var(--gc-ivory); border:1px solid rgba(240,232,218,.45); border-radius:0; box-shadow:none; font-weight:400; letter-spacing:.24em; text-transform:uppercase; font-size:12px; }
-.gc-btn::before { display:none; }
-.gc-btn:hover, .gc-btn.solid:hover, .gc-btn.ghost:hover { background:var(--gc-ivory); color:#0c0b0a; border-color:var(--gc-ivory); }
-.gc-ev-grid { grid-template-columns:minmax(0,640px) !important; justify-content:center; }
-.gc-map-bar { margin-top:0 !important; }
-.gc-hero-logo { background:none !important; border:0 !important; border-radius:0 !important; padding:0 !important; box-shadow:none !important; object-fit:contain; }
