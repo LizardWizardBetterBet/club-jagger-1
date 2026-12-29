@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { unstable_startWorker } from 'wrangler';
+import { estaCerrado } from '../src/cerrado.js';
 
 const CODIGO = 'PRUEBA';
 let w;
@@ -93,6 +94,12 @@ test('un día cerrado no toma reservas ni consultas', async () => {
     assert.equal(r.status, 400);
     assert.match((await r.json()).error, /cerrado/);
   }
+});
+
+test('cierran las fechas y los días de la semana, salvo las excepciones', () => {
+  const lista = { fechas: ['2027-01-01'], diasDeLaSemana: [1, 2], abiertoIgual: ['2027-01-04'] };
+  const cerrados = ['2026-12-30', '2027-01-01', '2027-01-04', '2027-01-05', '2027-01-06'].filter((f) => estaCerrado(f, lista));
+  assert.deepEqual(cerrados, ['2027-01-01', '2027-01-05']);
 });
 
 test('solo entra lo que está en la lista, con datos y con código', async () => {

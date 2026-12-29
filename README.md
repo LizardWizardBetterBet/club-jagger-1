@@ -9,7 +9,7 @@ Acá vive solo lo que se publica en Cloudflare. El sistema (Odoo + PostgreSQL) c
 
 ## Días cerrados
 
-Se cargan en `portal/cerrado.json`: `fechas` (`"2026-12-31"`) y `diasDeLaSemana` (0 es domingo, 1 lunes). Al unir el cambio a `main` la web deja de ofrecerlos. No toca las reservas ya hechas ni el sistema de la PC.
+Se cargan en `portal/cerrado.json`: `fechas` (`"2026-12-31"`) y `diasDeLaSemana` (0 es domingo, 1 lunes). Para abrir un lunes o martes puntual, sumar su fecha a `abiertoIgual`. Al unir el cambio a `main` la web deja de ofrecerlos. No toca las reservas ya hechas ni el sistema de la PC.
 
 ## Deploy
 

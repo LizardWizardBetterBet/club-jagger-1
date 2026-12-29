@@ -84,9 +84,9 @@ function title(h,p){main.append(el('h1','',h));if(p)main.append(el('p','',p))}
 function card(top,big,bottom,on,pick){const b=el('button','card'+(on?' on':''));b.type='button';if(top)b.append(el('small','',top));b.append(el('b','',big));if(bottom)b.append(el('small','',bottom));b.onclick=pick;return b}
 const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 // días en que el local no abre; el servidor usa la misma lista y también los rechaza
-let cerrado={fechas:[],diasDeLaSemana:[]};
+let cerrado={fechas:[],diasDeLaSemana:[],abiertoIgual:[]};
 const verCerrado=fetch('cerrado.json',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()).then(j=>{cerrado=j}).catch(()=>{});
-const estaCerrado=d=>cerrado.fechas.includes(iso(d))||cerrado.diasDeLaSemana.includes(d.getDay());
+const estaCerrado=d=>!cerrado.abiertoIgual.includes(iso(d))&&(cerrado.fechas.includes(iso(d))||cerrado.diasDeLaSemana.includes(d.getDay()));
 // sectores con lugar por horario; null si no se sabe: se muestra todo y decide la confirmación
 let lugares=null;
 async function verLugares(){
