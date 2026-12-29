@@ -252,7 +252,7 @@ window.addEventListener('hashchange', () => { clearTimeout(toastT); $('#toast')?
 
 const freshRes = () => ({date:today(), people:2, time:null, table:null, name:'', phone:'', error:'', done:null});
 const freshMenu = () => ({group:'comer', cat:null});
-const freshEv = () => ({name:'', phone:'', date:ymd(addDays(new Date(), 3)), people:12, sector:'Salón', notes:'', err:'', ok:''});
+const freshEv = () => ({name:'', phone:'', date:'', people:12, sector:'Salón', notes:'', err:'', ok:''});
 const ui = {
   res:freshRes(),
   mesa:{tab:'carta', cart:new Map(), notes:new Map(), lastTable:null, arca:'Consumidor Final', arcaNote:'', ptsPhone:'', ptsSaved:false},
@@ -448,10 +448,16 @@ const PTS_TIERS = [
 function clubMenuItems(names) {
   return names.map(n => { const i = mi(n); return i >= 0 ? {m:MENU[i], i} : null; }).filter(Boolean);
 }
+// días en que el local no abre (portal/cerrado.json): no se ofrecen en Eventos
+let cerrado = {fechas:[], diasDeLaSemana:[], abiertoIgual:[]};
+const estaCerrado = d => !cerrado.abiertoIgual.includes(ymd(d)) && (cerrado.fechas.includes(ymd(d)) || cerrado.diasDeLaSemana.includes(d.getDay()));
+const diasAbiertos = () => Array.from({length:120}, (_, i) => addDays(new Date(), i + 1)).filter(d => !estaCerrado(d));
 function viewClub() {
   const sig = clubMenuItems(['Jagger Sunrise', 'La Pulga', 'El Comandante', 'Fondo de Bikini']);
   const kit = clubMenuItems(['Gimme Shelter', 'Midnight Rambler', 'Brown Sugar', 'Bitch', 'Jagger', 'Picada caliente · chica', 'Sympathy for the Devil', 'Angie']);
   const E = ui.ev;
+  const dias = diasAbiertos();
+  if (!dias.some(d => ymd(d) === E.date)) E.date = ymd(dias.find(d => d >= addDays(new Date(), 3)) || dias[0]);
   const waMsg = encodeURIComponent(`Hola Club Jagger! Quiero consultar por un evento / grupo grande.\nNombre: ${E.name || '-'}\nPersonas: ${E.people}\nFecha: ${E.date}\nSector: ${E.sector}\nDetalles: ${E.notes || '-'}`);
   const lb = ui.lightbox;
   return `<div class="gc-root" id="gcTop">
@@ -460,7 +466,7 @@ function viewClub() {
         <div class="gc-tb-grp">
           <address class="gc-tb-item">${ic('pin')}<span>${CLUB_ADDR}</span></address>
           <span class="gc-tb-sep" aria-hidden="true"></span>
-          <div class="gc-tb-item">${ic('clock')}<span>Todos los días · Desde las 19 hs</span></div>
+          <div class="gc-tb-item">${ic('clock')}<span>Miércoles a domingo · Desde las 19 hs</span></div>
         </div>
         <div class="gc-tb-grp">
           <a class="gc-tb-item" href="${CLUB_MAPS}" target="_blank" rel="noopener">${ic('ext')}<span>Cómo llegar</span></a>
@@ -507,7 +513,7 @@ function viewClub() {
         </div>
         <a class="gc-btn solid" href="#/reservar" style="width:100%">Reservar</a>
         <p style="font-size:14px;color:var(--gc-ivory);margin:0">¿Ya estás en el bar? Escaneá el QR de tu mesa y pedí desde el celular.</p>
-        <p style="font-size:12.5px;color:var(--gc-dim);margin-top:auto">${CLUB_ADDR}<br>Todos los días desde las 19 hs.</p>
+        <p style="font-size:12.5px;color:var(--gc-dim);margin-top:auto">${CLUB_ADDR}<br>Miércoles a domingo desde las 19 hs.</p>
       </aside>` : ''}
 
     <main>
@@ -527,7 +533,7 @@ function viewClub() {
             <a class="gc-btn solid" href="#/reservar">Reservas</a>
             <a class="gc-btn ghost" href="#/carta">Carta</a>
           </nav>
-          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Todos los días desde las 19 h</span></p>
+          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Miércoles a domingo desde las 19 h</span></p>
         </div>
         <div class="gc-hero-scroll" aria-hidden="true"><i></i></div>
       </section>
@@ -622,7 +628,7 @@ function viewClub() {
                   <div class="gc-field"><label for="evPhone">WhatsApp / Celular</label><input id="evPhone" type="tel" placeholder="3489 55 0100" value="${esc(E.phone)}"></div>
                 </div>
                 <div class="gc-frow">
-                  <div class="gc-field"><label for="evDate">Fecha estimada</label><input id="evDate" type="date" value="${esc(E.date)}"></div>
+                  <div class="gc-field"><label for="evDate">Fecha estimada</label><select id="evDate">${dias.map(d => `<option value="${ymd(d)}" ${ymd(d) === E.date ? 'selected' : ''}>${cap(DOWL[d.getDay()])} ${d.getDate()} de ${MON[d.getMonth()]}</option>`).join('')}</select></div>
                   <div class="gc-field"><label for="evPeople">Personas (+8)</label><input id="evPeople" type="number" min="9" max="80" value="${esc(E.people)}"></div>
                 </div>
                 <div class="gc-field"><label for="evSector">Sector preferido</label>
@@ -650,7 +656,7 @@ function viewClub() {
           <div class="gc-map-bar">
             <div>
               <b>${CLUB_ADDR}</b>
-              <p>Todos los días desde las 19 h · Viernes en vivo</p>
+              <p>Miércoles a domingo desde las 19 h · Viernes en vivo</p>
             </div>
             <div class="gc-acts">
               <a class="gc-btn" href="${CLUB_MAPS}" target="_blank" rel="noopener">Cómo llegar</a>
@@ -680,7 +686,7 @@ function viewClub() {
             <h4>Contacto &amp; Horarios</h4>
             <ul>
               <li>${CLUB_ADDR}</li>
-              <li>Todos los días · Desde las 19 hs</li>
+              <li>Miércoles a domingo · Desde las 19 hs</li>
               <li><a href="${CLUB_MAPS}" target="_blank" rel="noopener">Abrir en Google Maps</a></li>
               <li><button data-act="clubScroll" data-v="puntos">Club de Puntos Jagger</button></li>
             </ul>
@@ -1582,6 +1588,7 @@ function boot(d) {
   S = load();
   if (!S || S.seededAt < Date.now() - 18 * 3600e3) reset();
   route = parseHash(); render(true);
+  fetch('../cerrado.json').then(r => r.json()).then(j => { cerrado = j; if (route.name === 'club') render(); }).catch(() => {});
 }
 // La carta viene embebida (menu-data.js) para no depender de la red; si faltara, se pide el JSON.
 if (Array.isArray(window.JAGGER_MENU) && window.JAGGER_MENU.length) boot(window.JAGGER_MENU);
