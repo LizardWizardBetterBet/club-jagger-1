@@ -50,7 +50,14 @@ footer button{width:44px;height:44px;flex:none;border:0;background:transparent;f
 .ticket{background:rgba(255,255,255,.8);border:1px solid #bdb8ae;border-radius:2px;padding:6px 18px;text-align:left}
 .ticket div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ddd8cf}.ticket div:last-child{border:0}
 .ticket span{color:#6b665f}
+.atras::view-transition-old(root){animation-name:sale-der}
+.atras::view-transition-new(root){animation-name:entra-izq}
+@keyframes sale-der{to{opacity:0;transform:translateX(24px)}}
+@keyframes entra-izq{from{opacity:0;transform:translateX(-24px)}}
+.card,.go{transition:background .2s,color .2s,border-color .2s}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}*{transition:none!important}}
 </style>
+<link rel="stylesheet" href="touch.css">
 </head>
 <body>
 <video id="fondo" src="media/salon.mp4" poster="photos/local-mural.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
@@ -59,6 +66,7 @@ footer button{width:44px;height:44px;flex:none;border:0;background:transparent;f
 <main id="main"></main>
 <footer><button type="button" id="back" aria-label="Volver">‹</button><div class="track"><i id="bar"></i></div></footer>
 </div>
+<script src="touch.js"></script>
 <script>
 // WhatsApp del local en formato internacional sin signos (54911...). Vacío: WhatsApp deja elegir el contacto.
 const WHATSAPP='5493489216598';
@@ -71,7 +79,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==u
 const day=d=>d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','');
 const month=d=>d.toLocaleDateString('es-AR',{month:'short'}).replace('.','');
 const dateText=d=>d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
-const go=n=>{const f=()=>{step=n;draw();scrollTo(0,0)};document.startViewTransition?document.startViewTransition(f).ready.catch(()=>{}):f()};
+const go=n=>{document.documentElement.classList.toggle('atras',n<step);const f=()=>{step=n;draw();scrollTo(0,0)};document.startViewTransition?document.startViewTransition(f).ready.catch(()=>{}):f()};
 function title(h,p){main.append(el('h1','',h));if(p)main.append(el('p','',p))}
 function card(top,big,bottom,on,pick){const b=el('button','card'+(on?' on':''));b.type='button';if(top)b.append(el('small','',top));b.append(el('b','',big));if(bottom)b.append(el('small','',bottom));b.onclick=pick;return b}
 function primary(text,fn,disabled){const b=el('button','go',text);b.type='button';b.disabled=!!disabled;b.onclick=fn;return b}

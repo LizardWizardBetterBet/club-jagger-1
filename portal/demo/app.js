@@ -291,6 +291,41 @@ function mountKonvaPlans(root = document) {
   });
 }
 
+/* ---------- Actualizar sin redibujar todo ----------
+   Se conservan los elementos que no cambiaron: el video no se reinicia, las filas no pierden el scroll,
+   las fotos no parpadean y las animaciones pueden terminar. */
+const sig = n => n.nodeType !== 1 ? n.nodeName : [n.nodeName, n.id, n.classList[0], n.dataset.act, n.dataset.id, n.dataset.i, n.dataset.v, n.dataset.uid, n.dataset.key, n.getAttribute('src')].join('|');
+const CONTADOR = '.n,.ct,.dotn,.badge,.qtyh span';
+function morph(el, html) {
+  const t = el.cloneNode(false); t.innerHTML = html;
+  morphKids(el, t);
+}
+function morphKids(a, b) {
+  const nuevos = [...b.childNodes];
+  nuevos.forEach((nuevo, i) => {
+    const key = sig(nuevo);
+    let viejo = a.childNodes[i];
+    while (viejo && sig(viejo) !== key) viejo = viejo.nextSibling;
+    if (!viejo) { a.insertBefore(nuevo, a.childNodes[i] || null); return; }
+    if (viejo !== a.childNodes[i]) a.insertBefore(viejo, a.childNodes[i]);
+    if (viejo.nodeType !== 1) {
+      if (viejo.nodeValue !== nuevo.nodeValue) {
+        viejo.nodeValue = nuevo.nodeValue;
+        if (a.matches?.(CONTADOR) && !matchMedia('(prefers-reduced-motion: reduce)').matches) a.animate([{scale:1}, {scale:1.3}, {scale:1}], {duration:260, easing:'ease-out'});
+      }
+      return;
+    }
+    const sinFoto = viejo.classList.contains('noimg');
+    for (const {name} of [...viejo.attributes]) if (!nuevo.hasAttribute(name)) viejo.removeAttribute(name);
+    for (const {name, value} of [...nuevo.attributes]) if (viejo.getAttribute(name) !== value) viejo.setAttribute(name, value);
+    if (sinFoto) viejo.classList.add('noimg');
+    // el plano y los QR se dibujan aparte, después
+    if (!viejo.matches('[data-konva-plan],[data-qr]')) morphKids(viejo, nuevo);
+    if (viejo.matches('input,textarea,select') && viejo.value !== nuevo.value) viejo.value = nuevo.value;
+  });
+  while (a.childNodes[nuevos.length]) a.childNodes[nuevos.length].remove();
+}
+
 /* ---------- Render (si algo falla, se muestra una salida clara en vez de una pantalla rota) ---------- */
 const app = $('#app');
 let lastLand = null;
@@ -298,6 +333,9 @@ let prevView = null;
 function render(scrollTop) {
   const r = route.name;
   planCfg = {};
+  // misma pantalla: se actualiza en el lugar; pantalla nueva: se dibuja de cero
+  const misma = !scrollTop && r === prevView;
+  const pintar = html => misma ? morph(app, html) : (app.innerHTML = html);
   if (r === 'carta' && prevView !== 'carta') ui.menu = freshMenu();
   prevView = r;
   document.documentElement.dataset.view = r;
@@ -306,15 +344,15 @@ function render(scrollTop) {
   try {
     // en el sitio publicado no se muestran las pantallas de maqueta (pedidos y personal de mentira)
     if (['home', 'mesa', 'personal', 'presentacion'].includes(r) && !location.search.includes('maqueta') && window.top === window) location.replace('#/club');
-    else if (r === 'club') app.innerHTML = viewClub();
+    else if (r === 'club') pintar(viewClub());
     else if (r === 'reservar' && window.top === window) location.replace('../reservar.html');
-    else if (r === 'reservar') app.innerHTML = viewReserve();
-    else if (r === 'mesa') app.innerHTML = viewMesa(route.parts[1]);
+    else if (r === 'reservar') pintar(viewReserve());
+    else if (r === 'mesa') pintar(viewMesa(route.parts[1]));
     else if (r === 'carta' && window.top === window) location.replace('../carta.html');
-    else if (r === 'carta') app.innerHTML = viewCarta();
-    else if (r === 'personal') app.innerHTML = viewStaff(route.parts[1] || 'salon');
-    else if (r === 'presentacion') app.innerHTML = viewPresent();
-    else app.innerHTML = viewHome();
+    else if (r === 'carta') pintar(viewCarta());
+    else if (r === 'personal') pintar(viewStaff(route.parts[1] || 'salon'));
+    else if (r === 'presentacion') pintar(viewPresent());
+    else pintar(viewHome());
     document.querySelectorAll('#app [data-qr]').forEach(el => { el.innerHTML = qrSVG(el.dataset.qr); });
     mountKonvaPlans(app);
   } catch (err) {
@@ -989,6 +1027,9 @@ function openModal(html, wide, type = 'modal') {
   mountKonvaPlans(bg);
 }
 function openSheet(html, type = 'sheet') {
+  const abierta = $('#sheet .sheet'), titulo = h => h?.querySelector('h2')?.textContent;
+  const nueva = document.createElement('div'); nueva.innerHTML = html;
+  if (abierta && titulo(abierta) === titulo(nueva)) { morph(abierta, `<div class="grab"></div>${html}`); ui.modal = {type}; return; }
   closeAll(true);
   const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet';
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
@@ -1055,7 +1096,7 @@ function refreshPOS(keepScroll = true) {
   const box = $('#pos .pos'); if (!box) return;
   const sc = box.querySelector('.pgrid'), st = sc && keepScroll ? sc.scrollTop : 0, rb = box.querySelector('.rb'), rst = rb ? rb.scrollTop : 0;
   const focus = document.activeElement && document.activeElement.id === 'posQ';
-  box.innerHTML = posHTML();
+  morph(box, posHTML());
   const sc2 = box.querySelector('.pgrid'); if (sc2) sc2.scrollTop = st; box.querySelector('.rb').scrollTop = rst;
   if (focus) { const inp = $('#posQ'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
@@ -1280,6 +1321,20 @@ document.addEventListener('submit', async e => {
   } catch { E.err = 'No pudimos conectar. Escribinos por WhatsApp.'; E.ok = ''; render(); return; }
   ui.ev = {...freshEv(), ok:`¡Gracias, ${E.name.trim().split(' ')[0]}! Recibimos tu consulta.`};
   render();
+});
+
+/* ---------- Galería: deslizar de costado pasa de foto, hacia abajo cierra ---------- */
+let gesto = null;
+document.addEventListener('touchstart', e => { gesto = e.touches.length === 1 && e.target.closest('.gc-lightbox') ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (!gesto || !ui.lightbox) return;
+  const dx = e.changedTouches[0].clientX - gesto.x, dy = e.changedTouches[0].clientY - gesto.y; gesto = null;
+  if (dy > 80 && dy > Math.abs(dx)) return A.clubLBClose();
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+  const i = CLUB_GALLERY.findIndex(g => g.src === ui.lightbox.src); if (i < 0) return;
+  const paso = dx < 0 ? 1 : -1, g = CLUB_GALLERY[(i + paso + CLUB_GALLERY.length) % CLUB_GALLERY.length];
+  ui.lightbox = {src:g.src, cap:`${g.title} · ${g.tag}`}; render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.gc-lightbox img')?.animate([{translate:`${paso * 60}px 0`, opacity:0}, {translate:'0 0', opacity:1}], {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'});
 });
 
 /* ---------- Sincronización entre pestañas y marcos ---------- */

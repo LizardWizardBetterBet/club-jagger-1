@@ -1189,3 +1189,19 @@
 .gc-ev-grid { grid-template-columns:minmax(0,640px) !important; justify-content:center; }
 .gc-map-bar { margin-top:0 !important; }
 .gc-hero-logo { background:none !important; border:0 !important; border-radius:0 !important; padding:0 !important; box-shadow:none !important; object-fit:contain; }
+
+/* Capas que entran en vez de aparecer de golpe */
+.gc-drawer { animation: gc-entra .3s cubic-bezier(.2,.8,.2,1); }
+.gc-drawer-bg, .gc-lightbox { animation: gc-funde .22s ease; }
+@keyframes gc-entra { from { transform: translateX(-100%); } }
+@keyframes gc-funde { from { opacity: 0; } }
+/* el encabezado fijo no tapa el título al saltar a una sección */
+.gc-section { scroll-margin-top: 72px; }
+/* en pantallas táctiles el "hover" queda pegado después de tocar */
+@media (hover: none) {
+  .gc-btn:hover, .gc-btn.solid:hover, .gc-btn.ghost:hover { background: transparent; color: var(--gc-ivory); border-color: rgba(240,232,218,.45); }
+  .gc-btn:active, .gc-btn.solid:active, .gc-btn.ghost:active { background: var(--gc-ivory); color: #0c0b0a; }
+  .gc-gcard:hover img { transform: none; }
+  .gc-pcard:hover { transform: none; }
+  .gc-shine:hover::after { transform: translateX(-140%) skewX(-18deg); }
+}

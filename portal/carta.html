@@ -56,7 +56,15 @@ dialog h2{margin-bottom:12px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts button{height:48px;border:1px solid #6d675d;border-radius:3px;background:none;color:#f2eee6;font:500 14px Poppins,sans-serif}
 .acts button:last-child{background:#f2eee6;border-color:#f2eee6;color:#121110}
+nav .tabs{position:relative}
+.tabs button.active{border-color:transparent}
+.tabs i{position:absolute;bottom:0;left:0;height:2px;width:0;background:#f2eee6;transition:translate .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1)}
+dialog[open]{animation:subir .3s cubic-bezier(.2,.8,.2,1)}
+.bar:not([hidden]){animation:subir .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes subir{from{translate:0 100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="touch.css">
 </head>
 <body>
 <header><img class="cover" src="photos/local-mural.jpg" alt=""><a href="demo/index.html#/club" aria-label="Volver">‹</a><img class="logo" src="logo-blanco.png" alt="Club Jagger"></header>
@@ -65,13 +73,14 @@ dialog h2{margin-bottom:12px}
 <main id="menu"></main>
 <button class="bar" id="bar" type="button" hidden></button>
 <dialog id="dlg" aria-label="Tu pedido"><h2>Tu pedido</h2><div id="list"></div><p class="total"><span>Total</span><span id="total"></span></p><div class="acts"><button type="button" id="empty">Vaciar</button><button type="button" id="close">Seguir viendo</button></div></dialog>
+<script src="touch.js"></script>
 <script>
 const $=s=>document.querySelector(s),menu=$('#menu'),tabs=$('#tabs'),search=$('#search'),bar=$('#bar'),dlg=$('#dlg'),list=$('#list');
 const fmt=n=>'$'+n.toLocaleString('es-AR');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const PHOTOS={'Hamburguesas':['photos/local-mesa.jpg'],'Picadas':['photos/local-ventana.jpg'],'Vinos y espumantes':['photos/local-barra.jpg'],'Bebidas de autor':['photos/carta-autor.jpg','tall']};
-let data=[];const basket=new Map();
+let data=[];const basket=new Map(),ink=el('i');
 const priced=m=>Number.isFinite(m.price)&&m.price>0;
 function render(){
   menu.replaceChildren();
@@ -80,7 +89,7 @@ function render(){
   for(const [category,items] of groups){
     const sec=el('section');sec.dataset.cat=category;sec.append(el('h2','',category));
     for(const [m,i] of items){
-      const it=el('button','item');it.type='button';
+      const it=el('button','item');it.type='button';it.dataset.i=i;
       const left=el('div'),h=el('h3','',m.name),n=basket.get(i);
       if(n)h.append(el('span','n',String(n)));
       left.append(h);if(m.description)left.append(el('p','',m.description));
@@ -107,13 +116,23 @@ function sync(){
   $('#total').textContent=fmt(sum);bar.hidden=!qty;
   bar.replaceChildren(el('span','','Ver pedido · '+qty),el('span','',fmt(sum)));
   if(!qty&&dlg.open)dlg.close();
-  const y=scrollY;render();scrollTo({top:y,behavior:'instant'});
+  // solo cambian las cantidades: la carta no se vuelve a dibujar, así no parpadea ni se corta el toque
+  for(const it of menu.querySelectorAll('.item')){
+    const n=basket.get(+it.dataset.i);let s=it.querySelector('.n');
+    if(!n){s?.remove();continue}
+    if(!s){s=el('span','n');it.querySelector('h3').append(s)}
+    if(s.textContent!==String(n)){s.textContent=n;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.animate([{scale:1},{scale:1.35},{scale:1}],{duration:260})}
+  }
 }
 bar.onclick=()=>dlg.showModal();$('#close').onclick=()=>dlg.close();$('#empty').onclick=()=>{basket.clear();sync()};
 function mark(){
   const secs=[...menu.querySelectorAll('section')];if(!secs.length)return;
   const s=[...secs].reverse().find(s=>s.getBoundingClientRect().top<=120)||secs[0];
-  for(const b of tabs.children){const on=b.textContent===s.dataset.cat;if(on&&!b.classList.contains('active'))tabs.scrollTo({left:b.offsetLeft-tabs.offsetLeft-20});b.classList.toggle('active',on)}
+  for(const b of tabs.querySelectorAll('button')){
+    const on=b.textContent===s.dataset.cat;
+    if(on&&!b.classList.contains('active')){tabs.scrollTo({left:b.offsetLeft-20,behavior:'smooth'});ink.style.width=b.offsetWidth+'px';ink.style.translate=b.offsetLeft+'px 0'}
+    b.classList.toggle('active',on);
+  }
 }
 addEventListener('scroll',mark,{passive:true});
 search.addEventListener('input',render);
@@ -123,7 +142,7 @@ const leer=u=>fetch(u,{signal:AbortSignal.timeout(6000)}).then(r=>{if(!r.ok)thro
 leer(API+'/jagger/carta').then(d=>d.length?d:Promise.reject()).catch(()=>leer('menu.json')).then(d=>{
   data=d.map(m=>({...m,category:({'Menú Kids':'Menú infantil','Mocktails':'Tragos sin alcohol'})[m.category]||m.category}));
   for(const c of new Set(data.map(m=>m.category))){const b=el('button','',c);b.type='button';b.onclick=()=>{search.value='';render();[...menu.querySelectorAll('section')].find(s=>s.dataset.cat===c).scrollIntoView()};tabs.append(b)}
-  render();mark();
+  tabs.append(ink);render();mark();document.fonts?.ready.then(()=>{const b=tabs.querySelector('.active');if(b){ink.style.width=b.offsetWidth+'px';ink.style.translate=b.offsetLeft+'px 0'}});
 }).catch(()=>menu.replaceChildren(el('p','empty','No pudimos cargar la carta. Volvé a intentarlo.')));
 </script>
 </body>
