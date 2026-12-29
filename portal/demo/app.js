@@ -16,18 +16,8 @@ const P = {
   plan:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   chef:'<path d="M6 13.9A4 4 0 0 1 7.5 6a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V21H6z"/><path d="M6 17h12"/>',
   cocktail:'<path d="M8 22h8M12 12v10M3 3h18l-9 9z"/><path d="M7 7h10"/>',
-  beer:'<path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M5 8h12v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 3 3 0 0 1 4 4"/>',
-  wine:'<path d="M8 22h8M12 15v7M7 2h10l1 5a6 6 0 0 1-12 0z"/>',
-  cup:'<path d="M6 3h12l-1.5 17a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/><path d="M6.5 8h11"/>',
-  burger:'<path d="M4 11a8 6 0 0 1 16 0z"/><path d="M3 14h18"/><path d="M4 17h16v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>',
-  pizza:'<path d="M12 22 3 6a14 14 0 0 1 18 0z"/><path d="M10 10h.01M14 13h.01M12 17h.01"/>',
   flame:'<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/>',
-  cake:'<path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c2 1 4 1 5 0s3-1 4 0 4 1 7-1"/><path d="M12 11V7M12 4v.5"/>',
   utensils:'<path d="M7 2v20M4 2v6a3 3 0 0 0 6 0V2"/><path d="M18 22V2c-2 1-3 4-3 7v4h3"/>',
-  board:'<rect x="2" y="9" width="20" height="10" rx="3"/><path d="M7 14h.01M12 13h.01M16 15h.01"/>',
-  fries:'<path d="M6 10h12l-2 12H8z"/><path d="M8 10 7 3M11 10V2M14 10l1-7M17 10l1.5-5"/>',
-  hotdog:'<rect x="2" y="9" width="20" height="7" rx="3.5"/><path d="M5 12.5c2-1.5 3 1.5 5 0s3 1.5 5 0 3 1.5 4 0"/>',
-  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   receipt:'<path d="M4 2v20l3-2 2 2 3-2 3 2 2-2 3 2V2l-3 2-2-2-3 2-3-2-2 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
@@ -53,17 +43,11 @@ const P = {
   trend:'<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   alert:'<path d="M12 3 2 21h20z"/><path d="M12 10v4M12 18h.01"/>',
-  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
   play:'<path d="m7 4 13 8-13 8z"/>',
   sparkles:'<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
-  link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
-  pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
-  instagram:'<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>',
-  ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/>',
   note:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
@@ -76,7 +60,6 @@ const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const today = () => ymd(new Date());
-const DOW = ['dom','lun','mar','mié','jue','vie','sáb'];
 const DOWL = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const MON = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -164,7 +147,6 @@ function planSVG(classFor, subFor, picked, land = landscape()) {
 /* ---------- Carta ---------- */
 let MENU = [];
 const DRINKS = new Set(['Sin alcohol','Tiradas','Cervezas','Bebidas de autor','Tragos sin alcohol','Mocktails','Medidas','Medidas de autor','Los de siempre','Vinos y espumantes']);
-const CAT_ICON = {'Braseados':'flame','Hamburguesas':'burger','Pizzas':'pizza','Panchos':'hotdog','Picadas':'board','Fritas':'fries','Al plato':'utensils','Postres':'cake','Menú infantil':'smile','Menú Kids':'smile','Sin alcohol':'cup','Tiradas':'beer','Cervezas':'beer','Bebidas de autor':'cocktail','Tragos sin alcohol':'cup','Mocktails':'cup','Medidas':'cocktail','Medidas de autor':'cocktail','Los de siempre':'cocktail','Vinos y espumantes':'wine'};
 const stationOf = idx => DRINKS.has(MENU[idx].category) ? 'barra' : 'cocina';
 const photo = idx => MENU[idx].photo ? `../photos/${MENU[idx].photo}.jpg` : ''; // sin foto no se pide nada
 const mi = name => MENU.findIndex(m => m.name === name);
@@ -194,7 +176,7 @@ function seed() {
     ],
     accounts: {
       '9': {openedAt: now-40*M, guest:'Carla Díaz', items: items([it('Patagonia Amber',2,'entregado',35,'Mozo',b1), it('Jagger',1,'preparando',14,'QR',b2,'Sin batatas crujientes'), it('Fernet con Coca',2,'listo',14,'QR',b2,'Bien cargado de hielo')])},
-      '12': {openedAt: now-3*M, guest:null, items: items([it('Aperol Spritz',2,'pendiente',2,'QR',b3), it('Picada caliente · chica',1,'pendiente',2,'QR',b3)])},
+      '12': {openedAt: now-3*M, guest:null, items: items([it('Aperol Spritz',2,'pendiente',2,'QR',b3), it('Picada caliente · para 2',1,'pendiente',2,'QR',b3)])},
       '7': {openedAt: now-70*M, guest:null, items: items([it('Brown Sugar',2,'entregado',55,'Mozo',b4), it('Coca-Cola / Zero',2,'entregado',58,'Mozo',b4), it('Flan con dulce de leche y crema',1,'entregado',20,'Mozo',b4)])},
       'V3': {openedAt: now-15*M, guest:null, items: items([it('Gin Tonic',2,'preparando',6,'Mozo',b5), it('Clásicas',1,'preparando',6,'Mozo',b5)])},
     },
@@ -252,7 +234,7 @@ window.addEventListener('hashchange', () => { clearTimeout(toastT); $('#toast')?
 
 const freshRes = () => ({date:today(), people:2, time:null, table:null, name:'', phone:'', error:'', done:null});
 const freshMenu = () => ({group:'comer', cat:null});
-const freshEv = () => ({name:'', phone:'', date:ymd(addDays(new Date(), 3)), people:12, sector:'Salón', notes:'', err:'', ok:''});
+const freshEv = () => ({name:'', phone:'', date:'', people:12, sector:'Salón', notes:'', err:'', ok:''});
 const ui = {
   res:freshRes(),
   mesa:{tab:'carta', cart:new Map(), notes:new Map(), lastTable:null, arca:'Consumidor Final', arcaNote:'', ptsPhone:'', ptsSaved:false},
@@ -263,6 +245,8 @@ const ui = {
   lightbox:null,
   modal:null,
 };
+// pantallas de demostración (pedidos y personal de mentira): solo con ?maqueta o dentro de la presentación
+const MAQUETA = location.search.includes('maqueta') || window.top !== window;
 const JAGGER_VIEWS = ['club', 'reservar', 'mesa', 'carta'];
 
 /* Montaje del plano interactivo con Konva.js (MIT); si no carga, mantiene el SVG de respaldo */
@@ -346,8 +330,7 @@ function render(scrollTop) {
   document.body.classList.toggle('jg', JAGGER_VIEWS.includes(r));
   lastLand = landscape();
   try {
-    // en el sitio publicado no se muestran las pantallas de maqueta (pedidos y personal de mentira)
-    if (['home', 'mesa', 'personal', 'presentacion'].includes(r) && !location.search.includes('maqueta') && window.top === window) location.replace('#/club');
+    if (['home', 'mesa', 'personal', 'presentacion'].includes(r) && !MAQUETA) location.replace('#/club');
     else if (r === 'club') pintar(viewClub());
     else if (r === 'reservar' && window.top === window) location.replace('../reservar.html');
     else if (r === 'reservar') pintar(viewReserve());
@@ -428,48 +411,37 @@ const ctop = (title, sub, back, href = '#/club') => `<div class="ctop">${back ? 
 const CLUB_ADDR = 'Av. Mitre 1155, Campana, Buenos Aires';
 const CLUB_MAPS = 'https://www.google.com/maps/search/?api=1&query=Av.+Mitre+1155,+Campana,+Buenos+Aires';
 const CLUB_WA = '5493489216598';
+// flyer: la pieza ya trae su texto, no se le encima el título
 const CLUB_GALLERY = [
-  {src:'../media/ig-03-brindis-vino.jpg', title:'Brindis en la mesa', tag:'Noche Jagger', wide:true},
-  {src:'../media/ig-05-brindis-amigas.jpg', title:'Tragos de autor', tag:'Barra'},
-  {src:'../media/ig-04-pizza.jpg', title:'Pizza a la piedra', tag:'Cocina'},
-  {src:'../media/local-vereda.jpg', title:'Vereda con guirnaldas', tag:'Terraza'},
-  {src:'../media/local-mural.jpg', title:'Mural Mick Jagger', tag:'Salón · Living'},
-  {src:'../media/ig-06-flyer-show.jpg', title:'Shows acústicos & rock', tag:'Viernes en vivo', wide:true},
-  {src:'../media/ig-07-gran-apertura.jpg', title:'La esquina de Campana', tag:'Gran Apertura'},
-  {src:'../media/ig-01-fachada-bn.jpg', title:'Fachada histórica 1923', tag:'Av. Mitre 1155'},
-  {src:'../media/ig-02-cartel-bn.jpg', title:'El cartel iluminado', tag:'Desde las 19 hs', wide:true},
+  {src:'../media/ig-03-brindis-vino.jpg', title:'Brindis en la mesa', wide:true},
+  {src:'../media/ig-05-brindis-amigas.jpg', title:'Tragos de autor'},
+  {src:'../media/ig-04-pizza.jpg', title:'Pizza a la piedra'},
+  {src:'../media/local-vereda.jpg', title:'La vereda'},
+  {src:'../media/local-mural.jpg', title:'Mural de Mick Jagger'},
+  {src:'../media/ig-06-flyer-show.jpg', title:'Viernes de shows acústicos y rock', wide:true, flyer:true},
+  {src:'../media/ig-07-gran-apertura.jpg', title:'Gran apertura', flyer:true},
+  {src:'../media/ig-01-fachada-bn.jpg', title:'Fachada histórica de 1923'},
+  {src:'../media/ig-02-cartel-bn.jpg', title:'El cartel iluminado', wide:true},
 ];
-const CLUB_POSTERS = [];
 const PTS_TIERS = [
-  {pts:80, icon:'beer', title:'Pinta tirada o limonada', desc:'Canjeá por tu birra artesanal tirada o limonada fresca de la barra.'},
-  {pts:150, icon:'cocktail', title:'Trago de autor', desc:'Elegí cualquiera de nuestra barra de autor, servido en copa o mug rock.'},
-  {pts:300, icon:'board', title:'Picada caliente chica', desc:'Ideal para compartir en la mesa con amigos desde las 19 hs.'},
+  {pts:80, title:'Pinta tirada o limonada', desc:'Canjeá por tu birra artesanal tirada o limonada fresca de la barra.'},
+  {pts:150, title:'Trago de autor', desc:'Elegí cualquiera de nuestra barra de autor, servido en copa o mug rock.'},
+  {pts:300, title:'Picada caliente chica', desc:'Ideal para compartir en la mesa con amigos.'},
 ];
 function clubMenuItems(names) {
   return names.map(n => { const i = mi(n); return i >= 0 ? {m:MENU[i], i} : null; }).filter(Boolean);
 }
+function evWaUrl() {
+  const E = ui.ev;
+  const msg = `Hola Club Jagger! Quiero consultar por un evento / grupo grande.\nNombre: ${E.name || '-'}\nPersonas: ${E.people}\nFecha: ${E.date ? E.date.split('-').reverse().join('/') : '-'}\nSector: ${E.sector}\nDetalles: ${E.notes || '-'}`;
+  return `https://wa.me/${CLUB_WA}?text=${encodeURIComponent(msg)}`;
+}
 function viewClub() {
   const sig = clubMenuItems(['Jagger Sunrise', 'La Pulga', 'El Comandante', 'Fondo de Bikini']);
-  const kit = clubMenuItems(['Gimme Shelter', 'Midnight Rambler', 'Brown Sugar', 'Bitch', 'Jagger', 'Picada caliente · chica', 'Sympathy for the Devil', 'Angie']);
+  const kit = clubMenuItems(['Gimme Shelter', 'Midnight Rambler', 'Brown Sugar', 'Bitch', 'Jagger', 'Picada caliente · para 2', 'Sympathy for the Devil', 'Angie']);
   const E = ui.ev;
-  const waMsg = encodeURIComponent(`Hola Club Jagger! Quiero consultar por un evento / grupo grande.\nNombre: ${E.name || '-'}\nPersonas: ${E.people}\nFecha: ${E.date}\nSector: ${E.sector}\nDetalles: ${E.notes || '-'}`);
   const lb = ui.lightbox;
   return `<div class="gc-root" id="gcTop">
-    <div class="gc-topbar">
-      <div class="gc-container">
-        <div class="gc-tb-grp">
-          <address class="gc-tb-item">${ic('pin')}<span>${CLUB_ADDR}</span></address>
-          <span class="gc-tb-sep" aria-hidden="true"></span>
-          <div class="gc-tb-item">${ic('clock')}<span>Todos los días · Desde las 19 hs</span></div>
-        </div>
-        <div class="gc-tb-grp">
-          <a class="gc-tb-item" href="${CLUB_MAPS}" target="_blank" rel="noopener">${ic('ext')}<span>Cómo llegar</span></a>
-          <span class="gc-tb-sep" aria-hidden="true"></span>
-          <a class="gc-tb-item" href="https://www.instagram.com/clubjagger/" target="_blank" rel="noopener">${ic('instagram')}<span>@clubjagger</span></a>
-        </div>
-      </div>
-    </div>
-
     <header class="gc-header">
       <div class="gc-container">
         <a href="#/club" class="gc-brand" data-act="clubScroll" data-v="gcTop">
@@ -477,10 +449,10 @@ function viewClub() {
           <span class="gc-brand-tx"><b>Club Jagger</b><small>Campana</small></span>
         </a>
         <nav class="gc-nav" aria-label="Navegación principal">
-          <button data-act="clubScroll" data-v="el-bar">El Bar</button>
-          <button data-act="clubScroll" data-v="destacados">Destacados</button>
+          <button data-act="clubScroll" data-v="el-bar">El bar</button>
+          <button data-act="clubScroll" data-v="destacados">Cocina</button>
           <button data-act="clubScroll" data-v="puntos">Puntos</button>
-          <button data-act="clubScroll" data-v="eventos">Eventos +8</button>
+          <button data-act="clubScroll" data-v="eventos">Eventos</button>
           <button data-act="clubScroll" data-v="ubicacion">Ubicación</button>
           <a href="#/carta">Carta</a>
         </nav>
@@ -494,24 +466,24 @@ function viewClub() {
     ${ui.drawer ? `<div class="gc-drawer-bg open" data-act="clubDrawer" data-v="0"></div>
       <aside class="gc-drawer" aria-label="Menú móvil">
         <div class="gc-drawer-top">
-          <span class="gc-brand"><img src="../carta-logo.png" alt="Club Jagger"><span class="gc-brand-tx"><b>Club Jagger</b><small>Desde las 19 hs</small></span></span>
+          <span class="gc-brand"><img src="../carta-logo.png" alt="Club Jagger"><span class="gc-brand-tx"><b>Club Jagger</b><small>Campana</small></span></span>
           <button class="gc-drawer-close" data-act="clubDrawer" data-v="0" aria-label="Cerrar menú">${ic('x')}</button>
         </div>
         <div class="gc-drawer-links">
-          <button data-act="clubScroll" data-v="el-bar">El Bar &amp; La Noche ${ic('arrowR')}</button>
-          <button data-act="clubScroll" data-v="destacados">Cocina &amp; Barra ${ic('arrowR')}</button>
-          <button data-act="clubScroll" data-v="puntos">Club de Puntos ${ic('arrowR')}</button>
-          <button data-act="clubScroll" data-v="eventos">Eventos y Grupos (+8) ${ic('arrowR')}</button>
-          <button data-act="clubScroll" data-v="ubicacion">Ubicación y Horarios ${ic('arrowR')}</button>
-          <a href="#/carta">Ver la carta ${ic('arrowR')}</a>
+          <button data-act="clubScroll" data-v="el-bar">El bar</button>
+          <button data-act="clubScroll" data-v="destacados">Cocina</button>
+          <button data-act="clubScroll" data-v="puntos">Puntos</button>
+          <button data-act="clubScroll" data-v="eventos">Eventos</button>
+          <button data-act="clubScroll" data-v="ubicacion">Ubicación</button>
+          <a href="#/carta">Carta</a>
+          ${MAQUETA ? '<a href="#/mesa/5">Pedir por QR (mesa 5)</a>' : ''}
         </div>
         <a class="gc-btn solid" href="#/reservar" style="width:100%">Reservar</a>
         <p style="font-size:14px;color:var(--gc-ivory);margin:0">¿Ya estás en el bar? Escaneá el QR de tu mesa y pedí desde el celular.</p>
-        <p style="font-size:12.5px;color:var(--gc-dim);margin-top:auto">${CLUB_ADDR}<br>Todos los días desde las 19 hs.</p>
+        <p style="font-size:12.5px;color:var(--gc-dim);margin-top:auto">${CLUB_ADDR}<br>Miércoles a domingo desde las 19 h</p>
       </aside>` : ''}
 
     <main>
-      <!-- HERO CINEMATOGRÁFICO CON VIDEO REAL DE INSTAGRAM -->
       <section class="gc-hero" aria-label="Portada de Club Jagger">
         <div class="gc-hero-media">
           <img class="gc-hero-poster" src="../photos/local-mural.jpg" alt="Salón de Club Jagger">
@@ -527,35 +499,27 @@ function viewClub() {
             <a class="gc-btn solid" href="#/reservar">Reservas</a>
             <a class="gc-btn ghost" href="#/carta">Carta</a>
           </nav>
-          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Todos los días desde las 19 h</span></p>
+          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Miércoles a domingo desde las 19 h</span></p>
         </div>
-        <div class="gc-hero-scroll" aria-hidden="true"><i></i></div>
       </section>
 
-      <!-- EL BAR & LA NOCHE (10 FOTOS REALES IG + MURAL + VEREDA) -->
       <section class="gc-section" id="el-bar">
         <div class="gc-container">
           <div class="gc-text-center">
             <h2 class="gc-title">El bar</h2>
           </div>
           <div class="gc-gallery-grid">
-            ${CLUB_GALLERY.map(g => `<button class="gc-gcard gc-shine ${g.wide ? 'wide' : ''}" data-act="clubLB" data-src="${g.src}" data-cap="${esc(g.title + ' · ' + g.tag)}">
+            ${CLUB_GALLERY.map(g => `<button class="gc-gcard ${g.wide ? 'wide' : ''}" data-act="clubLB" data-src="${g.src}" data-cap="${esc(g.title)}">
               <img src="${g.src}" alt="${esc(g.title)}" loading="lazy">
-              <div class="cap"><b>${esc(g.title)}</b><span>${esc(g.tag)}</span></div>
-            </button>`).join('')}
-          </div>
-          <div class="gc-ig-row">
-            ${CLUB_POSTERS.map(p => `<button class="gc-ig-poster gc-shine" data-act="clubLB" data-src="${p.src}" data-cap="${esc(p.title)}">
-              <img src="${p.src}" alt="${esc(p.title)}" loading="lazy">
+              ${g.flyer ? '' : `<div class="cap"><b>${esc(g.title)}</b></div>`}
             </button>`).join('')}
           </div>
         </div>
       </section>
 
-      <!-- BARRA DE AUTOR (Grilli MIT Special Dish) -->
       <section class="gc-special" id="barra-autor">
-        <div class="gc-special-img gc-shine">
-          <img src="../media/ig-06-flyer-show.jpg" alt="Trago en vaso rockero Club Jagger, hamburguesa y cerveza tirada" loading="lazy">
+        <div class="gc-special-img">
+          <img src="../photos/carta-autor.jpg" alt="Jagger Sunrise, La Pulga, El Comandante y Fondo de Bikini, servidos en vasos con forma de cara y de ananá" loading="lazy">
         </div>
         <div class="gc-special-body">
           <h2 class="gc-title">De autor</h2>
@@ -568,7 +532,6 @@ function viewClub() {
         </div>
       </section>
 
-      <!-- DESTACADOS DE COCINA (Grilli MIT Menu 2-col) -->
       <section class="gc-section alt" id="destacados">
         <div class="gc-container">
           <div class="gc-text-center">
@@ -580,7 +543,6 @@ function viewClub() {
               <div class="gc-mitem-b">
                 <div class="gc-mitem-hd"><b>${esc(m.name)}</b><span class="rule"></span><span class="pr">${$$(m.price)}</span></div>
                 <p>${esc(m.description)}</p>
-                <span class="gc-mitem-tag">${esc(m.category)}</span>
               </div>
             </article>`).join('')}
           </div>
@@ -591,7 +553,6 @@ function viewClub() {
         </div>
       </section>
 
-      <!-- CLUB DE PUNTOS JAGGER -->
       <section class="gc-section" id="puntos">
         <div class="gc-container">
           <div class="gc-text-center">
@@ -599,7 +560,6 @@ function viewClub() {
           </div>
           <div class="gc-pts-grid">
             ${PTS_TIERS.map(t => `<div class="gc-pcard">
-              <div class="ico">${ic(t.icon)}</div>
               <div class="pts">${t.pts}<small>puntos</small></div>
               <h3>${esc(t.title)}</h3>
             </div>`).join('')}
@@ -607,7 +567,6 @@ function viewClub() {
         </div>
       </section>
 
-      <!-- EVENTOS, CUMPLEAÑOS Y GRUPOS (+8) -->
       <section class="gc-section alt" id="eventos">
         <div class="gc-container">
           <div class="gc-text-center">
@@ -622,7 +581,7 @@ function viewClub() {
                   <div class="gc-field"><label for="evPhone">WhatsApp / Celular</label><input id="evPhone" type="tel" placeholder="3489 55 0100" value="${esc(E.phone)}"></div>
                 </div>
                 <div class="gc-frow">
-                  <div class="gc-field"><label for="evDate">Fecha estimada</label><input id="evDate" type="date" value="${esc(E.date)}"></div>
+                  <div class="gc-field"><label for="evDate">Fecha estimada</label><input id="evDate" type="date" min="${today()}" value="${esc(E.date)}"></div>
                   <div class="gc-field"><label for="evPeople">Personas (+8)</label><input id="evPeople" type="number" min="9" max="80" value="${esc(E.people)}"></div>
                 </div>
                 <div class="gc-field"><label for="evSector">Sector preferido</label>
@@ -635,7 +594,7 @@ function viewClub() {
                 <div class="gc-field"><label for="evNotes">Ocasión / comentarios</label><textarea id="evNotes" placeholder="Ej: cumple de 30, after oficina, menú de picadas...">${esc(E.notes)}</textarea></div>
                 <div class="gc-ev-actions">
                   <button type="submit" class="gc-btn solid">Enviar consulta</button>
-                  <a class="gc-btn" href="https://wa.me/${CLUB_WA}?text=${waMsg}" target="_blank" rel="noopener">WhatsApp</a>
+                  <a class="gc-btn" id="evWa" href="${evWaUrl()}" target="_blank" rel="noopener">WhatsApp</a>
                 </div>
                 ${E.ok ? `<div class="gc-ev-ok">${ic('checkCircle')}<span>${esc(E.ok)}</span></div>` : ''}
               </form>
@@ -644,13 +603,12 @@ function viewClub() {
         </div>
       </section>
 
-      <!-- UBICACIÓN Y HORARIOS -->
       <section class="gc-section" id="ubicacion">
         <div class="gc-container">
           <div class="gc-map-bar">
             <div>
               <b>${CLUB_ADDR}</b>
-              <p>Todos los días desde las 19 h · Viernes en vivo</p>
+              <p>Miércoles a domingo desde las 19 h · Viernes en vivo</p>
             </div>
             <div class="gc-acts">
               <a class="gc-btn" href="${CLUB_MAPS}" target="_blank" rel="noopener">Cómo llegar</a>
@@ -669,26 +627,32 @@ function viewClub() {
             <h3>Club Jagger</h3>
           </div>
           <div class="gc-foot-col">
-            <h4>Experiencia</h4>
+            <h4>Reservas y carta</h4>
             <ul>
               <li><a href="#/reservar">Reservar</a></li>
-              <li><a href="#/carta">Ver carta completa</a></li>
-              <li><button data-act="clubScroll" data-v="eventos">Eventos y grupos (+8)</button></li>
+              <li><a href="#/carta">Carta completa</a></li>
+              <li><button data-act="clubScroll" data-v="eventos">Eventos y grupos de más de 8</button></li>
+              <li><button data-act="clubScroll" data-v="puntos">Puntos</button></li>
             </ul>
           </div>
           <div class="gc-foot-col">
-            <h4>Contacto &amp; Horarios</h4>
+            <h4>Contacto</h4>
             <ul>
               <li>${CLUB_ADDR}</li>
-              <li>Todos los días · Desde las 19 hs</li>
-              <li><a href="${CLUB_MAPS}" target="_blank" rel="noopener">Abrir en Google Maps</a></li>
-              <li><button data-act="clubScroll" data-v="puntos">Club de Puntos Jagger</button></li>
+              <li>Miércoles a domingo desde las 19 h</li>
+              <li><a href="${CLUB_MAPS}" target="_blank" rel="noopener">Cómo llegar</a></li>
+              <li><a href="https://www.instagram.com/clubjagger/" target="_blank" rel="noopener">Instagram @clubjagger</a></li>
             </ul>
           </div>
         </div>
-        <div class="gc-foot-bottom">
-          <span>Basada en templates MIT (Grilli &amp; Konva.js).</span>
-        </div>
+        ${MAQUETA ? `<div class="gc-foot-bottom">
+          <span>Demo con datos de prueba. Sin cobros reales.</span>
+          <div class="staff-links">
+            <a href="#/personal/salon">Personal</a>
+            <a href="#/presentacion">Presentación</a>
+            <a href="#/">Inicio de la demo</a>
+          </div>
+        </div>` : ''}
       </div>
     </footer>
 
@@ -729,7 +693,7 @@ function viewReserve() {
       ? konvaSlot('reservar', id => sel.includes(id) ? 'sel' : okIds.has(id) ? 'ok' : 'no', id => okIds.has(id) && !sel.includes(id) ? `${tableById(id).seats}p` : '', null, 'dark', 660)
       : konvaSlot('reservar', () => 'no', null, null, 'dark', 660)}</div>
     <div class="rlegend" aria-hidden="true"><span class="ok"><i></i>Disponible</span><span class="sel"><i></i>Elegida</span><span class="no"><i></i>Ocupada / No entra</span></div>
-    <p class="rnote">¿Más de 8 personas o un evento? <a href="#/club" data-act="goEventos">Dejanos una consulta para grupos (+8) →</a></p>
+    <p class="rnote">¿Más de 8 personas o un evento? <a href="#/club" data-act="goEventos">Dejanos tu consulta</a></p>
     <div class="dock"><div class="in rdock"><div class="rsum"><b>${u ? `Reservar ${tlow(u.id)} · ${R.time}` : R.time ? `${R.people} ${R.people === 1 ? 'persona' : 'personas'} · ${R.time}` : 'Sin lugar'}</b><span>${note}</span></div><button class="btn primary lg" data-act="resOpen" ${u ? '' : 'disabled'}>Reservar</button></div></div></div>`;
 }
 function resSheet(err = '') {
@@ -1305,6 +1269,7 @@ function readEvForm() {
   if (g('#evPeople')) ui.ev.people = Math.max(9, Math.min(80, +g('#evPeople').value || 12));
   if (g('#evSector')) ui.ev.sector = g('#evSector').value;
   if (g('#evNotes')) ui.ev.notes = g('#evNotes').value;
+  if (g('#evWa')) g('#evWa').href = evWaUrl();
 }
 
 // anima la salida de una capa y recién después la saca
@@ -1497,7 +1462,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select')) return;
   if (ui.lightbox && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
     const i = CLUB_GALLERY.findIndex(g => g.src === ui.lightbox.src), g = CLUB_GALLERY[(i + (e.key === 'ArrowRight' ? 1 : -1) + CLUB_GALLERY.length) % CLUB_GALLERY.length];
-    ui.lightbox = {src:g.src, cap:`${g.title} · ${g.tag}`}; render(); return;
+    ui.lightbox = {src:g.src, cap:g.title}; render(); return;
   }
   if (e.key === '/' && $('#posQ')) { e.preventDefault(); $('#posQ').focus(); return; }
   if (route.name === 'personal' && !ui.modal && SECTIONS[+e.key - 1]) location.hash = '#/personal/' + SECTIONS[+e.key - 1].k;
@@ -1518,9 +1483,10 @@ document.addEventListener('submit', async e => {
   const E = ui.ev;
   if (E.name.trim().length < 2) { E.err = 'Poné tu nombre para que podamos responderte.'; E.ok = ''; render(); $('#evName')?.focus(); return; }
   if (E.phone.replace(/\D/g, '').length < 7) { E.err = 'Dejanos un WhatsApp o teléfono válido.'; E.ok = ''; render(); $('#evPhone')?.focus(); return; }
+  if (!E.date) { E.err = 'Elegí una fecha estimada.'; E.ok = ''; render(); $('#evDate')?.focus(); return; }
   const api = /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname) ? 'http://' + location.hostname + ':18100' : '';
   try {
-    const r = await fetch(api + '/jagger/evento', {method:'POST', body:JSON.stringify({name:E.name, phone:E.phone, date:E.date || today(), people:E.people, sector:E.sector, notes:E.notes}), signal:AbortSignal.timeout(12000)});
+    const r = await fetch(api + '/jagger/evento', {method:'POST', body:JSON.stringify({name:E.name, phone:E.phone, date:E.date, people:E.people, sector:E.sector, notes:E.notes}), signal:AbortSignal.timeout(12000)});
     const j = await r.json();
     if (!r.ok) { E.err = j.error; E.ok = ''; render(); return; }
   } catch { E.err = 'No pudimos conectar. Escribinos por WhatsApp.'; E.ok = ''; render(); return; }
@@ -1538,7 +1504,7 @@ document.addEventListener('touchend', e => {
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
   const i = CLUB_GALLERY.findIndex(g => g.src === ui.lightbox.src); if (i < 0) return;
   const paso = dx < 0 ? 1 : -1, g = CLUB_GALLERY[(i + paso + CLUB_GALLERY.length) % CLUB_GALLERY.length];
-  ui.lightbox = {src:g.src, cap:`${g.title} · ${g.tag}`}; render();
+  ui.lightbox = {src:g.src, cap:g.title}; render();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.gc-lightbox img')?.animate([{translate:`${paso * 60}px 0`, opacity:0}, {translate:'0 0', opacity:1}], {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'});
 });
 

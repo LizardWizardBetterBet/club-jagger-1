@@ -1329,3 +1329,7 @@
   .gc-acts { flex-direction: column; }
   .gc-acts > .gc-btn { flex: none; width: 100%; }
 }
+
+/* la foto de los cuatro tragos es apaisada: se muestra entera, sin recortar vasos ni nombres */
+.gc-special-img { display: flex; align-items: center; min-height: 0; aspect-ratio: auto; background: #15110e; }
+.gc-special-img img { height: auto; object-fit: contain; }
