@@ -52,9 +52,12 @@ h1,h2,h3,p{margin:0}
 .tag.bad{background:var(--redSoft);color:var(--redInk)}
 .dot{width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
 
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:14px 20px;border-radius:16px;font-weight:650;box-shadow:var(--shadow2);transition:.22s;z-index:200;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+/* centrado con márgenes: con left:50% el ancho disponible era media pantalla y el texto se partía */
+#toast{position:fixed;inset-inline:12px;bottom:calc(16px + env(safe-area-inset-bottom));width:fit-content;max-width:min(480px,100% - 24px);margin-inline:auto;transform:translateY(16px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:13px 18px;border-radius:16px;font-weight:650;line-height:1.3;box-shadow:var(--shadow2);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1);z-index:200;display:flex;gap:10px;align-items:center}
+/* en gestión, por encima de la barra inferior */
+@media (max-width:900px) and (min-height:500.02px),(max-width:900px) and (orientation:portrait){html[data-view=personal] #toast{width:auto;bottom:calc(92px + env(safe-area-inset-bottom))}}
 #toast svg.i{font-size:22px;color:#b9a8ff}
-#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.show{opacity:1;transform:none}
 
 /* Marca Nova */
 .nova{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em}
@@ -1201,22 +1204,23 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 }
 /* teléfono en vertical: cada columna se abre y se cierra tocando su encabezado */
 @media (max-width:699px) and (orientation:portrait){
-  .staff .kcol.pleg,.staff .kcol.pleg.vacia{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch;background:var(--surface2)}
-  .staff .kcol.pleg.cerrada{grid-template-rows:auto 0fr}
+  .staff .kcol.pleg,.staff .kcol.pleg.vacia{display:flex;flex-direction:column;align-items:stretch;background:var(--surface2)}
+  /* la que se pliega es la fila del contenido, sola: así el encabezado no se estira durante la animación */
+  .staff .kcol.pleg.cerrada .kfold{grid-template-rows:0fr}
   .staff .kcol.pleg .kh{width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line);background:var(--cs);font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .staff .kcol.pleg.cerrada .kh{border-bottom-color:transparent}
   .staff .kcol.pleg .kh:focus-visible{outline:3px solid var(--c);outline-offset:-4px}
   .staff .kcol.pleg .kh .n{margin-left:auto}
   .staff .kcol.pleg .kh svg.i{flex:none;font-size:22px;rotate:90deg}
   .staff .kcol.pleg.cerrada .kh svg.i{rotate:-90deg}
-  .staff .kfold{min-height:0;overflow:hidden}
+  .staff .kfold{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr}
   .staff .kcol.pleg.cerrada .kfold{visibility:hidden}
-  .staff .kcol.pleg .kb{padding:10px;overflow:visible}
+  .staff .kcol.pleg .kb{min-height:0;padding:10px;overflow:hidden}
+  .staff .kcol.pleg.cerrada .kb{padding-block:0}
   .staff .kcol.pleg .kvacio{margin:auto;padding:8px}
 }
 @media (max-width:699px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
-  .staff .kcol.pleg{transition:grid-template-rows .28s ease}
-  .staff .kcol.pleg .kfold{transition:visibility .28s}
+  .staff .kcol.pleg .kfold{transition:grid-template-rows .28s ease,visibility .28s}
   .staff .kcol.pleg .kh svg.i{transition:rotate .28s ease}
 }
 /* tablet vertical: comandas de a dos por renglón */
@@ -1297,6 +1301,110 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .caja-hist .crow2 .sbtn span{display:none}
 }
 
+/* ===== Cocina, Barra, Reservas y Caja en reposo: superficies neutras. El color queda para el punto, el número y el
+   botón principal; los secundarios se rellenan recién al tocarlos ===== */
+.staff .topbar .tag.ok{background:none;color:var(--ink2)}
+.staff .topbar .tag.ok .dot{color:var(--green)}
+.staff .sbtn:not(.primary){background:transparent;border-color:var(--line2);color:var(--ink)}
+.staff .res-layout .sbtn:not(.primary,.danger),.caja-hist .crow2 .sbtn{background:transparent;border-color:var(--line2);color:var(--ink);transition:background .15s,border-color .15s,color .15s}
+.staff .res-layout .sbtn.danger{background:transparent;border-color:var(--line2);color:var(--redInk);transition:background .15s,border-color .15s}
+.staff .res-layout .sbtn:not(.primary,.danger):active,.caja-hist .crow2 .sbtn:active{background:var(--violet);border-color:var(--violet);color:#fff}
+.staff .res-layout .sbtn.danger:active{background:var(--red);border-color:var(--red);color:#fff}
+/* sección activa: la marca es una pieza aparte para poder deslizarse */
+.staff :is(.rail,.bottombar){isolation:isolate}
+.staff .navb.on{background:none}
+.staff .navb.on::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--night2)}
+.staff .bottombar .navb.on::before{background:var(--violetSoft)}
+/* Cocina y Barra */
+.staff .kcol,.staff .kcol.vacia,.staff .kcol.pleg,.staff .kcol.pleg.vacia{background:var(--surface)}
+.staff .kcol .kh,.staff .kcol.pleg .kh{background:transparent;color:var(--ink)}
+.staff .kcol .kh .n,.staff .kcol.vacia .kh .n{background:var(--surface2);color:var(--ct)}
+.staff .kcol.vacia .kh .n,.staff .kcol .kvacio{color:var(--ink2)}
+.staff .kcol.pleg .kh:active{background:var(--surface2)}
+.staff .kcol .kt{border:1.5px solid var(--line);border-left:4px solid var(--c);box-shadow:none;animation:none}
+.staff .kt .kth{background:none}
+.staff .kt .mpill{padding:0;background:none;color:var(--ink);font-size:18px}
+.staff .kt .ksrc,.staff .kt .ksrc.qr{background:none;border-color:transparent;padding:0;color:var(--ink2)}
+.staff .kt .tm:not(.warn,.late){background:none;padding-inline:0}
+.staff .kcol .kbtn{background:var(--violet);border-color:var(--violet)}
+.staff .kcol .kbtn:is(:hover,:active){background:var(--violet2);border-color:var(--violet2)}
+/* Reservas: una línea por reserva; Mover y Cancelar se despliegan con la flecha */
+.staff .rday,.staff .rday:hover{background:transparent;border-color:var(--line)}
+.staff .rday.on{background:var(--violet);border-color:var(--violet)}
+.staff .res-kpis svg.i,.staff .ev-hd h3 svg.i{color:var(--ink3)}
+.staff .rrow,.staff .rrow.arrived{background:var(--surface);border-color:var(--line)}
+.staff .rrow .rmesa{background:var(--surface2);color:var(--amberInk)}
+.staff .rrow.arrived .rmesa{background:var(--surface2);color:var(--violetInk)}
+.staff .rrow:is(.cancel,.fin) .rmesa{background:var(--surface2);color:var(--ink2)}
+.staff .rrow .tag,.staff .rrow.arrived .tag,.staff .ev-top .tag{padding:0;background:none}
+.staff .rrow.arrived .tag{color:var(--violetInk)}
+.staff .ev-cnt,.staff .ev-pill{background:var(--surface2);color:var(--ink)}
+.staff .rextra>div{display:flex;gap:8px}
+.staff .rrow .rmas{display:none}
+.staff .rrow .rmas svg.i{rotate:-90deg}
+.staff .rrow.abierta .rmas svg.i{rotate:90deg}
+@container reservas (min-width:660px){.staff .rrow:has(.rextra){grid-template-columns:62px 56px minmax(0,1fr) auto auto;column-gap:10px}}
+@container reservas (max-width:659px){
+  .staff .rrow{grid-template-columns:54px 50px minmax(0,1fr) auto;gap:0 10px;padding:8px 10px}
+  .staff .rrow .rmesa{height:44px}
+  .staff .rrow .acts{grid-column:auto;grid-auto-columns:auto;gap:4px}
+  .staff .rrow .rmas{display:inline-flex;width:40px;padding:0;border-color:transparent}
+  .staff .rextra{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden}
+  .staff .rextra>div{min-height:0;overflow:hidden}
+  .staff .rextra .sbtn{flex:1;margin-top:8px}
+  .staff .rrow.abierta .rextra{grid-template-rows:1fr;visibility:visible}
+}
+@container reservas (max-width:420px){
+  .staff .rrow{grid-template-columns:46px 44px minmax(0,1fr) auto;gap:0 8px;padding:8px 4px 8px 8px}
+  .staff .rrow .rtime b{font-size:16.5px}
+  .staff .rrow .rmesa{font-size:15px}
+  .staff .rtop{gap:0 8px}
+  .staff .rtop b{flex-basis:auto;font-size:15px;line-height:1.2}
+  .staff .rmeta{gap:0 8px;font-size:12.5px;white-space:nowrap}
+  .staff .rrow .acts .sbtn.primary{padding:0 11px}
+  .staff .rrow .acts .sbtn.primary svg.i{display:none}
+  .staff .rrow .acts .rmas{width:36px}
+}
+@media (max-width:600px){
+  .staff .res-main{padding:12px 0 0;border:0;background:none}
+  .staff .res-head{gap:8px;padding-bottom:0;margin-bottom:10px;border:0}
+  .staff .content:has(.res-layout){padding-top:0}
+  .staff .res-days{margin:0 -12px;padding:0 12px;scroll-padding:0 12px}
+  .staff .rday{flex-basis:80px;height:48px;background:var(--surface)}
+  .staff .rlist{gap:8px}
+}
+/* Caja */
+.ckpi.hero{background:#fff;border-color:var(--line)}
+.staff .ckpi.hero span{color:var(--ink2)}
+.ckpi.hero b{color:var(--violetInk)}
+.ckpi span svg.i,.ckpi.hero span svg.i,.ccard-hd h3 svg.i,.caja-grid .mbar2 .t svg.i{color:var(--ink3)}
+.caja-grid .ccard-hd .muted{color:var(--ink)}
+.caja-hist .ccard-hd .muted{background:var(--surface2)}
+.caja-grid .ccard-hd .tag.ok{padding:0;background:none}
+.caja-grid .arca-pill{background:transparent;border-color:var(--line)}
+.caja-grid .arca-pill b{color:var(--ink)}
+.caja-hist .ctb{background:var(--surface2);color:var(--ink)}
+.caja-hist .arca-tag{padding:0;background:none;color:var(--ink2);font-weight:600}
+.caja-grid .mbar2 .t{white-space:nowrap}
+.caja-grid .mbar2 .tr i{transform-origin:left}
+@media (max-width:640px){
+  .caja-grid .mbar2{grid-template-columns:122px minmax(0,1fr) auto;gap:10px}
+  .caja-grid .mbar2 b{min-width:72px}
+  .ckpi{padding:9px 6px}
+  .caja-hist .ctable{gap:0}
+  .caja-hist .crow2{padding:8px 0;border-width:0 0 1px;border-radius:0!important}
+  .caja-hist .crow2:last-child{border-bottom:0}
+  .caja-hist .cinfo small{white-space:normal}
+}
+@media (prefers-reduced-motion:no-preference){
+  .staff .rextra{transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+  .staff .rmas svg.i{transition:rotate .28s ease}
+  .staff .kfold .kb{transition:opacity .2s ease,padding .28s ease}
+  .staff .kcol.cerrada .kfold .kb{opacity:0}
+  .caja-grid .mbar2 .tr i{transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .staff .navb{transition:color .2s ease}
+}
+
 /* aviso compacto y cabecera de mesa baja: más lugar para los platos */
 .staff .alerts{gap:8px;margin-bottom:8px}
 .staff .alert{min-height:40px;padding:4px 4px 4px 12px;gap:8px;border-radius:12px;font-size:14px}
@@ -1366,7 +1474,6 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 /* contraste AA (4,5:1): solo cambia el color del texto */
 .staff{--ink3:#6d6a86}
 .navb .badge{color:#190504}
-.staff .ckpi.hero span{color:#f3f0ff}
 
 /* teléfono en vertical: cabecera del salón apretada, contadores bajos y hoja de mesa compacta */
 @media (max-width:699px) and (orientation:portrait){
