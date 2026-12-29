@@ -166,7 +166,7 @@ let MENU = [];
 const DRINKS = new Set(['Sin alcohol','Tiradas','Cervezas','Bebidas de autor','Tragos sin alcohol','Mocktails','Medidas','Medidas de autor','Los de siempre','Vinos y espumantes']);
 const CAT_ICON = {'Braseados':'flame','Hamburguesas':'burger','Pizzas':'pizza','Panchos':'hotdog','Picadas':'board','Fritas':'fries','Al plato':'utensils','Postres':'cake','Menú infantil':'smile','Menú Kids':'smile','Sin alcohol':'cup','Tiradas':'beer','Cervezas':'beer','Bebidas de autor':'cocktail','Tragos sin alcohol':'cup','Mocktails':'cup','Medidas':'cocktail','Medidas de autor':'cocktail','Los de siempre':'cocktail','Vinos y espumantes':'wine'};
 const stationOf = idx => DRINKS.has(MENU[idx].category) ? 'barra' : 'cocina';
-const photo = idx => `../photos/${MENU[idx].photo}.jpg`;
+const photo = idx => MENU[idx].photo ? `../photos/${MENU[idx].photo}.jpg` : ''; // sin foto no se pide nada
 const mi = name => MENU.findIndex(m => m.name === name);
 
 /* ---------- Estado ---------- */
@@ -294,7 +294,7 @@ function mountKonvaPlans(root = document) {
 /* ---------- Actualizar sin redibujar todo ----------
    Se conservan los elementos que no cambiaron: el video no se reinicia, las filas no pierden el scroll,
    las fotos no parpadean y las animaciones pueden terminar. */
-const sig = n => n.nodeType !== 1 ? n.nodeName : [n.nodeName, n.id, n.classList[0], n.dataset.act, n.dataset.id, n.dataset.i, n.dataset.v, n.dataset.uid, n.dataset.key, n.getAttribute('src')].join('|');
+const sig = n => n.nodeType !== 1 ? n.nodeName : [n.nodeName, n.id, [...n.classList].find(c => c !== 'noimg'), n.dataset.act, n.dataset.id, n.dataset.i, n.dataset.v, n.dataset.uid, n.dataset.key, n.getAttribute('src')].join('|');
 const CONTADOR = '.n,.ct,.dotn,.badge,.qtyh span';
 function morph(el, html) {
   const t = el.cloneNode(false); t.innerHTML = html;
@@ -319,9 +319,10 @@ function morphKids(a, b) {
     for (const {name} of [...viejo.attributes]) if (!nuevo.hasAttribute(name)) viejo.removeAttribute(name);
     for (const {name, value} of [...nuevo.attributes]) if (viejo.getAttribute(name) !== value) viejo.setAttribute(name, value);
     if (sinFoto) viejo.classList.add('noimg');
+    const valor = nuevo.value; // se lee antes: al actualizar los hijos, un textarea nuevo se queda sin su texto
     // el plano y los QR se dibujan aparte, después
     if (!viejo.matches('[data-konva-plan],[data-qr]')) morphKids(viejo, nuevo);
-    if (viejo.matches('input,textarea,select') && viejo.value !== nuevo.value) viejo.value = nuevo.value;
+    if (viejo.matches('input,textarea,select') && viejo.value !== valor) viejo.value = valor;
   });
   while (a.childNodes[nuevos.length]) a.childNodes[nuevos.length].remove();
 }
@@ -488,10 +489,10 @@ function viewClub() {
           <img class="gc-hero-logo" src="../logo-blanco.png" alt="Club Jagger">
           <h1 class="gc-sr">Club Jagger, bar en Campana</h1>
           <nav class="gc-hero-links" aria-label="Accesos">
-            <a href="#/reservar">Reservas</a>
-            <a href="#/carta">Carta</a>
+            <a class="gc-btn solid" href="#/reservar">Reservas</a>
+            <a class="gc-btn ghost" href="#/carta">Carta</a>
           </nav>
-          <p class="gc-hero-meta">${CLUB_ADDR} · Todos los días desde las 19 h</p>
+          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Todos los días desde las 19 h</span></p>
         </div>
         <div class="gc-hero-scroll" aria-hidden="true"><i></i></div>
       </section>
@@ -526,8 +527,8 @@ function viewClub() {
           <ul class="gc-special-list">
             ${sig.map(({m}) => `<li><div><b>${esc(m.name)}</b><small>${esc(m.description)}</small></div><span class="pr">${$$(m.price)}</span></li>`).join('')}
           </ul>
-          <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <a class="gc-btn solid" href="#/carta">Carta</a>
+          <div class="gc-acts">
+            <a class="gc-btn" href="#/carta">Carta</a>
           </div>
         </div>
       </section>
@@ -548,9 +549,9 @@ function viewClub() {
               </div>
             </article>`).join('')}
           </div>
-          <div class="gc-text-center" style="margin-top:42px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <a class="gc-btn solid" href="#/carta">Carta completa</a>
-            <a class="gc-btn" href="#/reservar">Reservar</a>
+          <div class="gc-acts center">
+            <a class="gc-btn" href="#/carta">Carta completa</a>
+            <a class="gc-btn solid" href="#/reservar">Reservar</a>
           </div>
         </div>
       </section>
@@ -616,7 +617,7 @@ function viewClub() {
               <b>${CLUB_ADDR}</b>
               <p>Todos los días desde las 19 h · Viernes en vivo</p>
             </div>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div class="gc-acts">
               <a class="gc-btn" href="${CLUB_MAPS}" target="_blank" rel="noopener">Cómo llegar</a>
               <a class="gc-btn solid" href="#/reservar">Reservar</a>
             </div>
@@ -887,7 +888,7 @@ function staffKDS(st) {
   ];
   return `<div class="kds">${cols.map(c => {
       const list = tk.filter(x => x.status === c.s);
-      return `<section class="kcol">
+      return `<section class="kcol k-${c.s} ${list.length ? '' : 'vacia'}">
         <header class="kh"><span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span></header>
         <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}">
           <div class="kth">
@@ -898,7 +899,7 @@ function staffKDS(st) {
           <ul>${x.items.map(i => `<li><span class="q">${i.qty}×</span><div class="ki"><b>${esc(i.name)}</b>${i.note ? `<span class="k-note">${esc(i.note)}</span>` : ''}</div></li>`).join('')}</ul>
           <div class="ka"><button class="kbtn ${c.b}" data-act="advance" data-st="${st}" data-key="${esc(x.key)}">${ic(c.ni)} ${c.next}</button></div>
         </article>`).join('')
-        : `<div class="kempty"><p>Libre</p></div>`}</div>
+        : `<p class="kvacio">Sin pedidos</p>`}</div>
       </section>`;
     }).join('')}</div>`;
 }
@@ -988,7 +989,7 @@ function staffCaja() {
             <small class="muted">${hhmm(x.at)} · ${x.method}</small>
           </div>
           <b class="camt">${$$(x.total)}</b>
-          <button class="sbtn" data-act="viewArca" data-id="${x.id}" aria-label="Ver comprobante ARCA">${ic('receipt')}</button>
+          <button class="sbtn" data-act="viewArca" data-id="${x.id}" aria-label="Ver comprobante ARCA">${ic('receipt')}<span>Ver</span></button>
         </div>`).join('') : `<div class="kempty"><p>Sin cobros</p></div>`}</div>
         ${S.cash.open ? `<div class="cfoot"><button class="btn primary block" style="min-height:46px" data-act="openCloseCash">${ic('lock')} Cerrar caja</button></div>` : ''}
       </section>
@@ -1327,6 +1328,7 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'arcaNote') { ui.mesa.arcaNote = e.target.value; }
   else if (e.target.id === 'payArcaNote') { pay.arcaNote = e.target.value; }
   else if (e.target.id === 'ptsPhone') { ui.mesa.ptsPhone = e.target.value; }
+  else if (e.target.closest('form[data-submit="evSubmit"]')) readEvForm();
 });
 document.addEventListener('submit', async e => {
   const form = e.target.closest('form[data-submit="evSubmit"]');
@@ -1350,7 +1352,7 @@ document.addEventListener('submit', async e => {
 let gesto = null;
 document.addEventListener('touchstart', e => { gesto = e.touches.length === 1 && e.target.closest('.gc-lightbox') ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; }, {passive:true});
 document.addEventListener('touchend', e => {
-  if (!gesto || !ui.lightbox) return;
+  if (!gesto || !ui.lightbox || window.visualViewport?.scale > 1) return;
   const dx = e.changedTouches[0].clientX - gesto.x, dy = e.changedTouches[0].clientY - gesto.y; gesto = null;
   if (dy > 80 && dy > Math.abs(dx)) return A.clubLBClose();
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
