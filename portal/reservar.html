@@ -42,7 +42,7 @@ h1{margin-bottom:26px}
 label{display:block;text-align:left;font-weight:500;margin:0 0 14px}
 input,textarea{width:100%;margin-top:6px;padding:13px 14px;border:0;border-bottom:1px solid #8d877d;border-radius:0;background:rgba(255,255,255,.55);font:16px Poppins,sans-serif;color:#111}
 input:focus,textarea:focus{outline:2px solid #000;border-color:transparent}
-[hidden]{display:none!important}.card:disabled{cursor:default;background:rgba(255,255,255,.2);border-color:#cfcac0;color:#8d877d}.card:disabled small{color:#6f6a61}.card.photo:disabled img{filter:grayscale(1);opacity:.45}.nota{margin:20px 0 0}.aviso{margin:14px 0 0;color:#751414}
+[hidden]{display:none!important}.card:disabled{cursor:default;background:rgba(255,255,255,.2);border-color:#cfcac0;color:#8d877d}.card:disabled small{color:#6f6a61}.card.photo:disabled img{filter:grayscale(1);opacity:.45}.nota{margin:20px 0 0}.otra{margin-top:24px}.otra .go{margin-top:14px}.aviso{margin:14px 0 0;color:#751414}
 footer{display:flex;align-items:center;gap:16px;padding:16px 24px max(16px,env(safe-area-inset-bottom));background:rgba(255,255,255,.65);position:sticky;bottom:0}
 footer button{width:44px;height:44px;flex:none;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer}
 .track{flex:1;height:6px;border-radius:3px;background:#d6d2ca;overflow:hidden}
@@ -73,7 +73,7 @@ const WHATSAPP='5493489216598';
 // servidor del sistema; vacío: el mismo dominio que sirve la web
 const API=['localhost','127.0.0.1'].includes(location.hostname)||location.hostname.startsWith('192.168.')?'http://'+location.hostname+':18100':'';
 const TIMES=['20:00','20:30','21:00','21:30','22:00','22:30','23:00'];
-const main=document.querySelector('#main'),R={people:2,date:null,time:null,room:null,name:'',phone:'',email:'',note:''};
+const main=document.querySelector('#main'),MIN=5,MESAS=8,MAX=80,R={people:0,date:null,time:null,room:null,name:'',phone:'',email:'',note:''};
 let step=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const day=d=>d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','');
@@ -87,6 +87,7 @@ const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padSt
 let lugares=null;
 async function verLugares(){
   lugares=null;
+  if(R.people>MESAS)return; // el local arma las mesas a mano
   try{const r=await fetch(API+'/jagger/horarios?fecha='+iso(R.date)+'&personas='+R.people,{signal:AbortSignal.timeout(4000)});if(r.ok)lugares=(await r.json()).horarios}catch{}
 }
 const hayLugar=(t,sector)=>!lugares||(sector?(lugares[t]||[]).includes(sector):(lugares[t]||[]).length>0);
@@ -96,7 +97,16 @@ const datos=()=>{const rows=[['Nombre',R.name],['Día',dateText(R.date)],['Horar
 const mensaje=t=>t+'\n'+datos().map(([k,v])=>k+': '+v).join('\n');
 function primary(text,fn,disabled){const b=el('button','go',text);b.type='button';b.disabled=!!disabled;b.onclick=fn;return b}
 const steps=[
- ()=>{title('¿Cuántos son?');const g=el('div','grid');for(let n=1;n<=8;n++)g.append(card('',String(n),n===1?'persona':'personas',R.people===n,()=>{R.people=n;go(1)}));main.append(g)},
+ ()=>{
+  title('¿Cuántos son?','Reservamos a partir de '+MIN+' personas. Si son menos, pueden venir sin reserva.');
+  const g=el('div','grid');for(let n=MIN;n<=MESAS;n++)g.append(card('',String(n),'personas',R.people===n,()=>{R.people=n;go(1)}));
+  const f=el('form','otra'),l=el('label','','Otra cantidad'),i=el('input'),b=el('button','go','Seguir');
+  Object.assign(i,{type:'number',name:'people',inputMode:'numeric',min:MIN,max:MAX,step:1,required:true,placeholder:'Por ejemplo, 12',value:R.people>MESAS?R.people:''});
+  i.oninput=()=>i.setCustomValidity('');
+  l.append(i);f.append(l,b);f.noValidate=true;
+  f.onsubmit=e=>{e.preventDefault();const n=Number(i.value);i.setCustomValidity(!Number.isInteger(n)||n<1?'Escribí cuántas personas son.':n<MIN?'Reservamos a partir de '+MIN+' personas. Si son menos, pueden venir sin reserva.':n>MAX?'Para más de '+MAX+' personas escribinos por WhatsApp.':'');if(i.reportValidity()){R.people=n;go(1)}};
+  main.append(g,f);
+ },
  ()=>{title('¿Qué día?');const g=el('div','grid three');for(let i=0;i<15;i++){const d=new Date();d.setDate(d.getDate()+i);g.append(card(i?day(d):'Hoy',String(d.getDate()),month(d),R.date&&R.date.toDateString()===d.toDateString(),async()=>{R.date=d;R.time=null;g.style.pointerEvents='none';await verLugares();go(2)}))}main.append(g)},
  ()=>{title('¿A qué hora?');const g=el('div','grid three'),now=new Date(),today=R.date.toDateString()===now.toDateString();const free=TIMES.filter(t=>{if(!today)return true;const [h,m]=t.split(':').map(Number);return h*60+m>now.getHours()*60+now.getMinutes()});for(const t of free){const hay=hayLugar(t),b=card('',t,hay?'':'Completo',R.time===t,()=>{R.time=t;go(3)});b.disabled=!hay;g.append(b)}main.append(g);if(!free.some(t=>hayLugar(t)))main.append(el('p','nota','No quedan mesas para '+R.people+' ese día.'),primary('Elegir otro día',()=>go(1)))},
  ()=>{title('¿Dónde?');const g=el('div','grid');for(const [name,src] of [['Salón','photos/local-barra.jpg'],['Vereda','photos/local-vereda.jpg']]){const b=el('button','card photo'+(R.room===name?' on':''));b.type='button';const i=el('img');i.src=src;i.alt='';b.disabled=!hayLugar(R.time,name);b.append(i,el('span','',name+(b.disabled?' · completo':'')));b.onclick=()=>{R.room=name;go(4)};g.append(b)}main.append(g,primary('Sin preferencia',()=>{R.room='Sin preferencia';go(4)}))},
@@ -105,7 +115,7 @@ const steps=[
  ()=>{
   const listo=primary('Listo',()=>location.href='demo/index.html#/club');
   if(R.pending){
-   title('Recibimos tu pedido','El local te confirma la mesa. Para que lo vean antes, mandalo también por WhatsApp.');
+   title('Recibimos tu pedido',(R.people>MESAS?'Para grupos de más de '+MESAS+' el local arma las mesas y te confirma.':'El local te confirma la mesa.')+' Para que lo vean antes, mandalo también por WhatsApp.');
    main.append(ticket(datos()),whatsapp('Enviar por WhatsApp',mensaje('Hola Club Jagger, pedí esta reserva en la web:')),listo);return;
   }
   title('Reserva confirmada','Te esperamos, '+R.name.trim().split(/\s+/)[0]+'.');
@@ -116,10 +126,13 @@ const steps=[
 async function enviar(b,aviso){
   const texto=b.textContent;b.disabled=true;b.textContent='Reservando…';aviso.textContent='';
   try{
-    const r=await fetch(API+'/jagger/reservar',{method:'POST',body:JSON.stringify({name:R.name,phone:R.phone,email:R.email,note:R.note,people:R.people,date:iso(R.date),time:R.time,room:R.room}),signal:AbortSignal.timeout(12000)});
+    const grupo=R.people>MESAS,comun={name:R.name,phone:R.phone,people:R.people,date:iso(R.date)};
+    // un grupo que no entra ni juntando dos mesas llega al local como consulta, en Eventos
+    const pedido=grupo?{...comun,sector:R.room,notes:['Reserva a las '+R.time+' h','Mail: '+R.email,R.note.trim()].filter(Boolean).join('\n')}:{...comun,email:R.email,note:R.note,time:R.time,room:R.room};
+    const r=await fetch(API+(grupo?'/jagger/evento':'/jagger/reservar'),{method:'POST',body:JSON.stringify(pedido),signal:AbortSignal.timeout(12000)});
     if(r.status>=500)throw 0;
     const j=await r.json();
-    if(r.ok){R.pending=!!j.pendiente;R.table=String(j.mesa||'');R.sector=j.sector;R.mailed=j.mail;go(6);return}
+    if(r.ok){R.pending=grupo||!!j.pendiente;R.table=String(j.mesa||'');R.sector=j.sector;R.mailed=j.mail;go(6);return}
     aviso.textContent=j.error;
     if(r.status===409){await verLugares();b.replaceWith(primary('Elegir otro horario',()=>go(2)));return}
     b.textContent=texto;b.disabled=false;

@@ -3,6 +3,7 @@
 Acá vive solo lo que se publica en Cloudflare. El sistema (Odoo + PostgreSQL) corre en la PC del local y no está en este repo.
 
 - `portal/`: la web, estática y sin build.
+- La web reserva desde 5 personas. Hasta 8 se les asigna mesa; de 9 a 80 llega al local como consulta en Eventos, para armar las mesas a mano.
 - `src/worker.js`: atiende las rutas públicas (`/jagger/carta`, `/jagger/horarios`, `/jagger/reservar`, `/jagger/evento`) y la de la PC (`/jagger/pc`, con código). Cualquier otra ruta `/jagger/*` devuelve 404.
 - `src/buzon.js`: el buzón (Durable Object con SQLite, entra en el plan gratis) donde la web deja los pedidos y la PC los recoge.
 
