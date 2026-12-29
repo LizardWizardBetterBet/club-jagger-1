@@ -1170,15 +1170,18 @@ function payHTML() {
   if (!a) return `${mhead('Sin cuenta abierta')}<button class="btn block" data-act="closeModal">Cerrar</button>`;
   const total = acctTotal(a), pending = a.items.filter(i => i.status === 'pendiente' || i.status === 'preparando').length;
   return `${mhead(`Cobrar ${tlow(pay.table)}`, `${a.items.reduce((s, i) => s + i.qty, 0)} consumos${a.guest ? ` · ${esc(a.guest)}` : ''}`)}
-    <div class="billbox" style="margin:0"><div class="tot"><span>Total</span><b>${$$(total)}</b></div></div>
-    <div class="arca-box" style="margin-top:12px">
-      <label>Comprobante fiscal ARCA (ex AFIP)</label>
-      <div class="arca-opts">${ARCA_TYPES.map(t => `<button type="button" class="${pay.arca === t ? 'on' : ''}" data-act="payArca" data-v="${t}">${t}</button>`).join('')}</div>
-      ${pay.arca !== 'Consumidor Final' ? `<input id="payArcaNote" placeholder="DNI / CUIT y razón social" value="${esc(pay.arcaNote)}">` : ''}
+    <div class="billbox paytot" style="margin:0"><div class="tot"><span>Total</span><b>${$$(total)}</b></div></div>
+    <div class="paysec" role="group" aria-labelledby="payLblArca">
+      <h3 id="payLblArca">Comprobante fiscal ARCA (ex AFIP)</h3>
+      <div class="payopts tres">${ARCA_TYPES.map(t => `<button type="button" class="${pay.arca === t ? 'on' : ''}" aria-pressed="${pay.arca === t}" data-act="payArca" data-v="${t}">${t}</button>`).join('')}</div>
+      ${pay.arca !== 'Consumidor Final' ? `<input id="payArcaNote" aria-label="DNI / CUIT y razón social" placeholder="DNI / CUIT y razón social" value="${esc(pay.arcaNote)}">` : ''}
     </div>
     ${pending ? `<div class="err" style="margin:12px 0 0">${ic('alert')}<span>Hay ${pending} ${pending === 1 ? 'consumo' : 'consumos'} todavía en preparación.</span></div>` : ''}
-    <div class="paygrid">${METHODS.map(([m, i]) => `<button class="${pay.method === m ? 'on' : ''}" data-act="payMethod" data-m="${m}">${ic(i)}${m}</button>`).join('')}</div>
-    <button class="btn primary lg block" data-act="payConfirm" ${pay.method ? '' : 'disabled'}>${ic('check')} Cobrar y emitir ARCA · ${$$(total)}</button>
+    <div class="paysec" role="group" aria-labelledby="payLblMedio">
+      <h3 id="payLblMedio">Medio de pago</h3>
+      <div class="payopts">${METHODS.map(([m, i]) => `<button type="button" class="${pay.method === m ? 'on' : ''}" aria-pressed="${pay.method === m}" data-act="payMethod" data-m="${m}">${ic(i)}<span>${m}</span></button>`).join('')}</div>
+    </div>
+    <button class="btn primary lg block" style="margin-top:16px" data-act="payConfirm" ${pay.method ? '' : 'disabled'}>${ic('check')} Cobrar y emitir ARCA · ${$$(total)}</button>
     <p class="foot">Demo interactiva: genera comprobante y CAE de muestra. En local se conecta a ARCA vía Odoo (l10n_ar_afipws).</p>`;
 }
 
