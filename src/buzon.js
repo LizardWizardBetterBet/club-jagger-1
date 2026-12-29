@@ -1,6 +1,7 @@
 // Buzón entre la web y la PC del local. La PC no recibe conexiones: pregunta cada pocos segundos,
 // se lleva los pedidos y devuelve la respuesta. Lo que llega con la PC apagada queda guardado.
 import { DurableObject } from 'cloudflare:workers';
+import cerrado from '../portal/cerrado.json';
 
 const ESPERA_MS = 9000; // la web corta a los 12 s
 const PC_VIVA_MS = 30000;
@@ -11,6 +12,8 @@ const MAX_PENDIENTES = 200;
 const PERSONAS = { '/jagger/reservar': [5, 8], '/jagger/evento': [9, 80] };
 const SECTORES = ['Salón', 'Vereda'];
 
+const estaCerrado = (fecha) =>
+  cerrado.fechas.includes(fecha) || cerrado.diasDeLaSemana.includes(new Date(fecha + 'T12:00:00Z').getUTCDay());
 const error = (estado, texto) => ({ estado, cuerpo: { error: texto } });
 
 export class Buzon extends DurableObject {
@@ -41,7 +44,7 @@ export class Buzon extends DurableObject {
     if (!dia || !(personas >= 1)) return error(503, 'Sistema no disponible');
     const horarios = {};
     for (const [hora, maximos] of Object.entries(dia)) {
-      horarios[hora] = SECTORES.filter((s) => (maximos[s] ?? 0) >= personas);
+      horarios[hora] = SECTORES.filter((s) => !estaCerrado(fecha) && (maximos[s] ?? 0) >= personas);
     }
     return { estado: 200, cuerpo: { horarios } };
   }
@@ -52,6 +55,7 @@ export class Buzon extends DurableObject {
         || !/^\d{4}-\d\d-\d\d$/.test(datos.date) || !Number.isInteger(Number(datos.people))) {
       return error(400, 'Revisá los datos.');
     }
+    if (estaCerrado(datos.date)) return error(400, 'Ese día el local está cerrado. Elegí otro.');
     const [minimo, maximo] = PERSONAS[ruta];
     if (Number(datos.people) < minimo) return error(400, `Es a partir de ${minimo} personas.`);
     if (Number(datos.people) > maximo) return error(400, `Es hasta ${maximo} personas.`);

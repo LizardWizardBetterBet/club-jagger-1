@@ -7,6 +7,10 @@ Acá vive solo lo que se publica en Cloudflare. El sistema (Odoo + PostgreSQL) c
 - `src/worker.js`: atiende las rutas públicas (`/jagger/carta`, `/jagger/horarios`, `/jagger/reservar`, `/jagger/evento`) y la de la PC (`/jagger/pc`, con código). Cualquier otra ruta `/jagger/*` devuelve 404.
 - `src/buzon.js`: el buzón (Durable Object con SQLite, entra en el plan gratis) donde la web deja los pedidos y la PC los recoge.
 
+## Días cerrados
+
+Se cargan en `portal/cerrado.json`: `fechas` (`"2026-12-31"`) y `diasDeLaSemana` (0 es domingo, 1 lunes). Al unir el cambio a `main` la web deja de ofrecerlos. No toca las reservas ya hechas ni el sistema de la PC.
+
 ## Deploy
 
 Workers Builds conectado a este repo, rama `main`, sin build command, deploy command `npx wrangler deploy`, root `/`.
