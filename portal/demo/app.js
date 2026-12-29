@@ -857,9 +857,41 @@ function staffSalon() {
   const sel = ui.staff.sel && tableById(ui.staff.sel);
   const sub = id => { const st = tableStatus(id); if (st === 'res') return resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0]?.time || ''; if (st === 'bill') return 'cuenta'; if (st === 'busy') { const a = acct(id); return a && a.items.length ? `$${Math.round(acctTotal(a)/1000)}k` : 'llegó'; } return `${tableById(id).seats}p`; };
   return `${alertsBar()}
-    <div class="stats">${[['free','checkCircle','n','Libres'], ['busy','utensils','v','En espera'], ['bill','receipt','g','Por cerrar'], ['res','calendar','a','Reservadas']].map(([st, i, tono, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><span class="ic ${tono}">${ic(i)}</span><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}</div>
-    <div class="salon ${sel ? '' : 'nosel'}"><div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700, ui.staff.filtro && (id => tableStatus(id) !== ui.staff.filtro))}</div>
-      ${sel ? tablePanel(sel) : ''}</div>`;
+    <div class="stats">${[['free','checkCircle','n','Libres'], ['busy','utensils','v','En espera'], ['bill','receipt','g','Por cerrar'], ['res','calendar','a','Reservadas']].map(([st, i, tono, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><span class="ic ${tono}">${ic(i)}</span><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}
+      <div class="vista" role="group" aria-label="Cómo ver las mesas">${[[false,'Plano'],[true,'Lista']].map(([v, t]) => `<button type="button" aria-pressed="${!!ui.staff.lista === v}" data-act="vistaSalon" data-v="${v ? 'lista' : 'plano'}">${v ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>' : '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'}<span>${t}</span></button>`).join('')}</div></div>
+    <div class="salon ${sel ? '' : 'nosel'} ${!sel && ui.staff.lista && listaAlLado.matches ? 'lado' : ''}">${ui.staff.lista && !listaAlLado.matches ? listaMesas() : `<div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700, ui.staff.filtro && (id => tableStatus(id) !== ui.staff.filtro))}</div>`}
+      ${sel ? tablePanel(sel) : ui.staff.lista && listaAlLado.matches ? listaMesas() : ''}</div>`;
+}
+/* Vista de lista: en celular reemplaza al plano; en pantallas anchas va al costado */
+const listaAlLado = matchMedia('(min-width:700px) and (min-height:500px)');
+listaAlLado.addEventListener('change', () => { if (route.name === 'personal') render(); });
+function listaMesas() {
+  const f = ui.staff.filtro, call = id => S.calls.find(c => c.tableId === id && c.type === 'cuenta');
+  const prox = id => resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0];
+  // primero lo que más espera
+  const peso = {bill:id => call(id).at, busy:id => acct(id)?.openedAt || 0, res:id => tmin(prox(id).time), free:id => +id};
+  const VACIO = {free:'No quedan mesas libres.', busy:'Ninguna mesa en espera.', bill:'Ninguna mesa pidió la cuenta.', res:'No hay reservas por llegar.'};
+  const TIT = {free:'Libres', busy:'En espera', bill:'Por cerrar', res:'Reservadas'};
+  const fila = (t, st) => {
+    const a = acct(t.id), hay = !!a?.items.length, r = prox(t.id), aca = resOf(t.id).find(x => x.status === 'llego');
+    const quien = aca?.name || a?.guest, listos = hay ? a.items.filter(i => i.status === 'listo').length : 0;
+    const gente = st === 'res' ? r.people : st !== 'free' && aca ? aca.people : 0;
+    const lugar = `${st === 'res' && ids(r.tableId).length > 1 ? tname(r.tableId) : t.sector} · ${gente ? `${gente} personas` : `para ${t.seats}`}`;
+    const [dato, extra] = {
+      free: () => [`${t.seats} lugares`, t.sector],
+      busy: () => [hay ? $$(acctTotal(a)) : 'Sin pedido', [listos ? `<em>${listos} ${listos === 1 ? 'listo' : 'listos'}</em>` : a?.openedAt ? `<span data-since="${a.openedAt}">${ago(a.openedAt)}</span>` : '', quien && esc(quien)].filter(Boolean).join(' · ')],
+      bill: () => [$$(acctTotal(a)), `${esc(call(t.id).method || 'Cuenta')} · <span data-since="${call(t.id).at}">${ago(call(t.id).at)}</span>`],
+      res: () => [`${r.time} h`, `${esc(r.name)}`],
+    }[st]();
+    const [act, id, txt] = st === 'free' ? ['openPOS', t.id, 'Tomar pedido'] : st === 'res' ? ['resArrive', r.id, 'Llegó'] : st === 'bill' && hay ? ['openPay', t.id, 'Cobrar'] : ['selTable', t.id, 'Ver mesa'];
+    return `<li class="lm st-${st}"><button type="button" class="lm-ver" data-act="selTable" data-id="${t.id}" aria-label="Ver ${tlow(t.id)}, ${STATUS_TXT[st]}"><span class="lm-n">${t.id}</span><span class="lm-tx"><b>${dato}</b>${extra ? `<span>${extra}</span>` : ''}${st === 'free' ? '' : `<small>${lugar}</small>`}</span></button><button type="button" class="lm-go" data-act="${act}" data-id="${id}" aria-label="${txt}, ${tlow(t.id)}">${txt}</button></li>`;
+  };
+  const grupo = st => {
+    const l = TABLES.filter(t => tableStatus(t.id) === st).sort((x, y) => peso[st](x.id) - peso[st](y.id));
+    if (!l.length) return f ? `<p class="lm-vacio">${VACIO[st]}</p>` : '';
+    return `${f ? '' : `<h2 class="lm-t">${TIT[st]}</h2>`}<ul>${l.map(t => fila(t, st)).join('')}</ul>`;
+  };
+  return `<section class="lista-m" aria-label="${f ? TIT[f] : 'Todas las mesas'}">${(f ? [f] : ['bill','busy','res','free']).map(grupo).join('')}</section>`;
 }
 function tablePanel(t) {
   const st = tableStatus(t.id), a = acct(t.id), items = a ? a.items : [];
@@ -1274,7 +1306,8 @@ const A = {
   callWaiter: d => { S.calls.push({id:uid(), tableId:d.id, type:'mozo', at:Date.now()}); closeAll(); commit(); toast('Listo, el mozo ya viene', 'bell'); },
   askBill: d => { if (acct(d.id)?.items.length) billSheet(d.id); },
   sendBill: d => { const inp = $('#arcaNote'); if (inp) ui.mesa.arcaNote = inp.value.trim(); S.calls = S.calls.filter(c => !(c.tableId === d.id && c.type === 'cuenta')); S.calls.push({id:uid(), tableId:d.id, type:'cuenta', method:d.m, arca:ui.mesa.arca, arcaNote:ui.mesa.arca === 'Consumidor Final' ? '' : ui.mesa.arcaNote, at:Date.now()}); closeAll(); ui.mesa.tab = 'pedido'; commit(); toast('Le avisamos al mozo', 'receipt'); },
-  filtroEstado: d => { ui.staff.filtro = ui.staff.filtro === d.v ? null : d.v; render(); },
+  filtroEstado: d => { const s = ui.staff, otra = s.filtro !== d.v; s.filtro = otra ? d.v : null; s.lista = otra; s.sel = null; render(); },
+  vistaSalon: d => { ui.staff.lista = d.v === 'lista'; if (!ui.staff.lista) ui.staff.filtro = null; ui.staff.sel = null; render(); },
   hojaMesa: () => ponerHoja(!ui.staff.hojaToda),
   selTable: d => { if ((d.id || null) !== ui.staff.sel) ui.staff.hojaToda = false; ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },

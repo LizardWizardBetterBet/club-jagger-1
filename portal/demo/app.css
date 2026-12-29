@@ -1395,3 +1395,76 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .staff .panel:not(.toda) .ph .muted{display:none}
   .staff .panel h4.sta{margin-top:4px}
 }
+
+/* Conmutador Plano / Lista y lista de mesas */
+.staff .vista{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:13px;background:var(--violetSoft)}
+.staff .vista button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:10px;font-size:15px;font-weight:750;color:var(--violetInk)}
+.staff .vista button svg{width:18px;height:18px}
+.staff .vista button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(23,20,46,.18)}
+.staff .vista button:focus-visible,.lm button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.lista-m{min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:1px 1px 12px}
+.lista-m ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.lm-t{margin:18px 2px 9px;font-size:16px;font-weight:800;color:var(--ink)}
+.lm-t:first-child{margin-top:2px}
+.lm{--c:#d5cfea;--on:#17142e;display:flex;align-items:center;gap:8px;padding:10px 12px 10px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.lm.st-busy{--c:var(--violet);--on:#fff}
+.lm.st-bill{--c:#0b8354;--on:#fff}
+.lm.st-res{--c:#f5b32f;--on:#3d2700}
+.lm-ver{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.lm-n{flex:none;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:var(--on);font-size:28px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.lm-tx{min-width:0;display:grid;gap:2px}
+.lm-tx b{font-size:18px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.lm-tx>span,.lm-tx small{font-size:14px;line-height:1.25;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-tx>span{font-weight:650;color:var(--ink)}
+.lm-tx small{font-size:13px}
+.lm-tx em{font-style:normal;color:var(--greenInk);font-weight:750}
+.lm-go{flex:none;min-height:46px;padding:0 14px;border-radius:12px;background:var(--violetSoft);color:var(--violetInk);font-size:15px;font-weight:750;white-space:nowrap}
+.lm.st-bill .lm-go,.lm.st-res .lm-go{background:var(--violet);color:#fff}
+.lm-go:active,.lm-ver:active{opacity:.7}
+.lm-vacio{padding:40px 16px;text-align:center;color:var(--ink2);font-size:16px}
+.staff .salon.lado{grid-template-columns:minmax(0,1fr) 350px}
+.lado .lm-n{width:46px;height:46px;font-size:23px}
+.lado .lm{padding:8px 10px 8px 8px}
+.lado .lm-ver{gap:10px}
+.lado .lm-go{padding:0 11px;font-size:14px}
+@media (min-width:700px) and (min-height:500px){
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,170px)) 190px;gap:18px}
+  .staff .vista{grid-column:auto;align-self:center}
+}
+@media (min-width:700px) and (max-width:1000px) and (min-height:500px){
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr)) 164px;gap:10px}
+  .staff .vista button{gap:4px;font-size:14px}
+  .staff .salon.lado{grid-template-columns:minmax(0,1fr) 318px;gap:12px}
+}
+/* teléfono: el conmutador comparte renglón con los contadores y las filas son bajas */
+@media (max-width:699px),(max-height:499.98px){
+  .staff .vista{padding:2px;border-radius:10px}
+  .staff .vista button{position:relative;min-height:0;border-radius:8px}
+  .staff .vista button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .staff .vista button::after{content:"";position:absolute;inset:-6px 0}
+  .lista-m{padding-bottom:4px}
+  .lista-m ul{gap:5px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+  .lm-t{margin:9px 2px 4px;font-size:13px}
+  .lm{padding:4px 6px 4px 4px;border-radius:11px;gap:6px}
+  .lm-ver{gap:9px;min-height:40px}
+  .lm-n{width:40px;height:40px;border-radius:9px;font-size:20px}
+  .lm-tx{grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:1px;align-items:baseline}
+  .lm-tx b{font-size:16px;white-space:nowrap}
+  .lm-tx>span{font-size:13px}
+  .lm-tx small{grid-column:1/-1;font-size:12px}
+  .lm-go{min-height:40px;padding:0 11px;border-radius:9px;font-size:13.5px}
+  .lm-vacio{padding:20px 12px;font-size:14px}
+}
+@media (max-width:699px) and (orientation:portrait){
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,1fr)) 72px;gap:7px}
+  .staff .vista{grid-column:auto}
+  /* el plano arranca pegado a los contadores */
+  .staff .salon .floor{padding-top:0}
+  .staff .salon .floor .konva-slot{place-items:start center}
+  .staff .salon .floor .konva-plan-host{margin-top:-7px}
+}
+@media (max-height:499.98px) and (orientation:landscape){
+  .staff .vista{grid-column:auto}
+}
+/* con el conmutador al lado, sin íconos los nombres entran en un renglón */
+@media (min-width:700px) and (max-width:1300px){.staff .stat .ic{display:none}}
