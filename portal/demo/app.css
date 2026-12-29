@@ -997,7 +997,7 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 @media (max-height:500px) and (orientation:landscape){
   .staff .topbar{padding:4px 14px}.staff .topbar h1{font-size:18px}.staff .topbar .club{width:28px;height:28px}
   .staff .content{padding:8px 12px}
-  .staff .stats{margin-bottom:8px;gap:8px}.staff .stat{padding:4px 10px}.staff .stat b{font-size:16px;display:inline;margin-right:6px}.staff .stat span{display:inline}
+  .staff .stats{margin-bottom:8px;gap:8px}.staff .stat{padding:4px 10px}.staff .stat b{font-size:16px;display:inline;margin-right:6px}.staff .stat span:not(.ic){display:inline}
   .staff .bottombar{padding-block:2px}.staff .bottombar .navb{padding:4px;gap:2px;font-size:11px;min-height:44px}
   .staff .bottombar .navb svg.i{font-size:20px}
   .staff .salon{min-height:calc(100dvh - 110px);scroll-margin:8px}
