@@ -1504,3 +1504,23 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 /* Pedir la cuenta (cliente): mismos botones que el cobro del personal */
 .sheet:has(.paysec) .foot{padding:12px 4px 0}
 @media (max-width:600px){.sheet .paysec input::placeholder{font-size:13.5px}}
+
+/* ===== Mesa (cliente): la misma tipografía de la carta (carta.html), solo letra ===== */
+html[data-view=mesa] body.jg{font-family:Poppins,system-ui,sans-serif;font-weight:300}
+/* resto: Poppins en los pesos de la carta */
+html[data-view=mesa] body.jg :is(.mozob span,.chip,.addb,.qtyh span,.btn,.payopts button,.payopts span,.tag,.badge-ok,.dotn,.cartbar .n,.badge,.mlist b,.route b,.hd span,.pts-box label,.pts-box p b,.billbox p b,#toast){font-weight:500}
+html[data-view=mesa] body.jg :is(small,p,input){font-weight:300}
+/* títulos */
+html[data-view=mesa] body.jg :is(.ctop .t b,h3.sect,.mh h2,.sheet h2,.paysec h3,h4.sta){font-family:"EB Garamond",serif;font-weight:600;text-transform:uppercase;letter-spacing:.28em}
+/* nombres de platos y precios */
+html[data-view=mesa] body.jg :is(.cat .tx b,.clist .ib b,.cline b,.titem b,.pts-tier b,.pts-hero div>b){font-family:"EB Garamond",serif;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+html[data-view=mesa] body.jg :is(.pr,.totline span,.billbox .tot b,.cartbar .tot,.pnum,.pv){font-family:"EB Garamond",serif;font-weight:600;font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+html[data-view=mesa] body.jg .totline span{text-transform:uppercase;letter-spacing:.1em}
+/* pestañas y barra del pedido, como en la carta */
+html[data-view=mesa] body.jg .mesa-tabs button{font-family:"EB Garamond",serif;font-weight:500;text-transform:uppercase;letter-spacing:.16em}
+html[data-view=mesa] body.jg .cartbar{font-family:"EB Garamond",serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:380px){html[data-view=mesa] body.jg :is(.ctop .t b,h3.sect,.mh h2,.sheet h2,.paysec h3,h4.sta){letter-spacing:.2em}}
+/* para que entren enteros */
+html[data-view=mesa] body.jg .cat .tx b{font-size:18px;letter-spacing:0}
+html[data-view=mesa] body.jg .ctop .t b{letter-spacing:.12em}
+@media(max-width:380px){html[data-view=mesa] body.jg .cat .tx b{font-size:16px}}
