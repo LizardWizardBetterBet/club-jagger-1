@@ -265,8 +265,8 @@ const JAGGER_VIEWS = ['club', 'reservar', 'mesa', 'carta'];
 
 /* Montaje del plano interactivo con Konva.js (MIT); si no carga, mantiene el SVG de respaldo */
 let planCfg = {};
-function konvaSlot(key, classFor, subFor, picked, theme, maxHeight = 680) {
-  planCfg[key] = {classFor, subFor, picked, theme, maxHeight};
+function konvaSlot(key, classFor, subFor, picked, theme, maxHeight = 680, dim = null) {
+  planCfg[key] = {classFor, subFor, picked, theme, maxHeight, dim};
   return `<div class="konva-slot" data-konva-plan="${key}">${planSVG(classFor, subFor, picked)}</div>`;
 }
 function mountKonvaPlans(root = document) {
@@ -276,7 +276,7 @@ function mountKonvaPlans(root = document) {
     if (!cfg) return;
     window.JaggerFloorPlan.mount(el, {
       W, H, GEO, cellsOf, tx, land: landscape(), theme: cfg.theme,
-      classFor: cfg.classFor, subFor: cfg.subFor, picked: cfg.picked, maxHeight: cfg.maxHeight,
+      classFor: cfg.classFor, subFor: cfg.subFor, picked: cfg.picked, maxHeight: cfg.maxHeight, dim: cfg.dim,
       tname,
       onPick: id => {
         if (k === 'reassign') {
@@ -854,13 +854,8 @@ function staffSalon() {
   const sel = ui.staff.sel && tableById(ui.staff.sel);
   const sub = id => { const st = tableStatus(id); if (st === 'res') return resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0]?.time || ''; if (st === 'bill') return 'cuenta'; if (st === 'busy') { const a = acct(id); return a && a.items.length ? `$${Math.round(acctTotal(a)/1000)}k` : 'llegó'; } return `${tableById(id).seats}p`; };
   return `${alertsBar()}
-    <div class="stats">
-      <div class="stat"><span class="ic n">${ic('checkCircle')}</span><div><b>${cnt.free}</b><span>Libres</span></div></div>
-      <div class="stat"><span class="ic v">${ic('utensils')}</span><div><b>${cnt.busy}</b><span>Con comanda</span></div></div>
-      <div class="stat"><span class="ic g">${ic('receipt')}</span><div><b>${cnt.bill}</b><span>Por cerrar</span></div></div>
-      <div class="stat"><span class="ic a">${ic('calendar')}</span><div><b>${cnt.res}</b><span>Reservadas</span></div></div>
-    </div>
-    <div class="salon ${sel ? '' : 'nosel'}"><div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700)}</div>
+    <div class="stats">${[['free','checkCircle','n','Libres'], ['busy','utensils','v','Con comanda'], ['bill','receipt','g','Por cerrar'], ['res','calendar','a','Reservadas']].map(([st, i, tono, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><span class="ic ${tono}">${ic(i)}</span><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}</div>
+    <div class="salon ${sel ? '' : 'nosel'}"><div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700, ui.staff.filtro && (id => tableStatus(id) !== ui.staff.filtro))}</div>
       ${sel ? tablePanel(sel) : ''}</div>`;
 }
 function tablePanel(t) {
@@ -1216,6 +1211,7 @@ const A = {
   callWaiter: d => { S.calls.push({id:uid(), tableId:d.id, type:'mozo', at:Date.now()}); closeAll(); commit(); toast('Listo, el mozo ya viene', 'bell'); },
   askBill: d => { if (acct(d.id)?.items.length) billSheet(d.id); },
   sendBill: d => { const inp = $('#arcaNote'); if (inp) ui.mesa.arcaNote = inp.value.trim(); S.calls = S.calls.filter(c => !(c.tableId === d.id && c.type === 'cuenta')); S.calls.push({id:uid(), tableId:d.id, type:'cuenta', method:d.m, arca:ui.mesa.arca, arcaNote:ui.mesa.arca === 'Consumidor Final' ? '' : ui.mesa.arcaNote, at:Date.now()}); closeAll(); ui.mesa.tab = 'pedido'; commit(); toast('Le avisamos al mozo', 'receipt'); },
+  filtroEstado: d => { ui.staff.filtro = ui.staff.filtro === d.v ? null : d.v; render(); },
   selTable: d => { ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },
   advance: d => {

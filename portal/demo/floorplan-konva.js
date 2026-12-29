@@ -95,6 +95,7 @@
       subFor,
       picked = null,
       onPick,
+      dim,
     } = opts;
 
     const pal = themePalette(theme);
@@ -258,7 +259,8 @@
         const r = rectOf(c.x, c.y, c.w, c.h);
         const isPicked = picked === c.id;
 
-        const grp = new Konva.Group({ listening: true });
+        // al filtrar por estado, el resto de las mesas queda atenuado
+        const grp = new Konva.Group({ listening: true, opacity: dim && dim(c.id) ? 0.22 : 1 });
 
         // Sillas proporcionadas alrededor de cada mesa
         const nPairs = Math.max(1, Math.round(c.seats / 2));
