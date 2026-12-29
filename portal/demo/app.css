@@ -1330,3 +1330,28 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .panel .pf{padding:8px 12px;gap:8px}
 .staff .panel .pf .btn{min-height:44px;font-size:14px}
 .staff .panel .pf .icon-btn{width:44px!important;height:44px!important}
+
+/* Teléfono en vertical: la mesa abierta es una hoja a media altura y el plano entra entero arriba.
+   La altura (44dvh) y el tope (100dvh - 64px) se repiten en app.js, en el arrastre. */
+.staff .panel .asa{display:none}
+@media (max-width:699px) and (orientation:portrait){
+  .staff:has(.salon>.panel) :is(.alerts,.stats,.bottombar){display:none}
+  .staff .content.fill:has(.salon>.panel){padding:8px 12px 0;overflow:hidden}
+  .staff .salon:has(>.panel){margin-bottom:calc(44dvh + 8px)}
+  .staff .salon:has(>.panel) .floor{padding:6px}
+  .staff .salon .floor .konva-slot{display:grid;place-items:center}
+  .staff .salon .panel{height:44dvh;max-height:none;transition:height .28s cubic-bezier(.2,.8,.2,1),translate .28s cubic-bezier(.2,.8,.2,1)}
+  .staff .salon .panel.toda{height:calc(100dvh - 64px)}
+  .staff .salon .panel.arrastra{transition:none}
+  .staff .panel .asa{display:grid;place-items:center;flex:none;width:100%;height:24px;margin-bottom:-6px;padding:0;border:0;background:none;touch-action:none;cursor:grab}
+  .staff .panel .asa::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--ink3)}
+  .staff .panel .asa:focus-visible{outline:3px solid var(--violet);outline-offset:-4px;border-radius:26px 26px 0 0}
+  .staff .panel .ph{padding:4px 12px 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+  /* acciones en un renglón: Agregar, QR y Cobrar siempre a mano */
+  .staff .panel .pf{display:flex;flex-wrap:wrap;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .staff .panel .pf>.row{display:contents}
+  .staff .panel .pf .btn{flex:1 1 0!important}
+  .staff .panel .pf .btn[data-act=openPay]{flex-grow:1.5!important}
+  .staff .panel .pf .btn[data-act=openPay] svg{display:none}
+  .staff .panel .pf .btn:is([data-act=deliverReady],[data-act=resArrive]){flex-basis:100%!important;order:-1}
+}

@@ -865,7 +865,8 @@ function tablePanel(t) {
   const st = tableStatus(t.id), a = acct(t.id), items = a ? a.items : [];
   const r = resOf(t.id)[0], ready = items.filter(i => i.status === 'listo').length;
   const col = {free:'#c9c4dc', res:'var(--amber)', busy:'var(--violet)', bill:'var(--green)'}[st];
-  return `<aside class="panel"><div class="ph"><div class="badge-n" style="background:${st === 'free' ? 'var(--surface2)' : col};color:${st === 'free' || st === 'res' ? 'var(--ink)' : '#fff'}">${t.id}</div><div class="who"><div class="tl"><h2>${tname(t.id)}</h2><span class="tag ${st}">${STATUS_TXT[st]}</span></div><span class="muted">${t.sector} · ${t.seats} personas</span></div><span class="spacer"></span><button class="icon-btn" data-act="selTable" data-id="" aria-label="Cerrar">${ic('x')}</button></div>
+  const toda = ui.staff.hojaToda;
+  return `<aside class="panel ${toda ? 'toda' : ''}"><button type="button" class="asa" data-act="hojaMesa" aria-expanded="${!!toda}" aria-label="Ver la mesa completa"></button><div class="ph"><div class="badge-n" style="background:${st === 'free' ? 'var(--surface2)' : col};color:${st === 'free' || st === 'res' ? 'var(--ink)' : '#fff'}">${t.id}</div><div class="who"><div class="tl"><h2>${tname(t.id)}</h2><span class="tag ${st}">${STATUS_TXT[st]}</span></div><span class="muted">${t.sector} · ${t.seats} personas</span></div><span class="spacer"></span><button class="icon-btn" data-act="selTable" data-id="" aria-label="Cerrar">${ic('x')}</button></div>
     <div class="pb">
       ${r ? `<div class="resbox">${ic('calendar')}<div><b>${esc(r.name)} · ${r.time} h</b><div style="font-size:13px">${r.people} personas · ${tname(r.tableId)} · ${r.status === 'llego' ? 'ya llegaron' : r.code}</div></div></div>` : ''}
       ${items.length ? ['cocina', 'barra'].map(sta => { const g = items.filter(i => i.station === sta); return g.length ? `<h4 class="sta">${sta === 'barra' ? 'Barra' : 'Cocina'}</h4>` + g.map(i => `<div class="oi"><img src="${photo(i.idx)}" alt=""><div style="min-width:0;flex:1"><b><span class="q">${i.qty}×</span> ${esc(i.name)}</b><small><span class="tag ${i.status === 'listo' ? 'ok' : i.status === 'preparando' ? 'res' : 'free'}" style="padding:2px 8px">${ic(ITEM_IC[i.status])} ${ITEM_TXT[i.status]}</span>${i.by}</small>${i.note ? `<span class="oi-note">Nota: ${esc(i.note)}</span>` : ''}<div class="oi-ctrl"><button data-act="itemSub" data-id="${t.id}" data-uid="${i.uid}" aria-label="Restar 1">${ic('minus')}</button><span>${i.qty}</span><button data-act="itemAdd" data-id="${t.id}" data-uid="${i.uid}" aria-label="Sumar 1">${ic('plus')}</button><button class="del" data-act="itemDel" data-id="${t.id}" data-uid="${i.uid}" aria-label="Eliminar ítem">${ic('x')}</button></div></div><span class="amt">${$$(i.price * i.qty)}</span></div>`).join('') : ''; }).join('')
@@ -879,6 +880,59 @@ function tablePanel(t) {
       ${items.length ? `<button class="btn primary lg" data-act="openPay" data-id="${t.id}">${ic('cash')} Cobrar ${$$(acctTotal(a))}</button>` : ''}
     </div></aside>`;
 }
+/* Teléfono en vertical: la mesa abierta es una hoja a media altura, con el plano a la vista arriba.
+   Se arrastra desde la manija o la cabecera: arriba muestra todo, abajo vuelve a la mitad o cierra.
+   No usa la clase .sheet, así touch.js (arrastrar para cerrar) no la toca. */
+const hojaCelu = matchMedia('(max-width:699px) and (orientation:portrait)');
+let hoja = null, hojaMovida = 0;
+function ponerHoja(toda) { // sin render(): redibujar el plano frenaría la animación
+  ui.staff.hojaToda = toda;
+  $('.staff .panel')?.classList.toggle('toda', toda);
+  $('.staff .panel .asa')?.setAttribute('aria-expanded', toda);
+}
+document.addEventListener('pointerdown', e => {
+  if (hoja || !e.isPrimary || e.button || !hojaCelu.matches || e.target.closest('.icon-btn')) return;
+  const el = e.target.closest('.staff .panel .asa,.staff .panel .ph')?.closest('.panel');
+  if (!el) return;
+  const alto = el.offsetHeight, techo = innerHeight - 64;
+  hoja = {el, id: e.pointerId, y: e.clientY, alto, techo, media: Math.round(innerHeight * .44), h: alto, v: 0, uy: e.clientY, ut: e.timeStamp, activo: false};
+});
+document.addEventListener('pointermove', e => {
+  if (!hoja || e.pointerId !== hoja.id) return;
+  const {el} = hoja, dy = e.clientY - hoja.y;
+  if (!hoja.activo) {
+    if (Math.abs(dy) < 6) return;
+    hoja.activo = true;
+    el.setPointerCapture(hoja.id);
+  }
+  const dt = e.timeStamp - hoja.ut;
+  if (dt > 0) { hoja.v = (e.clientY - hoja.uy) / dt; hoja.uy = e.clientY; hoja.ut = e.timeStamp; }
+  hoja.h = Math.min(hoja.techo, hoja.alto - dy);
+  el.classList.add('arrastra');
+  el.style.height = `${Math.max(hoja.media, hoja.h)}px`;
+  el.style.translate = `0 ${Math.max(0, hoja.media - hoja.h)}px`;
+});
+function soltarHoja(e) {
+  if (!hoja || e.pointerId !== hoja.id) return;
+  const {el, h, media, techo, alto, activo} = hoja, v = e.timeStamp - hoja.ut > 100 ? 0 : hoja.v; hoja = null;
+  if (!activo) return;
+  hojaMovida = e.timeStamp;
+  const cancelado = e.type === 'pointercancel', desdeMedia = alto < (media + techo) / 2;
+  if (!cancelado && (h < media * .65 || (v > .5 && desdeMedia && h < media))) {
+    const fin = el.animate([{translate: el.style.translate}, {translate: '0 100%'}], {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200, easing: 'ease-out', fill: 'forwards'});
+    fin.onfinish = () => A.selTable({});
+    return;
+  }
+  el.classList.remove('arrastra');
+  el.offsetHeight; // parte desde donde quedó el dedo
+  el.style.height = el.style.translate = '';
+  ponerHoja(cancelado ? ui.staff.hojaToda : v < -.4 || (v <= .4 && h > (media + techo) / 2));
+}
+document.addEventListener('pointerup', soltarHoja);
+document.addEventListener('pointercancel', soltarHoja);
+// soltar la manija después de arrastrarla no cuenta como toque
+document.addEventListener('click', e => { if (hojaMovida && e.timeStamp - hojaMovida < 80 && e.target.closest('.staff .panel')) { e.stopPropagation(); e.preventDefault(); } hojaMovida = 0; }, true);
+
 /* En teléfonos en vertical las columnas de Cocina y Barra son secciones desplegables.
    ui.staff.kds guarda solo lo que se tocó a mano; el resto: abiertas las que tienen comandas. */
 const kdsPlegable = matchMedia('(max-width:699px) and (orientation:portrait)');
@@ -1221,7 +1275,8 @@ const A = {
   askBill: d => { if (acct(d.id)?.items.length) billSheet(d.id); },
   sendBill: d => { const inp = $('#arcaNote'); if (inp) ui.mesa.arcaNote = inp.value.trim(); S.calls = S.calls.filter(c => !(c.tableId === d.id && c.type === 'cuenta')); S.calls.push({id:uid(), tableId:d.id, type:'cuenta', method:d.m, arca:ui.mesa.arca, arcaNote:ui.mesa.arca === 'Consumidor Final' ? '' : ui.mesa.arcaNote, at:Date.now()}); closeAll(); ui.mesa.tab = 'pedido'; commit(); toast('Le avisamos al mozo', 'receipt'); },
   filtroEstado: d => { ui.staff.filtro = ui.staff.filtro === d.v ? null : d.v; render(); },
-  selTable: d => { ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
+  hojaMesa: () => ponerHoja(!ui.staff.hojaToda),
+  selTable: d => { if ((d.id || null) !== ui.staff.sel) ui.staff.hojaToda = false; ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },
   kdsFold: (d, el) => { ui.staff.kds[d.col] = el.getAttribute('aria-expanded') !== 'true'; render(); },
   advance: d => {

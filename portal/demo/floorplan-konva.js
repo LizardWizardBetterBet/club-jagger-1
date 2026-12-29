@@ -238,6 +238,10 @@
       }));
     }
 
+    // teléfono con una mesa abierta: el plano queda chico, así que se agrandan números y zona de toque
+    const celu = matchMedia('(max-width:699px) and (orientation:portrait)');
+    const nodos = [];
+
     // 6. Mesas interactivas + pares juntables + sillas
     for (const g of GEO) {
       if (g.pair) {
@@ -321,6 +325,8 @@
           grp.add(sTxtNode);
         }
 
+        nodos.push({id: c.id, r, grp, shape, idTxt, isPicked, sub: sub ? grp.getChildren().slice(-1)[0] : null, fs: idTxt.fontSize()});
+
         const clickable = cls !== 'no';
         grp.on('mouseenter', () => {
           stage.container().style.cursor = clickable ? 'pointer' : 'not-allowed';
@@ -342,6 +348,33 @@
       }
     }
 
+    const chico = () => picked && container.closest('.floor') && celu.matches;
+    stage.on('click tap', e => {
+      if (e.target !== stage || !chico() || typeof onPick !== 'function') return;
+      const p = stage.getRelativePointerPosition();
+      const lejos = n => Math.hypot(Math.max(n.r.x - p.x, 0, p.x - n.r.x - n.r.w), Math.max(n.r.y - p.y, 0, p.y - n.r.y - n.r.h));
+      const cerca = nodos.reduce((a, b) => lejos(b) < lejos(a) ? b : a);
+      if (lejos(cerca) * stage.scaleX() < 18) onPick(cerca.id);
+    });
+    const aro = new Konva.Rect({ stroke: pal.pickRing, listening: false, visible: false });
+    tablesLayer.add(aro);
+    function legible(scale) {
+      const si = chico();
+      for (const n of nodos) {
+        const fs = si ? Math.max(n.fs, Math.min(11 / scale, n.r.h * 0.66, n.r.w * 0.6)) : n.fs;
+        n.idTxt.fontSize(fs);
+        n.idTxt.offsetX(n.idTxt.width() / 2);
+        n.idTxt.offsetY(n.idTxt.height() / 2);
+        n.idTxt.y(n.r.cy - (n.sub && !si ? 8 : 0));
+        if (n.sub) n.sub.visible(!si);
+        if (n.isPicked) {
+          // aro separado de la mesa: se ve sin cambiarle el color
+          const g = 5 / scale;
+          aro.setAttrs({ x: n.r.x - g, y: n.r.y - g, width: n.r.w + g * 2, height: n.r.h + g * 2, cornerRadius: 10 + g, strokeWidth: 2.5 / scale, visible: !!si });
+        }
+      }
+    }
+
     // Ajuste responsivo estricto: SIEMPRE entra el 100% del plano sin recortes
     function fit() {
       const floor = container.closest('.floor');
@@ -360,6 +393,7 @@
       stage.width(pw);
       stage.height(ph);
       stage.scale({ x: scale, y: scale });
+      legible(scale);
       stage.batchDraw();
     }
 
