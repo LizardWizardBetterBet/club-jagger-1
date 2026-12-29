@@ -1038,13 +1038,9 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .staff .stat b{font-size:21px}
   .staff .stat span:not(.ic){font-size:11.5px;letter-spacing:-.01em}
 }
-/* tablet y computadora: fila arriba, más bajos y separados */
+/* tablet y computadora: fila arriba, centrados, angostos (los cuatro iguales) y separados */
 @media (min-width:700px) and (min-height:500px){
-  .staff .stats{gap:24px}
-  .staff .stat{min-height:44px;padding:4px 10px;border-radius:13px}
-  .staff .stat .ic{width:30px;height:30px;border-radius:9px;font-size:18px}
-  .staff .stat b{font-size:22px}
-  .staff .stat span:not(.ic){font-size:14px}
+  .staff .stats{grid-template-columns:repeat(4,minmax(0,180px));justify-content:center;gap:24px}
 }
 /* teléfono acostado: los contadores van al costado y el plano usa todo el alto */
 @media (max-height:499.98px) and (orientation:landscape){
