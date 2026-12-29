@@ -7,6 +7,8 @@ const PC_VIVA_MS = 30000;
 const HORA_MS = 3600000;
 const MAX_POR_HORA = 15;
 const MAX_PENDIENTES = 200;
+// La web reserva desde 5 personas; hasta 8 entran en una mesa o en dos juntas, y más van como consulta al local.
+const PERSONAS = { '/jagger/reservar': [5, 8], '/jagger/evento': [9, 80] };
 const SECTORES = ['Salón', 'Vereda'];
 
 const error = (estado, texto) => ({ estado, cuerpo: { error: texto } });
@@ -47,9 +49,12 @@ export class Buzon extends DurableObject {
   async recibir(ruta, datos, ip) {
     const ahora = Date.now();
     if (!String(datos.name ?? '').trim() || String(datos.phone ?? '').trim().length < 6
-        || !/^\d{4}-\d\d-\d\d$/.test(datos.date) || !(Number(datos.people) >= 1)) {
+        || !/^\d{4}-\d\d-\d\d$/.test(datos.date) || !Number.isInteger(Number(datos.people))) {
       return error(400, 'Revisá los datos.');
     }
+    const [minimo, maximo] = PERSONAS[ruta];
+    if (Number(datos.people) < minimo) return error(400, `Es a partir de ${minimo} personas.`);
+    if (Number(datos.people) > maximo) return error(400, `Es hasta ${maximo} personas.`);
     this.sql.exec('DELETE FROM intentos WHERE creado < ?', ahora - HORA_MS);
     if (this.sql.exec('SELECT count(*) n FROM intentos WHERE ip = ?', ip).one().n >= MAX_POR_HORA
         || this.sql.exec('SELECT count(*) n FROM pedidos').one().n >= MAX_PENDIENTES) {

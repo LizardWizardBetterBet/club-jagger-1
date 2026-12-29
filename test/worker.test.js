@@ -21,7 +21,7 @@ const post = (ruta, datos, headers = { 'cf-connecting-ip': `10.0.0.${++visitante
   w.fetch('http://web.example' + ruta, { method: 'POST', body: typeof datos === 'string' ? datos : JSON.stringify(datos), headers });
 const get = (ruta) => w.fetch('http://web.example' + ruta);
 const pc = async (datos = {}) => (await post('/jagger/pc', datos, { authorization: `Bearer ${CODIGO}` })).json();
-const reserva = { name: 'Prueba', phone: '3489000000', date: '2027-01-08', time: '22:30', people: 4, room: 'Vereda' };
+const reserva = { name: 'Prueba', phone: '3489000000', date: '2027-01-08', time: '22:30', people: 5, room: 'Vereda' };
 async function recoger() {
   for (let i = 0; i < 50; i++) {
     const { pedidos } = await pc();
@@ -37,7 +37,7 @@ test('antes de conectar la PC por primera vez no se acepta nada', async () => {
 });
 
 test('con la PC apagada la reserva queda guardada y se entrega después', async () => {
-  await pc({ copias: { lugares: { '2027-01-08': { '22:30': { Salón: 8, Vereda: 4 } } } } });
+  await pc({ copias: { lugares: { '2027-01-08': { '22:30': { Salón: 8, Vereda: 5 } } } } });
   assert.equal((await get('/jagger/carta')).status, 503);
   await new Promise((r) => setTimeout(r, 30500)); // pasado este rato el buzón da la PC por apagada
   assert.equal((await post('/jagger/reservar', { ...reserva, people: 6 })).status, 409, 'la copia ya dice que no entra');
@@ -90,6 +90,8 @@ test('solo entra lo que está en la lista, con datos y con código', async () =>
   assert.equal((await get('/jagger/constructor')).status, 404);
   assert.equal((await post('/jagger/reservar', 'no es json')).status, 400);
   assert.equal((await post('/jagger/reservar', { ...reserva, name: '' })).status, 400);
+  for (const people of [2, 4, 9, 5.5]) assert.equal((await post('/jagger/reservar', { ...reserva, people })).status, 400);
+  for (const people of [8, 81]) assert.equal((await post('/jagger/evento', { ...reserva, people })).status, 400);
   assert.equal((await post('/jagger/evento', 'a'.repeat(5000))).status, 413);
   assert.equal((await post('/jagger/pc', {}, {})).status, 401);
   assert.equal((await post('/jagger/pc', {}, { authorization: 'Bearer otro' })).status, 401);
