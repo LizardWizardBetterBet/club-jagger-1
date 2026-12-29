@@ -95,11 +95,15 @@
       subFor,
       picked = null,
       onPick,
+      dim,
     } = opts;
 
     const pal = themePalette(theme);
     // Margen interno para que ningún borde, silla o etiqueta quede jamás cortado
-    const PAD = 18;
+    // en teléfono el plano del salón usa todo el ancho y la pantalla se desliza
+    const celu = matchMedia('(max-width:699px) and (orientation:portrait)');
+    const angosto = !land && celu.matches && !!container.closest('.floor');
+    const PAD = angosto ? 6 : 18;
     const baseW = land ? H : W;
     const baseH = land ? W : H;
     const viewW = baseW + PAD * 2;
@@ -211,6 +215,7 @@
     bgLayer.add(svcLbl);
 
     // 5. Etiquetas de sector limpias (en márgenes sin mesas)
+    const zonas = [];
     if (land) {
       const vTxt = new Konva.Text({
         x: PAD + 20, y: PAD + 18, text: 'VEREDA',
@@ -225,17 +230,21 @@
       });
       bgLayer.add(sTxt);
     } else {
-      bgLayer.add(new Konva.Text({
+      zonas.push(new Konva.Text({
         x: PAD + 26, y: PAD + 28, text: 'VEREDA',
         fontSize: 11.5, fontStyle: 'bold', fontFamily: 'DM Sans, system-ui, sans-serif',
         fill: pal.zoneText, letterSpacing: 2,
       }));
-      bgLayer.add(new Konva.Text({
+      zonas.push(new Konva.Text({
         x: PAD + 26, y: PAD + 172, text: 'SALÓN',
         fontSize: 11.5, fontStyle: 'bold', fontFamily: 'DM Sans, system-ui, sans-serif',
         fill: pal.zoneText, letterSpacing: 2,
       }));
+      zonas.forEach(t => bgLayer.add(t));
     }
+
+    const nodos = [];
+    let toque = {x: 0, y: 0}, movido = false;
 
     // 6. Mesas interactivas + pares juntables + sillas
     for (const g of GEO) {
@@ -258,7 +267,8 @@
         const r = rectOf(c.x, c.y, c.w, c.h);
         const isPicked = picked === c.id;
 
-        const grp = new Konva.Group({ listening: true });
+        // al filtrar por estado, el resto de las mesas queda atenuado
+        const grp = new Konva.Group({ listening: true, opacity: dim && dim(c.id) ? 0.22 : 1 });
 
         // Sillas proporcionadas alrededor de cada mesa
         const nPairs = Math.max(1, Math.round(c.seats / 2));
@@ -286,6 +296,7 @@
           shadowBlur: cls === 'sel' || isPicked ? 12 : 4,
           shadowOffsetY: 2,
           shadowOpacity: cls === 'no' ? 0 : 0.45,
+          shadowForStrokeEnabled: false, // evita un lienzo auxiliar por mesa: el plano se redibuja mucho más rápido
         });
         grp.add(shape);
 
@@ -319,6 +330,8 @@
           grp.add(sTxtNode);
         }
 
+        nodos.push({id: c.id, r, grp, shape, idTxt, isPicked, sub: sub ? grp.getChildren().slice(-1)[0] : null, fs: idTxt.fontSize()});
+
         const clickable = cls !== 'no';
         grp.on('mouseenter', () => {
           stage.container().style.cursor = clickable ? 'pointer' : 'not-allowed';
@@ -333,38 +346,87 @@
           tablesLayer.batchDraw();
         });
         grp.on('click tap', () => {
-          if (typeof onPick === 'function') onPick(c.id);
+          if (typeof onPick === 'function' && !movido) onPick(c.id);
         });
 
         tablesLayer.add(grp);
       }
     }
 
+    if (angosto) {
+      // el dedo desliza la pantalla aunque arranque sobre una mesa, y ese gesto no cuenta como toque
+      tablesLayer.find(() => true).forEach(n => n.preventDefault(false));
+      stageHost.addEventListener('touchstart', e => { toque = {x: e.touches[0].clientX, y: e.touches[0].clientY}; movido = false; }, {passive: true, capture: true});
+      stageHost.addEventListener('touchmove', e => { if (Math.hypot(e.touches[0].clientX - toque.x, e.touches[0].clientY - toque.y) > 10) movido = true; }, {passive: true, capture: true});
+      // sin el clic simulado que sigue al toque: caería sobre el plano ya redibujado y elegiría otra vez
+      stageHost.addEventListener('touchend', e => { if (!movido && e.cancelable) e.preventDefault(); }, {passive: false, capture: true});
+    }
+    stage.on('click tap', e => {
+      if (e.target !== stage || !angosto || movido || typeof onPick !== 'function') return;
+      const p = stage.getRelativePointerPosition();
+      const lejos = n => Math.hypot(Math.max(n.r.x - p.x, 0, p.x - n.r.x - n.r.w), Math.max(n.r.y - p.y, 0, p.y - n.r.y - n.r.h));
+      const cerca = nodos.reduce((a, b) => lejos(b) < lejos(a) ? b : a);
+      if (lejos(cerca) * stage.scaleX() < 18) onPick(cerca.id);
+    });
+    const aro = new Konva.Rect({ stroke: pal.pickRing, listening: false, visible: false });
+    tablesLayer.add(aro);
+    const rotulos = [[doorLabel, 8.5], [svcLbl, 8], ...zonas.map(t => [t, 9])];
+    function legible(scale) {
+      if (!angosto) return;
+      // letra pensada en píxeles de pantalla, sin salirse de cada mesa
+      for (const [t, px] of rotulos) {
+        t.fontSize(px / scale);
+        if (t.offsetX()) { t.offsetX(t.width() / 2); t.offsetY(t.height() / 2); }
+      }
+      for (const n of nodos) {
+        const fs = Math.max(n.fs, Math.min(14 / scale, n.r.h * 0.48));
+        n.idTxt.fontSize(fs);
+        n.idTxt.offsetX(n.idTxt.width() / 2);
+        n.idTxt.offsetY(n.idTxt.height() / 2);
+        n.idTxt.y(n.r.cy - (n.sub ? n.r.h * 0.17 : 0));
+        if (n.sub) {
+          n.sub.fontSize(Math.max(11, Math.min(10 / scale, n.r.h * 0.36)));
+          if (n.sub.width() > n.r.w - 6) n.sub.fontSize(n.sub.fontSize() * (n.r.w - 6) / n.sub.width());
+          n.sub.offsetX(n.sub.width() / 2);
+          n.sub.offsetY(n.sub.height() / 2);
+          n.sub.y(n.r.cy + n.r.h * 0.25);
+        }
+        if (n.isPicked) {
+          // aro separado de la mesa: se ve sin cambiarle el color
+          const g = 5 / scale;
+          aro.setAttrs({ x: n.r.x - g, y: n.r.y - g, width: n.r.w + g * 2, height: n.r.h + g * 2, cornerRadius: 10 + g, strokeWidth: 2.5 / scale, visible: true });
+        }
+      }
+    }
+
     // Ajuste responsivo estricto: SIEMPRE entra el 100% del plano sin recortes
     function fit() {
       const floor = container.closest('.floor');
-      const availW = floor
-        ? Math.max(200, floor.clientWidth - 20)
-        : Math.max(200, (container.clientWidth || viewW) - 12);
-      const viewportCap = Math.max(280, window.innerHeight - (floor ? 175 : 275));
-      const availH = floor && floor.clientHeight > 140
-        ? Math.max(200, floor.clientHeight - 20)
-        : Math.min(opts.maxHeight || 680, viewportCap);
-
-      const scale = Math.min(availW / viewW, availH / viewH, 1.15);
-      const pw = Math.max(180, Math.floor(viewW * scale));
-      const ph = Math.max(160, Math.floor(viewH * scale));
+      let availW, availH;
+      if (floor) {
+        // .floor .konva-slot ya es flex:1, su caja es el espacio real
+        availW = container.clientWidth || viewW;
+        availH = container.clientHeight || viewH;
+      } else {
+        availW = Math.max(200, (container.clientWidth || viewW) - 12);
+        availH = Math.min(opts.maxHeight || 680, Math.max(280, window.innerHeight - 275));
+      }
+      const scale = Math.max(0.1, Math.min(availW / viewW, availH / viewH, floor ? 1.5 : 1.15));
+      const pw = Math.floor(viewW * scale);
+      const ph = Math.floor(viewH * scale);
       stage.width(pw);
       stage.height(ph);
-      stage.scale({ x: pw / viewW, y: ph / viewH });
+      stage.scale({ x: scale, y: scale });
+      legible(scale);
       stage.batchDraw();
     }
 
-    bgLayer.draw();
-    tablesLayer.draw();
     fit();
 
-    const rec = { stage, ro: null, rafId: 0 };
+    const rec = { stage, ro: null, rafId: 0, centro: () => {
+      const n = nodos.find(x => x.isPicked);
+      return n ? n.r.cy * stage.scaleY() : null;
+    } };
     if (typeof ResizeObserver !== 'undefined') {
       rec.ro = new ResizeObserver(() => {
         if (rec.rafId) cancelAnimationFrame(rec.rafId);
@@ -378,5 +440,8 @@
     return true;
   }
 
-  window.JaggerFloorPlan = { mount, destroyIn };
+  // alto, en píxeles, al que quedó la mesa elegida
+  const centro = el => stages.get(el)?.centro() ?? null;
+
+  window.JaggerFloorPlan = { mount, destroyIn, centro };
 })();

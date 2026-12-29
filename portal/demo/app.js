@@ -166,7 +166,7 @@ let MENU = [];
 const DRINKS = new Set(['Sin alcohol','Tiradas','Cervezas','Bebidas de autor','Tragos sin alcohol','Mocktails','Medidas','Medidas de autor','Los de siempre','Vinos y espumantes']);
 const CAT_ICON = {'Braseados':'flame','Hamburguesas':'burger','Pizzas':'pizza','Panchos':'hotdog','Picadas':'board','Fritas':'fries','Al plato':'utensils','Postres':'cake','Menú infantil':'smile','Menú Kids':'smile','Sin alcohol':'cup','Tiradas':'beer','Cervezas':'beer','Bebidas de autor':'cocktail','Tragos sin alcohol':'cup','Mocktails':'cup','Medidas':'cocktail','Medidas de autor':'cocktail','Los de siempre':'cocktail','Vinos y espumantes':'wine'};
 const stationOf = idx => DRINKS.has(MENU[idx].category) ? 'barra' : 'cocina';
-const photo = idx => `../photos/${MENU[idx].photo}.jpg`;
+const photo = idx => MENU[idx].photo ? `../photos/${MENU[idx].photo}.jpg` : ''; // sin foto no se pide nada
 const mi = name => MENU.findIndex(m => m.name === name);
 
 /* ---------- Estado ---------- */
@@ -234,15 +234,17 @@ function tableStatus(id) {
   if (r.some(x => x.status === 'confirmada')) return 'res';
   return 'free';
 }
-const STATUS_TXT = {free:'Libre', res:'Reservada', busy:'Con comanda', bill:'Por cerrar'};
+const STATUS_TXT = {free:'Libre', res:'Reservada', busy:'En espera', bill:'Por cerrar'};
 const ITEM_TXT = {pendiente:'Recibido', preparando:'En preparación', listo:'Listo', entregado:'En la mesa'};
 const ITEM_IC = {pendiente:'clock', preparando:'flame', listo:'checkCircle', entregado:'check'};
 
 /* ---------- Router ---------- */
 let route = {name:'home', parts:[]};
 function parseHash() { const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean); return {name: parts[0] || 'home', parts}; }
-window.addEventListener('hashchange', () => { clearTimeout(toastT); $('#toast')?.classList.remove('show'); const antes = route.name; route = parseHash();
+window.addEventListener('hashchange', () => { clearTimeout(toastT); $('#toast')?.classList.remove('show'); const antes = route.name, secAntes = route.parts[1] || 'salon'; route = parseHash();
   const pintar = () => { closeAll(true); render(true); };
+  // entre secciones de gestión se mueve solo el contenido: las barras quedan quietas
+  if (antes === 'personal' && route.name === 'personal') return cambiarSeccion(secAntes, pintar);
   // cambio de pantalla: empuje como en una app (sin soporte del navegador, pinta directo)
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return pintar();
   document.documentElement.classList.toggle('volver', route.name === 'club' || (route.name === 'home' && antes !== 'home'));
@@ -255,7 +257,7 @@ const ui = {
   res:freshRes(),
   mesa:{tab:'carta', cart:new Map(), notes:new Map(), lastTable:null, arca:'Consumidor Final', arcaNote:'', ptsPhone:'', ptsSaved:false},
   menu:freshMenu(),
-  staff:{sel:null, resDate:today()},
+  staff:{sel:null, resDate:today(), kds:{}},
   ev:freshEv(),
   drawer:false,
   lightbox:null,
@@ -265,8 +267,8 @@ const JAGGER_VIEWS = ['club', 'reservar', 'mesa', 'carta'];
 
 /* Montaje del plano interactivo con Konva.js (MIT); si no carga, mantiene el SVG de respaldo */
 let planCfg = {};
-function konvaSlot(key, classFor, subFor, picked, theme, maxHeight = 680) {
-  planCfg[key] = {classFor, subFor, picked, theme, maxHeight};
+function konvaSlot(key, classFor, subFor, picked, theme, maxHeight = 680, dim = null) {
+  planCfg[key] = {classFor, subFor, picked, theme, maxHeight, dim};
   return `<div class="konva-slot" data-konva-plan="${key}">${planSVG(classFor, subFor, picked)}</div>`;
 }
 function mountKonvaPlans(root = document) {
@@ -276,7 +278,7 @@ function mountKonvaPlans(root = document) {
     if (!cfg) return;
     window.JaggerFloorPlan.mount(el, {
       W, H, GEO, cellsOf, tx, land: landscape(), theme: cfg.theme,
-      classFor: cfg.classFor, subFor: cfg.subFor, picked: cfg.picked, maxHeight: cfg.maxHeight,
+      classFor: cfg.classFor, subFor: cfg.subFor, picked: cfg.picked, maxHeight: cfg.maxHeight, dim: cfg.dim,
       tname,
       onPick: id => {
         if (k === 'reassign') {
@@ -291,6 +293,42 @@ function mountKonvaPlans(root = document) {
   });
 }
 
+/* ---------- Actualizar sin redibujar todo ----------
+   Se conservan los elementos que no cambiaron: el video no se reinicia, las filas no pierden el scroll,
+   las fotos no parpadean y las animaciones pueden terminar. */
+const sig = n => n.nodeType !== 1 ? n.nodeName : [n.nodeName, n.id, [...n.classList].find(c => c !== 'noimg'), n.dataset.act, n.dataset.id, n.dataset.i, n.dataset.v, n.dataset.uid, n.dataset.key, n.getAttribute('src')].join('|');
+const CONTADOR = '.n,.ct,.dotn,.badge,.qtyh span';
+function morph(el, html) {
+  const t = el.cloneNode(false); t.innerHTML = html;
+  morphKids(el, t);
+}
+function morphKids(a, b) {
+  const nuevos = [...b.childNodes];
+  nuevos.forEach((nuevo, i) => {
+    const key = sig(nuevo);
+    let viejo = a.childNodes[i];
+    while (viejo && sig(viejo) !== key) viejo = viejo.nextSibling;
+    if (!viejo) { a.insertBefore(nuevo, a.childNodes[i] || null); return; }
+    if (viejo !== a.childNodes[i]) a.insertBefore(viejo, a.childNodes[i]);
+    if (viejo.nodeType !== 1) {
+      if (viejo.nodeValue !== nuevo.nodeValue) {
+        viejo.nodeValue = nuevo.nodeValue;
+        if (a.matches?.(CONTADOR) && !matchMedia('(prefers-reduced-motion: reduce)').matches) a.animate([{scale:1}, {scale:1.3}, {scale:1}], {duration:260, easing:'ease-out'});
+      }
+      return;
+    }
+    const sinFoto = viejo.classList.contains('noimg');
+    for (const {name} of [...viejo.attributes]) if (!nuevo.hasAttribute(name)) viejo.removeAttribute(name);
+    for (const {name, value} of [...nuevo.attributes]) if (viejo.getAttribute(name) !== value) viejo.setAttribute(name, value);
+    if (sinFoto) viejo.classList.add('noimg');
+    const valor = nuevo.value; // se lee antes: al actualizar los hijos, un textarea nuevo se queda sin su texto
+    // el plano y los QR se dibujan aparte, después
+    if (!viejo.matches('[data-konva-plan],[data-qr]')) morphKids(viejo, nuevo);
+    if (viejo.matches('input,textarea,select') && viejo.value !== valor) viejo.value = valor;
+  });
+  while (a.childNodes[nuevos.length]) a.childNodes[nuevos.length].remove();
+}
+
 /* ---------- Render (si algo falla, se muestra una salida clara en vez de una pantalla rota) ---------- */
 const app = $('#app');
 let lastLand = null;
@@ -298,6 +336,10 @@ let prevView = null;
 function render(scrollTop) {
   const r = route.name;
   planCfg = {};
+  // misma pantalla: se actualiza en el lugar; pantalla nueva: se dibuja de cero
+  const misma = !scrollTop && r === prevView;
+  const pintar = html => misma ? morph(app, html) : (app.innerHTML = html);
+  const filasAntes = r === 'personal' && clavesDe();
   if (r === 'carta' && prevView !== 'carta') ui.menu = freshMenu();
   prevView = r;
   document.documentElement.dataset.view = r;
@@ -306,23 +348,57 @@ function render(scrollTop) {
   try {
     // en el sitio publicado no se muestran las pantallas de maqueta (pedidos y personal de mentira)
     if (['home', 'mesa', 'personal', 'presentacion'].includes(r) && !location.search.includes('maqueta') && window.top === window) location.replace('#/club');
-    else if (r === 'club') app.innerHTML = viewClub();
+    else if (r === 'club') pintar(viewClub());
     else if (r === 'reservar' && window.top === window) location.replace('../reservar.html');
-    else if (r === 'reservar') app.innerHTML = viewReserve();
-    else if (r === 'mesa') app.innerHTML = viewMesa(route.parts[1]);
+    else if (r === 'reservar') pintar(viewReserve());
+    else if (r === 'mesa') pintar(viewMesa(route.parts[1]));
     else if (r === 'carta' && window.top === window) location.replace('../carta.html');
-    else if (r === 'carta') app.innerHTML = viewCarta();
-    else if (r === 'personal') app.innerHTML = viewStaff(route.parts[1] || 'salon');
-    else if (r === 'presentacion') app.innerHTML = viewPresent();
-    else app.innerHTML = viewHome();
+    else if (r === 'carta') pintar(viewCarta());
+    else if (r === 'personal') pintar(viewStaff(route.parts[1] || 'salon'));
+    else if (r === 'presentacion') pintar(viewPresent());
+    else pintar(viewHome());
     document.querySelectorAll('#app [data-qr]').forEach(el => { el.innerHTML = qrSVG(el.dataset.qr); });
     mountKonvaPlans(app);
+    if (filasAntes) entrarNuevas(filasAntes);
+    const dia = app.querySelector('.res-days .rday.on'); // el día elegido siempre a la vista en la fila deslizable
+    if (dia) dia.parentElement.scrollLeft = dia.offsetLeft - (dia.parentElement.clientWidth - dia.offsetWidth) / 2;
   } catch (err) {
     console.error(err);
     app.innerHTML = `<div class="fatal">${ic('alert')}<h2>Algo no salió bien</h2><p class="muted">Tocá el botón y la pantalla vuelve a cargarse con los datos de prueba.</p><button class="btn primary lg block" style="margin-top:18px" data-act="hardReset">${ic('refresh')} Volver a cargar</button></div>`;
   }
   if (scrollTop) window.scrollTo(0, 0);
   tick();
+}
+/* ---------- Movimiento en gestión ---------- */
+const SUAVE = 'cubic-bezier(.2,.8,.2,1)';
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FILAS = '.staff :is(.kt,.rrow,.ev-card,.crow2)';
+const clavesDe = () => new Set([...app.querySelectorAll(FILAS)].map(e => e.dataset.key));
+// lo que no estaba en pantalla entra de a uno
+function entrarNuevas(antes) {
+  if (sinMovimiento()) return;
+  [...app.querySelectorAll(FILAS)].filter(e => !antes.has(e.dataset.key)).forEach((e, i) =>
+    e.animate([{opacity:0, translate:'0 14px'}, {opacity:1, translate:'0 0'}], {duration:300, delay:Math.min(i, 8) * 40, easing:SUAVE, fill:'backwards'}));
+}
+// lo que sale se corre, se desvanece y libera su lugar; recién después se redibuja
+function sacarFila(el, listo) {
+  if (!el || sinMovimiento()) return listo();
+  const alto = el.offsetHeight, hueco = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
+  Object.assign(el.style, {pointerEvents:'none', overflow:'hidden', minHeight:0});
+  el.animate([
+    {height:`${alto}px`, marginBottom:0, opacity:1, translate:'0 0', easing:'cubic-bezier(.4,0,1,1)'},
+    {height:`${alto}px`, marginBottom:0, opacity:0, translate:'36px 0', offset:.5, easing:SUAVE},
+    {height:0, marginBottom:`${-hueco}px`, opacity:0, translate:'36px 0'}
+  ], {duration:340, fill:'forwards'}).onfinish = listo;
+}
+function cambiarSeccion(antes, pintar) {
+  const marca = () => [...app.querySelectorAll('.navb.on')].find(b => b.offsetWidth)?.getBoundingClientRect();
+  const desde = marca(); pintar();
+  const hacia = marca(), i = k => SECTIONS.findIndex(s => s.k === k), ahora = route.parts[1] || 'salon';
+  if (sinMovimiento() || antes === ahora) return;
+  if (desde && hacia) [...app.querySelectorAll('.navb.on')].find(b => b.offsetWidth).animate([{translate:`${desde.x - hacia.x}px ${desde.y - hacia.y}px`}, {translate:'0 0'}], {duration:320, easing:SUAVE, pseudoElement:'::before'});
+  app.querySelector('.staff .content')?.animate([{opacity:0, translate:`${i(ahora) > i(antes) ? 28 : -28}px 0`}, {opacity:1, translate:'0 0'}], {duration:280, easing:SUAVE});
+  app.querySelectorAll('.staff .mbar2 .tr i').forEach((b, n) => b.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:620, delay:120 + n * 60, easing:SUAVE, fill:'backwards'}));
 }
 let rsT;
 window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (landscape() !== lastLand) render(); }, 150); });
@@ -448,10 +524,10 @@ function viewClub() {
           <img class="gc-hero-logo" src="../logo-blanco.png" alt="Club Jagger">
           <h1 class="gc-sr">Club Jagger, bar en Campana</h1>
           <nav class="gc-hero-links" aria-label="Accesos">
-            <a href="#/reservar">Reservas</a>
-            <a href="#/carta">Carta</a>
+            <a class="gc-btn solid" href="#/reservar">Reservas</a>
+            <a class="gc-btn ghost" href="#/carta">Carta</a>
           </nav>
-          <p class="gc-hero-meta">${CLUB_ADDR} · Todos los días desde las 19 h</p>
+          <p class="gc-hero-meta"><span>${CLUB_ADDR}</span><i aria-hidden="true">·</i><span>Todos los días desde las 19 h</span></p>
         </div>
         <div class="gc-hero-scroll" aria-hidden="true"><i></i></div>
       </section>
@@ -486,8 +562,8 @@ function viewClub() {
           <ul class="gc-special-list">
             ${sig.map(({m}) => `<li><div><b>${esc(m.name)}</b><small>${esc(m.description)}</small></div><span class="pr">${$$(m.price)}</span></li>`).join('')}
           </ul>
-          <div style="display:flex;gap:12px;flex-wrap:wrap">
-            <a class="gc-btn solid" href="#/carta">Carta</a>
+          <div class="gc-acts">
+            <a class="gc-btn" href="#/carta">Carta</a>
           </div>
         </div>
       </section>
@@ -508,9 +584,9 @@ function viewClub() {
               </div>
             </article>`).join('')}
           </div>
-          <div class="gc-text-center" style="margin-top:42px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <a class="gc-btn solid" href="#/carta">Carta completa</a>
-            <a class="gc-btn" href="#/reservar">Reservar</a>
+          <div class="gc-acts center">
+            <a class="gc-btn" href="#/carta">Carta completa</a>
+            <a class="gc-btn solid" href="#/reservar">Reservar</a>
           </div>
         </div>
       </section>
@@ -576,7 +652,7 @@ function viewClub() {
               <b>${CLUB_ADDR}</b>
               <p>Todos los días desde las 19 h · Viernes en vivo</p>
             </div>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div class="gc-acts">
               <a class="gc-btn" href="${CLUB_MAPS}" target="_blank" rel="noopener">Cómo llegar</a>
               <a class="gc-btn solid" href="#/reservar">Reservar</a>
             </div>
@@ -793,12 +869,13 @@ function viewStaff(sec) {
   if (!SECTIONS.some(s => s.k === sec)) sec = 'salon';
   const badge = {cocina: stationTickets('cocina').filter(t => t.status === 'pendiente').length, barra: stationTickets('barra').filter(t => t.status === 'pendiente').length, salon: S.calls.length};
   const cur = SECTIONS.find(s => s.k === sec), n = new Date();
-  const nav = SECTIONS.map(s => `<button class="navb ${s.k === sec ? 'on' : ''}" data-act="go" data-v="#/personal/${s.k}">${ic(s.i)}${s.t}${badge[s.k] ? `<span class="badge">${badge[s.k]}</span>` : ''}</button>`).join('');
+  const nav = SECTIONS.map(s => `<button class="navb ${s.k === sec ? 'on' : ''}" title="${s.t} (tecla ${SECTIONS.indexOf(s) + 1})" data-act="go" data-v="#/personal/${s.k}">${ic(s.i)}${s.t}${badge[s.k] ? `<span class="badge">${badge[s.k]}</span>` : ''}</button>`).join('');
   const body = {salon:staffSalon, cocina:() => staffKDS('cocina'), barra:() => staffKDS('barra'), reservas:staffReservas, caja:staffCaja}[sec]();
   const fill = ['salon','cocina','barra'].includes(sec);
   return `<div class="staff"><nav class="rail" aria-label="Secciones"><span class="mark">${ic('chef')}</span><span class="wm">nova</span>${nav}<span class="sp"></span><button class="navb" data-act="reset">${ic('refresh')}Reiniciar</button><button class="navb" data-act="go" data-v="#/">${ic('home')}Salir</button></nav>
     <div class="main"><div class="topbar"><img class="club" src="../carta-logo.png" alt="Club Jagger"><h1>${cur.t}</h1><span class="spacer"></span>
       ${S.cash.open ? `<span class="tag ok"><span class="dot"></span>Caja abierta</span>` : `<span class="tag bad">${ic('lock')} Caja cerrada</span>`}
+      <span class="nova-firma">${ic('chef')}<b>nova</b></span>
       <span class="date">${cap(DOWL[n.getDay()])} ${n.getDate()} ${MON[n.getMonth()]}</span><span class="clk" data-clock></span></div>
       <div class="content ${fill ? 'fill' : ''} ${sec === 'cocina' || sec === 'barra' ? 'kdsv' : ''}">${body}</div></div>
     <nav class="bottombar" aria-label="Secciones">${nav}</nav></div>`;
@@ -815,24 +892,53 @@ function staffSalon() {
   const sel = ui.staff.sel && tableById(ui.staff.sel);
   const sub = id => { const st = tableStatus(id); if (st === 'res') return resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0]?.time || ''; if (st === 'bill') return 'cuenta'; if (st === 'busy') { const a = acct(id); return a && a.items.length ? `$${Math.round(acctTotal(a)/1000)}k` : 'llegó'; } return `${tableById(id).seats}p`; };
   return `${alertsBar()}
-    <div class="stats">
-      <div class="stat"><span class="ic n">${ic('checkCircle')}</span><div><b>${cnt.free}</b><span>Libres</span></div></div>
-      <div class="stat"><span class="ic v">${ic('utensils')}</span><div><b>${cnt.busy}</b><span>Con comanda</span></div></div>
-      <div class="stat"><span class="ic g">${ic('receipt')}</span><div><b>${cnt.bill}</b><span>Por cerrar</span></div></div>
-      <div class="stat"><span class="ic a">${ic('calendar')}</span><div><b>${cnt.res}</b><span>Reservadas</span></div></div>
-    </div>
-    <div class="salon ${sel ? '' : 'nosel'}"><div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700)}</div>
-      ${sel ? tablePanel(sel) : ''}</div>`;
+    <div class="stats">${[['free','Libres'], ['busy','En espera'], ['bill','Por cerrar'], ['res','Reservadas']].map(([st, t]) => `<button class="stat st-${st} ${ui.staff.filtro === st ? 'on' : ''}" aria-pressed="${ui.staff.filtro === st}" data-act="filtroEstado" data-v="${st}"><i class="pto"></i><div><b>${cnt[st]}</b><span>${t}</span></div></button>`).join('')}
+      <div class="vista ${ui.staff.lista ? 'en-lista' : ''}" role="group" aria-label="Cómo ver las mesas">${[[false,'Plano'],[true,'Lista']].map(([v, t]) => `<button type="button" aria-pressed="${!!ui.staff.lista === v}" data-act="vistaSalon" data-v="${v ? 'lista' : 'plano'}">${v ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>' : '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>'}<span>${t}</span></button>`).join('')}</div></div>
+    <div class="salon ${sel ? '' : 'nosel'} ${!sel && ui.staff.lista && listaAlLado.matches ? 'lado' : ''}">${ui.staff.lista && !listaAlLado.matches ? listaMesas() : `<div class="floor">${konvaSlot('salon', id => tableStatus(id), sub, ui.staff.sel, 'light', 700, ui.staff.filtro && (id => tableStatus(id) !== ui.staff.filtro))}</div>`}
+      ${sel ? tablePanel(sel) : ui.staff.lista && listaAlLado.matches ? listaMesas() : ''}</div>`;
+}
+/* Vista de lista: en celular reemplaza al plano; en pantallas anchas va al costado */
+const listaAlLado = matchMedia('(min-width:700px) and (min-height:500px)');
+listaAlLado.addEventListener('change', () => { if (route.name === 'personal') render(); });
+function listaMesas() {
+  const f = ui.staff.filtro, call = id => S.calls.find(c => c.tableId === id && c.type === 'cuenta');
+  const prox = id => resOf(id).filter(r => r.status === 'confirmada').sort((a, b) => tmin(a.time) - tmin(b.time))[0];
+  // primero lo que más espera
+  const peso = {bill:id => call(id).at, busy:id => acct(id)?.openedAt || 0, res:id => tmin(prox(id).time), free:id => +id};
+  const VACIO = {free:'No quedan mesas libres.', busy:'Ninguna mesa en espera.', bill:'Ninguna mesa pidió la cuenta.', res:'No hay reservas por llegar.'};
+  const TIT = {free:'Libres', busy:'En espera', bill:'Por cerrar', res:'Reservadas'};
+  let orden = 0; // las filas entran de a una
+  const fila = (t, st) => {
+    const a = acct(t.id), hay = !!a?.items.length, r = prox(t.id), aca = resOf(t.id).find(x => x.status === 'llego');
+    const quien = aca?.name || a?.guest, listos = hay ? a.items.filter(i => i.status === 'listo').length : 0;
+    const gente = st === 'res' ? r.people : st !== 'free' && aca ? aca.people : 0;
+    const lugar = `${st === 'res' && ids(r.tableId).length > 1 ? tname(r.tableId) : t.sector} · ${gente ? `${gente} personas` : `para ${t.seats}`}`;
+    const [dato, extra] = {
+      free: () => [`${t.seats} lugares`, t.sector],
+      busy: () => [hay ? $$(acctTotal(a)) : 'Sin pedido', [listos ? `<em>${listos} ${listos === 1 ? 'listo' : 'listos'}</em>` : a?.openedAt ? `<span data-since="${a.openedAt}">${ago(a.openedAt)}</span>` : '', quien && esc(quien)].filter(Boolean).join(' · ')],
+      bill: () => [$$(acctTotal(a)), `${esc(call(t.id).method || 'Cuenta')} · <span data-since="${call(t.id).at}">${ago(call(t.id).at)}</span>`],
+      res: () => [`${r.time} h`, `${esc(r.name)}`],
+    }[st]();
+    const [act, id, txt] = st === 'free' ? ['openPOS', t.id, 'Tomar pedido'] : st === 'res' ? ['resArrive', r.id, 'Llegó'] : st === 'bill' && hay ? ['openPay', t.id, 'Cobrar'] : ['selTable', t.id, 'Ver mesa'];
+    return `<li class="lm st-${st}" style="--i:${Math.min(orden++, 9)}"><button type="button" class="lm-ver" data-act="selTable" data-id="${t.id}" aria-label="Ver ${tlow(t.id)}, ${STATUS_TXT[st]}"><span class="lm-n">${t.id}</span><span class="lm-tx"><b>${dato}</b>${extra ? `<span>${extra}</span>` : ''}${st === 'free' ? '' : `<small>${lugar}</small>`}</span></button><button type="button" class="lm-go" data-act="${act}" data-id="${id}" aria-label="${txt}, ${tlow(t.id)}">${txt}</button></li>`;
+  };
+  const grupo = st => {
+    const l = TABLES.filter(t => tableStatus(t.id) === st).sort((x, y) => peso[st](x.id) - peso[st](y.id));
+    if (!l.length) return f ? `<p class="lm-vacio">${VACIO[st]}</p>` : '';
+    return `${f ? '' : `<h2 class="lm-t">${TIT[st]}</h2>`}<ul>${l.map(t => fila(t, st)).join('')}</ul>`;
+  };
+  return `<section class="lista-m" data-key="${f || 'todas'}" aria-label="${f ? TIT[f] : 'Todas las mesas'}">${(f ? [f] : ['bill','busy','res','free']).map(grupo).join('')}</section>`;
 }
 function tablePanel(t) {
   const st = tableStatus(t.id), a = acct(t.id), items = a ? a.items : [];
   const r = resOf(t.id)[0], ready = items.filter(i => i.status === 'listo').length;
   const col = {free:'#c9c4dc', res:'var(--amber)', busy:'var(--violet)', bill:'var(--green)'}[st];
-  return `<aside class="panel"><div class="ph"><div class="badge-n" style="background:${st === 'free' ? 'var(--surface2)' : col};color:${st === 'free' || st === 'res' ? 'var(--ink)' : '#fff'}">${t.id}</div><div class="who"><h2>${tname(t.id)}</h2><span class="muted">${t.sector} · ${t.seats} personas</span><span class="tag ${st}" style="margin-top:4px">${STATUS_TXT[st]}</span></div><span class="spacer"></span><button class="icon-btn" data-act="selTable" data-id="" aria-label="Cerrar">${ic('x')}</button></div>
+  const toda = ui.staff.hojaToda;
+  return `<aside class="panel ${toda ? 'toda' : ''} ${items.length ? '' : r ? 'corta' : 'corta libre'}"><button type="button" class="asa" data-act="hojaMesa" aria-expanded="${!!toda}" aria-label="Ver la mesa completa"></button><div class="ph"><div class="badge-n" style="background:${st === 'free' ? 'var(--surface2)' : col};color:${st === 'free' || st === 'res' ? 'var(--ink)' : st === 'bill' ? '#082018' : '#fff'}">${t.id}</div><div class="who"><div class="tl"><h2>${tname(t.id)}</h2><span class="tag ${st}">${STATUS_TXT[st]}</span></div><span class="muted">${t.sector} · ${t.seats} personas</span></div><span class="spacer"></span><button class="icon-btn" data-act="selTable" data-id="" aria-label="Cerrar">${ic('x')}</button></div>
     <div class="pb">
       ${r ? `<div class="resbox">${ic('calendar')}<div><b>${esc(r.name)} · ${r.time} h</b><div style="font-size:13px">${r.people} personas · ${tname(r.tableId)} · ${r.status === 'llego' ? 'ya llegaron' : r.code}</div></div></div>` : ''}
       ${items.length ? ['cocina', 'barra'].map(sta => { const g = items.filter(i => i.station === sta); return g.length ? `<h4 class="sta">${sta === 'barra' ? 'Barra' : 'Cocina'}</h4>` + g.map(i => `<div class="oi"><img src="${photo(i.idx)}" alt=""><div style="min-width:0;flex:1"><b><span class="q">${i.qty}×</span> ${esc(i.name)}</b><small><span class="tag ${i.status === 'listo' ? 'ok' : i.status === 'preparando' ? 'res' : 'free'}" style="padding:2px 8px">${ic(ITEM_IC[i.status])} ${ITEM_TXT[i.status]}</span>${i.by}</small>${i.note ? `<span class="oi-note">Nota: ${esc(i.note)}</span>` : ''}<div class="oi-ctrl"><button data-act="itemSub" data-id="${t.id}" data-uid="${i.uid}" aria-label="Restar 1">${ic('minus')}</button><span>${i.qty}</span><button data-act="itemAdd" data-id="${t.id}" data-uid="${i.uid}" aria-label="Sumar 1">${ic('plus')}</button><button class="del" data-act="itemDel" data-id="${t.id}" data-uid="${i.uid}" aria-label="Eliminar ítem">${ic('x')}</button></div></div><span class="amt">${$$(i.price * i.qty)}</span></div>`).join('') : ''; }).join('')
-        : `<div class="empty" style="padding:28px 8px">${ic(st === 'res' ? 'calendar' : 'utensils')}<p>${st === 'res' ? 'Esperando que lleguen.' : 'Sin consumos todavía.'}</p></div>`}
+        : `<div class="empty">${ic(st === 'res' ? 'calendar' : 'utensils')}<p>${st === 'res' ? 'Esperando que lleguen.' : 'Sin consumos todavía.'}</p></div>`}
       ${items.length ? `<div class="ptotal"><span class="muted">Total</span><b>${$$(acctTotal(a))}</b></div>` : ''}
     </div>
     <div class="pf">
@@ -842,6 +948,83 @@ function tablePanel(t) {
       ${items.length ? `<button class="btn primary lg" data-act="openPay" data-id="${t.id}">${ic('cash')} Cobrar ${$$(acctTotal(a))}</button>` : ''}
     </div></aside>`;
 }
+/* Teléfono en vertical: la mesa abierta es una hoja a media altura y el plano se desliza hasta esa mesa.
+   La altura de reposo es el min-height del panel (--media en app.css).
+   Se arrastra desde la manija o la cabecera: arriba muestra todo, abajo vuelve a la mitad o cierra.
+   No usa la clase .sheet, así touch.js (arrastrar para cerrar) no la toca. */
+const hojaCelu = matchMedia('(max-width:699px) and (orientation:portrait)');
+let hoja = null, hojaMovida = 0;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+const deslizar = (el, top) => el.scrollTo({top, behavior: quieto.matches ? 'auto' : 'smooth'});
+let planoAntes = null; // dónde estaba la pantalla antes de abrir la mesa
+function mostrarMesa() { // deja la mesa elegida en el centro de lo que la hoja no tapa
+  const cont = $('.staff .content'), slot = $('.staff .floor .konva-slot'), panel = $('.staff .panel');
+  const y = slot && window.JaggerFloorPlan?.centro(slot);
+  if (!panel || y == null) return;
+  planoAntes ??= cont.scrollTop;
+  const c = cont.getBoundingClientRect(), libre = innerHeight - parseFloat(getComputedStyle(panel).minHeight) - c.top;
+  deslizar(cont, cont.scrollTop + slot.getBoundingClientRect().top - c.top + y - libre / 2);
+}
+function volverPlano() {
+  if (planoAntes != null) deslizar($('.staff .content'), planoAntes);
+  planoAntes = null;
+}
+// con reloj y no con onfinish: en un equipo exigido ese aviso llega tarde
+function sacarHoja(el, ms) { setTimeout(() => { if (el.isConnected && el.dataset.sale) A.selTable({ya: true}); }, quieto.matches ? 0 : ms); }
+function ponerHoja(toda) { // sin render(): redibujar el plano frenaría la animación
+  ui.staff.hojaToda = toda;
+  $('.staff .panel')?.classList.toggle('toda', toda);
+  $('.staff .panel .asa')?.setAttribute('aria-expanded', toda);
+}
+document.addEventListener('pointerdown', e => {
+  if (hoja || !e.isPrimary || e.button || !hojaCelu.matches || e.target.closest('.icon-btn')) return;
+  const el = e.target.closest('.staff .panel .asa,.staff .panel .ph')?.closest('.panel');
+  if (!el) return;
+  const alto = el.offsetHeight, techo = innerHeight - 64;
+  hoja = {el, id: e.pointerId, y: e.clientY, alto, techo, media: parseFloat(getComputedStyle(el).minHeight) || alto, h: alto, v: 0, uy: e.clientY, ut: e.timeStamp, activo: false};
+});
+document.addEventListener('pointermove', e => {
+  if (!hoja || e.pointerId !== hoja.id) return;
+  const {el} = hoja, dy = e.clientY - hoja.y;
+  if (!hoja.activo) {
+    if (Math.abs(dy) < 6) return;
+    hoja.activo = true;
+    el.setPointerCapture(hoja.id);
+  }
+  const dt = e.timeStamp - hoja.ut;
+  if (dt > 0) { hoja.v = (e.clientY - hoja.uy) / dt; hoja.uy = e.clientY; hoja.ut = e.timeStamp; }
+  hoja.h = Math.min(hoja.techo, hoja.alto - dy);
+  el.classList.add('arrastra');
+  el.style.height = `${Math.max(hoja.media, hoja.h)}px`;
+  el.style.translate = `0 ${Math.max(0, hoja.media - hoja.h)}px`;
+});
+function soltarHoja(e) {
+  if (!hoja || e.pointerId !== hoja.id) return;
+  const {el, h, media, techo, alto, activo} = hoja, v = e.timeStamp - hoja.ut > 100 ? 0 : hoja.v; hoja = null;
+  if (!activo) return;
+  hojaMovida = e.timeStamp;
+  const cancelado = e.type === 'pointercancel', desdeMedia = alto < (media + techo) / 2;
+  if (!cancelado && (h < media * .65 || (v > .5 && desdeMedia && h < media))) {
+    el.dataset.sale = 1;
+    el.animate([{translate: el.style.translate}, {translate: '0 100%'}], {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200, easing: 'ease-out', fill: 'forwards'});
+    sacarHoja(el, 200);
+    volverPlano();
+    return;
+  }
+  el.classList.remove('arrastra');
+  el.offsetHeight; // parte desde donde quedó el dedo
+  el.style.height = el.style.translate = '';
+  ponerHoja(cancelado ? ui.staff.hojaToda : v < -.4 || (v <= .4 && h > (media + techo) / 2));
+}
+document.addEventListener('pointerup', soltarHoja);
+document.addEventListener('pointercancel', soltarHoja);
+// soltar la manija después de arrastrarla no cuenta como toque
+document.addEventListener('click', e => { if (hojaMovida && e.timeStamp - hojaMovida < 80 && e.target.closest('.staff .panel')) { e.stopPropagation(); e.preventDefault(); } hojaMovida = 0; }, true);
+
+/* En teléfonos en vertical las columnas de Cocina y Barra son secciones desplegables.
+   ui.staff.kds guarda solo lo que se tocó a mano; el resto: abiertas las que tienen comandas. */
+const kdsPlegable = matchMedia('(max-width:699px) and (orientation:portrait)');
+kdsPlegable.addEventListener('change', () => { if (route.name === 'personal') render(); });
 function staffKDS(st) {
   const tk = stationTickets(st);
   const cols = [
@@ -851,9 +1034,11 @@ function staffKDS(st) {
   ];
   return `<div class="kds">${cols.map(c => {
       const list = tk.filter(x => x.status === c.s);
-      return `<section class="kcol">
-        <header class="kh"><span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span></header>
-        <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}">
+      const pleg = kdsPlegable.matches, abierta = ui.staff.kds[`${st}-${c.s}`] ?? list.length > 0, idc = `kds-${st}-${c.s}`;
+      const cab = `<span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span>`;
+      return `<section class="kcol k-${c.s} ${list.length ? '' : 'vacia'} ${pleg ? `pleg ${abierta ? '' : 'cerrada'}` : ''}">
+        ${pleg ? `<button type="button" class="kh" data-act="kdsFold" data-col="${st}-${c.s}" aria-expanded="${abierta}" aria-controls="${idc}">${cab}${ic('chevL')}</button><div class="kfold" id="${idc}">` : `<header class="kh">${cab}</header>`}
+        <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}" data-key="${esc(x.key)}">
           <div class="kth">
             <span class="mpill">${tname(x.tableId)}</span>
             <span class="ksrc ${x.by === 'QR' ? 'qr' : ''}">${x.by === 'QR' ? 'QR' : 'Mozo'}</span>
@@ -862,10 +1047,23 @@ function staffKDS(st) {
           <ul>${x.items.map(i => `<li><span class="q">${i.qty}×</span><div class="ki"><b>${esc(i.name)}</b>${i.note ? `<span class="k-note">${esc(i.note)}</span>` : ''}</div></li>`).join('')}</ul>
           <div class="ka"><button class="kbtn ${c.b}" data-act="advance" data-st="${st}" data-key="${esc(x.key)}">${ic(c.ni)} ${c.next}</button></div>
         </article>`).join('')
-        : `<div class="kempty"><p>Libre</p></div>`}</div>
+        : `<p class="kvacio">Sin pedidos</p>`}</div>${pleg ? '</div>' : ''}
       </section>`;
     }).join('')}</div>`;
 }
+const WA_ICO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+// número para wa.me: 549 + característica y número, sin repetir el 54, el 9, el 0 ni el 15 si ya vinieron escritos
+function waNum(phone) {
+  const txt = String(phone || '').trim();
+  let n = txt.replace(/\D/g, '').replace(/^00/, '');
+  if (!n || (txt.startsWith('+') && !n.startsWith('54'))) return n;
+  n = n.replace(/^54/, '').replace(/^9/, '').replace(/^0/, '');
+  if (n.length === 12) n = n.replace(/^(11|[23]\d{2,3}?)15/, '$1');
+  return n && '549' + n;
+}
+const waBtn = r => { const n = waNum(r.phone); return n ? `<a class="rwa" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a ${esc(r.name)}">${WA_ICO}</a>` : ''; };
+// reserva ya sentada: abre su mesa (si son varias, la que tiene la cuenta)
+const verMesa = r => { const m = ids(r.tableId), id = m.find(acct) || m[0]; return `<button type="button" class="rver" data-act="selTable" data-id="${id}" aria-label="Ver ${tlow(id)}">En mesa ${ic('chevL')}</button>`; };
 function staffReservas() {
   const d = ui.staff.resDate, days = Array.from({length:7}, (_, i) => ymd(addDays(new Date(), i)));
   const list = S.reservations.filter(r => r.date === d).sort((a, b) => tmin(a.time) - tmin(b.time));
@@ -876,27 +1074,28 @@ function staffReservas() {
   return `<div class="res-layout">
       <section class="res-main">
         <div class="res-head">
-          <div class="res-days">${days.map(k => `<button class="rday ${k === d ? 'on' : ''}" data-act="staffResDate" data-v="${k}">${dateLabel(k)}</button>`).join('')}</div>
-          <div class="res-kpis"><span>${ic('calendar')} <b>${active.length}</b></span><span>${ic('users')} <b>${people}</b></span></div>
+          <div class="res-days">${days.map(k => `<button class="rday ${k === d ? 'on' : ''}" data-act="staffResDate" data-v="${k}" aria-pressed="${k === d}">${dateLabel(k).replace(/^(\S+) (.+)$/, '<b>$1</b><span>$2</span>')}</button>`).join('')}</div>
+          <div class="res-kpis"><span>${ic('calendar')} <b>${active.length}</b> ${active.length === 1 ? 'reserva' : 'reservas'}</span><span>${ic('users')} <b>${people}</b> ${people === 1 ? 'persona' : 'personas'}</span></div>
         </div>
-        <div class="rlist">${list.length ? list.map(r => `<article class="rrow ${r.status === 'cancelada' ? 'cancel' : ''} ${r.status === 'llego' ? 'arrived' : ''}">
+        <div class="rlist">${list.length ? list.map(r => `<article class="rrow ${r.status === 'cancelada' ? 'cancel' : r.status === 'finalizada' ? 'fin' : ''} ${r.status === 'llego' ? 'arrived' : ''} ${ui.staff.resMas === r.id ? 'abierta' : ''}" data-key="${d}-${r.id}">
           <div class="rtime"><b>${r.time}</b></div>
-          <div class="rmesa">${ids(r.tableId).join('+')}</div>
+          <div class="rmesa">${ids(r.tableId).join('+<wbr>')}</div>
           <div class="rinfo">
-            <div class="rtop"><b>${esc(r.name)}</b><span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span></div>
-            <div class="rmeta"><span>${ic('users')} ${r.people}</span><span>${ic('phone')} ${esc(r.phone || '—')}</span></div>
+            <div class="rtop"><b>${esc(r.name)}</b>${r.status === 'confirmada' || r.status === 'llego' ? '' : `<span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span>`}</div>
+            <div class="rmeta"><span class="rnum">Mesa <b>${ids(r.tableId).join('+')}</b></span><span>${ic('users')} ${r.people}<span class="rpers">pers.</span></span><span class="rtel">${ic('phone')} ${esc(r.phone || '—')}</span></div>
           </div>
-          <div class="acts">${r.status === 'confirmada' ? `${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn" data-act="openReassign" data-id="${r.id}" aria-label="Mover">${ic('transfer')}</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}" aria-label="Cancelar">${ic('x')}</button>` : ''}</div>
+          ${r.status === 'confirmada' ? `<div class="acts">${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn rmas" data-act="resMas" data-id="${r.id}" aria-expanded="${ui.staff.resMas === r.id}" aria-controls="mas-${r.id}" aria-label="Más opciones para ${esc(r.name)}">${ic('chevL')}</button></div>
+          <div class="rextra" id="mas-${r.id}"><div><div class="rpie"><span class="rtel2">${esc(r.phone || 'Sin teléfono')}</span><button class="sbtn" data-act="openReassign" data-id="${r.id}">${ic('transfer')} Mover</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}">${ic('x')} Cancelar</button>${waBtn(r)}</div></div></div>` : r.status === 'llego' ? verMesa(r) : waBtn(r)}
         </article>`).join('')
         : `<div class="kempty"><p>Sin reservas</p></div>`}</div>
       </section>
       <aside class="ev-panel">
         <header class="ev-hd"><h3>${ic('sparkles')} Eventos (+8)</h3><span class="ev-cnt">${evs.length}</span></header>
-        <div class="ev-list">${evs.length ? evs.map(ev => `<article class="ev-card ${ev.status === 'contactado' ? 'done' : ''}">
-          <div class="ev-top"><span class="ev-pill">${ev.people}p</span><b>${esc(ev.name)}</b><span class="tag ${ev.status === 'contactado' ? 'ok' : 'res'}" style="margin-left:auto">${ev.status === 'contactado' ? 'Listo' : 'Nueva'}</span></div>
+        <div class="ev-list">${evs.length ? evs.map(ev => `<article class="ev-card ${ev.status === 'contactado' ? 'done' : ''}" data-key="${ev.id}">
+          <div class="ev-top"><span class="ev-pill">${ic('users')} ${ev.people}</span><b>${esc(ev.name)}</b><span class="tag ${ev.status === 'contactado' ? 'ok' : 'res'}" style="margin-left:auto">${ev.status === 'contactado' ? 'Listo' : 'Nueva'}</span></div>
           <div class="ev-meta"><span>${ic('calendar')} ${dateLabel(ev.date)}</span><span>${esc(ev.sector)}</span><span>${esc(ev.phone || '—')}</span></div>
           ${ev.notes ? `<p class="ev-note">${esc(ev.notes)}</p>` : ''}
-          <div class="ev-acts">${ev.status !== 'contactado' ? `<button class="sbtn primary" data-act="evMark" data-id="${ev.id}">${ic('check')} Contactado</button>` : ''}<button class="sbtn danger" data-act="evDel" data-id="${ev.id}" aria-label="Eliminar">${ic('x')}</button></div>
+          <div class="ev-acts">${ev.status !== 'contactado' ? `<button class="sbtn primary" data-act="evMark" data-id="${ev.id}">${ic('check')} Contactado</button>` : ''}<button class="sbtn danger" data-act="evDel" data-id="${ev.id}">${ic('x')} Eliminar</button></div>
         </article>`).join('') : `<div class="kempty"><p>Sin consultas</p></div>`}</div>
       </aside>
     </div>`;
@@ -945,14 +1144,14 @@ function staffCaja() {
       </div>
       <section class="ccard caja-hist">
         <header class="ccard-hd"><h3>${ic('receipt')} Cobros</h3><span class="muted">${c.length}</span></header>
-        <div class="ctable">${c.length ? c.slice().reverse().slice(0, 8).map(x => `<div class="crow2">
+        <div class="ctable">${c.length ? c.slice().reverse().slice(0, 8).map(x => `<div class="crow2" data-key="${x.id}">
           <span class="ctb">${x.tableId}</span>
           <div class="cinfo">
-            <div class="ctop2"><b>${tname(x.tableId)}</b><span class="arca-tag">${esc((x.arca || 'Consumidor Final').startsWith('Factura') ? x.arca.slice(0, 9) : 'CF')}</span></div>
+            <div class="ctop2"><b>${tname(x.tableId)}</b><span class="arca-tag">${esc((x.arca || 'Consumidor Final').startsWith('Factura') ? x.arca.slice(0, 9) : 'Cons. Final')}</span></div>
             <small class="muted">${hhmm(x.at)} · ${x.method}</small>
           </div>
           <b class="camt">${$$(x.total)}</b>
-          <button class="sbtn" data-act="viewArca" data-id="${x.id}" aria-label="Ver comprobante ARCA">${ic('receipt')}</button>
+          <button class="sbtn" data-act="viewArca" data-id="${x.id}" aria-label="Ver comprobante ARCA">${ic('receipt')}<span>Ver</span></button>
         </div>`).join('') : `<div class="kempty"><p>Sin cobros</p></div>`}</div>
         ${S.cash.open ? `<div class="cfoot"><button class="btn primary block" style="min-height:46px" data-act="openCloseCash">${ic('lock')} Cerrar caja</button></div>` : ''}
       </section>
@@ -989,6 +1188,9 @@ function openModal(html, wide, type = 'modal') {
   mountKonvaPlans(bg);
 }
 function openSheet(html, type = 'sheet') {
+  const abierta = $('#sheet .sheet'), titulo = h => h?.querySelector('h2')?.textContent;
+  const nueva = document.createElement('div'); nueva.innerHTML = html;
+  if (abierta && titulo(abierta) === titulo(nueva)) { morph(abierta, `<div class="grab"></div>${html}`); ui.modal = {type}; return; }
   closeAll(true);
   const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet';
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
@@ -1016,13 +1218,15 @@ function billSheet(id) {
   const M = ui.mesa;
   const arcaTypes = ['Consumidor Final', 'Factura B (DNI)', 'Factura A (CUIT)'];
   openSheet(`<h2>Pedir la cuenta</h2><p class="muted">${tname(id)} · total ${$$(acctTotal(acct(id)))}</p>
-    <div class="arca-box">
-      <label>Comprobante fiscal ARCA (opcional)</label>
-      <div class="arca-opts">${arcaTypes.map(t => `<button type="button" class="${M.arca === t ? 'on' : ''}" data-act="pickArca" data-id="${id}" data-v="${t}">${t}</button>`).join('')}</div>
-      ${M.arca !== 'Consumidor Final' ? `<input id="arcaNote" placeholder="Ingresá DNI / CUIT y razón social (opcional)" value="${esc(M.arcaNote)}">` : ''}
+    <div class="paysec" role="group" aria-labelledby="billLblArca">
+      <h3 id="billLblArca">Comprobante fiscal ARCA (opcional)</h3>
+      <div class="payopts tres">${arcaTypes.map(t => `<button type="button" class="${M.arca === t ? 'on' : ''}" aria-pressed="${M.arca === t}" data-act="pickArca" data-id="${id}" data-v="${t}">${t}</button>`).join('')}</div>
+      ${M.arca !== 'Consumidor Final' ? `<input id="arcaNote" aria-label="DNI / CUIT y razón social" placeholder="Ingresá DNI / CUIT y razón social (opcional)" value="${esc(M.arcaNote)}">` : ''}
     </div>
-    <p style="margin:14px 0 4px;font-weight:750">¿Cómo vas a pagar?</p>
-    <div class="paygrid">${METHODS.map(([m, i]) => `<button data-act="sendBill" data-id="${id}" data-m="${m}">${ic(i)}${m}</button>`).join('')}</div>
+    <div class="paysec" role="group" aria-labelledby="billLblMedio">
+      <h3 id="billLblMedio">¿Cómo vas a pagar?</h3>
+      <div class="payopts">${METHODS.map(([m, i]) => `<button type="button" data-act="sendBill" data-id="${id}" data-m="${m}">${ic(i)}<span>${m}</span></button>`).join('')}</div>
+    </div>
     <p class="foot">El mozo se acerca con la cuenta. Demo sin cobros reales.</p>`);
 }
 
@@ -1055,7 +1259,7 @@ function refreshPOS(keepScroll = true) {
   const box = $('#pos .pos'); if (!box) return;
   const sc = box.querySelector('.pgrid'), st = sc && keepScroll ? sc.scrollTop : 0, rb = box.querySelector('.rb'), rst = rb ? rb.scrollTop : 0;
   const focus = document.activeElement && document.activeElement.id === 'posQ';
-  box.innerHTML = posHTML();
+  morph(box, posHTML());
   const sc2 = box.querySelector('.pgrid'); if (sc2) sc2.scrollTop = st; box.querySelector('.rb').scrollTop = rst;
   if (focus) { const inp = $('#posQ'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
@@ -1063,22 +1267,25 @@ function refreshPOS(keepScroll = true) {
 let pay = {table:null, method:null, arca:'Consumidor Final', arcaNote:'', done:null};
 function payHTML() {
   if (pay.done) { const d = pay.done; return `${mhead('Mesa cobrada y facturada', `${tname(d.tableId)} · ${d.method}`)}<div class="receipt">${d.lines.map(l => `<div class="r"><span>${l.qty} × ${esc(l.name)}</span><span>${$$(l.price * l.qty)}</span></div>`).join('')}<div class="r t"><span>Total</span><span>${$$(d.total)}</span></div></div>
-    <div class="resbox" style="background:#f3ecf1;color:#4f3247;margin:12px 0 0">${ic('receipt')}<div><b>Comprobante ARCA (demo): ${esc(d.arca)} · ${esc(d.arcaNum)}</b><div style="font-size:13px">CAE simulado: ${esc(d.arcaCae)}${d.arcaNote ? ` · ${esc(d.arcaNote)}` : ''}</div></div></div>
+    <div class="resbox" style="background:var(--violetSoft);color:var(--violetInk);margin:12px 0 0">${ic('receipt')}<div><b>Comprobante ARCA (demo): ${esc(d.arca)} · ${esc(d.arcaNum)}</b><div style="font-size:13px">CAE simulado: ${esc(d.arcaCae)}${d.arcaNote ? ` · ${esc(d.arcaNote)}` : ''}</div></div></div>
     <div class="resbox" style="background:var(--violetSoft);color:var(--violetInk)">${ic('star')}<div><b>+${d.points} puntos Jagger</b><div style="font-size:13px">Se suman si el cliente deja su celular.</div></div></div>
     <button class="btn primary lg block" data-act="closeModal">${ic('check')} Listo, mesa libre</button>`; }
   const a = acct(pay.table);
   if (!a) return `${mhead('Sin cuenta abierta')}<button class="btn block" data-act="closeModal">Cerrar</button>`;
   const total = acctTotal(a), pending = a.items.filter(i => i.status === 'pendiente' || i.status === 'preparando').length;
   return `${mhead(`Cobrar ${tlow(pay.table)}`, `${a.items.reduce((s, i) => s + i.qty, 0)} consumos${a.guest ? ` · ${esc(a.guest)}` : ''}`)}
-    <div class="billbox" style="margin:0"><div class="tot"><span>Total</span><b>${$$(total)}</b></div></div>
-    <div class="arca-box" style="margin-top:12px">
-      <label>Comprobante fiscal ARCA (ex AFIP)</label>
-      <div class="arca-opts">${ARCA_TYPES.map(t => `<button type="button" class="${pay.arca === t ? 'on' : ''}" data-act="payArca" data-v="${t}">${t}</button>`).join('')}</div>
-      ${pay.arca !== 'Consumidor Final' ? `<input id="payArcaNote" placeholder="DNI / CUIT y razón social" value="${esc(pay.arcaNote)}">` : ''}
+    <div class="billbox paytot" style="margin:0"><div class="tot"><span>Total</span><b>${$$(total)}</b></div></div>
+    <div class="paysec" role="group" aria-labelledby="payLblArca">
+      <h3 id="payLblArca">Comprobante fiscal ARCA (ex AFIP)</h3>
+      <div class="payopts tres">${ARCA_TYPES.map(t => `<button type="button" class="${pay.arca === t ? 'on' : ''}" aria-pressed="${pay.arca === t}" data-act="payArca" data-v="${t}">${t}</button>`).join('')}</div>
+      ${pay.arca !== 'Consumidor Final' ? `<input id="payArcaNote" aria-label="DNI / CUIT y razón social" placeholder="DNI / CUIT y razón social" value="${esc(pay.arcaNote)}">` : ''}
     </div>
     ${pending ? `<div class="err" style="margin:12px 0 0">${ic('alert')}<span>Hay ${pending} ${pending === 1 ? 'consumo' : 'consumos'} todavía en preparación.</span></div>` : ''}
-    <div class="paygrid">${METHODS.map(([m, i]) => `<button class="${pay.method === m ? 'on' : ''}" data-act="payMethod" data-m="${m}">${ic(i)}${m}</button>`).join('')}</div>
-    <button class="btn primary lg block" data-act="payConfirm" ${pay.method ? '' : 'disabled'}>${ic('check')} Cobrar y emitir ARCA · ${$$(total)}</button>
+    <div class="paysec" role="group" aria-labelledby="payLblMedio">
+      <h3 id="payLblMedio">Medio de pago</h3>
+      <div class="payopts">${METHODS.map(([m, i]) => `<button type="button" class="${pay.method === m ? 'on' : ''}" aria-pressed="${pay.method === m}" data-act="payMethod" data-m="${m}">${ic(i)}<span>${m}</span></button>`).join('')}</div>
+    </div>
+    <button class="btn primary lg block" style="margin-top:16px" data-act="payConfirm" ${pay.method ? '' : 'disabled'}>${ic('check')} Cobrar y emitir ARCA · ${$$(total)}</button>
     <p class="foot">Demo interactiva: genera comprobante y CAE de muestra. En local se conecta a ARCA vía Odoo (l10n_ar_afipws).</p>`;
 }
 
@@ -1105,13 +1312,27 @@ function readEvForm() {
   if (g('#evNotes')) ui.ev.notes = g('#evNotes').value;
 }
 
+// anima la salida de una capa y recién después la saca
+function salida(capas, listo) {
+  const vivas = capas.filter(([el]) => el && !el.dataset.saliendo);
+  if (!vivas.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return listo();
+  const anims = vivas.map(([el, hasta]) => { el.dataset.saliendo = '1'; el.style.pointerEvents = 'none'; return el.animate([hasta], {duration:220, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}); });
+  anims[0].onfinish = () => { listo(); anims.forEach(a => a.cancel()); };
+}
+
 const A = {
   go: d => { location.hash = d.v; },
   goEventos: () => { location.hash = '#/club'; setTimeout(() => document.getElementById('eventos')?.scrollIntoView({behavior:'smooth'}), 180); },
   clubScroll: d => { ui.drawer = false; if (route.name !== 'club') { location.hash = '#/club'; setTimeout(() => document.getElementById(d.v)?.scrollIntoView({behavior:'smooth'}), 160); } else { render(); document.getElementById(d.v)?.scrollIntoView({behavior:'smooth'}); } },
-  clubDrawer: d => { ui.drawer = d.v === '1'; render(); },
+  clubDrawer: d => {
+    const panel = $('.gc-drawer');
+    // si ya se arrastró afuera, no se vuelve a animar
+    if (d.v === '1' || !panel || panel.getBoundingClientRect().right <= 1) { ui.drawer = d.v === '1'; render(); return; }
+    salida([[panel, {translate:'-100% 0'}], [$('.gc-drawer-bg'), {opacity:0}]], () => { ui.drawer = false; render(); });
+  },
   clubLB: d => { ui.lightbox = {src:d.src, cap:d.cap || ''}; render(); },
-  clubLBClose: () => { ui.lightbox = null; render(); },
+  clubLBClose: () => salida([[$('.gc-lightbox'), {opacity:0}]], () => { ui.lightbox = null; render(); }),
   evMark: d => { const ev = (S.events || []).find(x => x.id === d.id); if (ev) ev.status = 'contactado'; commit(); toast('Consulta marcada como contactada'); },
   evDel: d => { if (!confirm('¿Eliminar esta consulta de evento?')) return; S.events = (S.events || []).filter(x => x.id !== d.id); commit(); toast('Consulta eliminada', 'x'); },
   savePtsPhone: () => { const inp = $('#ptsPhone'); if (inp) ui.mesa.ptsPhone = inp.value.trim(); if (ui.mesa.ptsPhone.replace(/\D/g, '').length < 6) { toast('Ingresá un celular válido', 'alert'); return; } ui.mesa.ptsSaved = true; render(); toast('Celular guardado para sumar puntos', 'star'); },
@@ -1129,7 +1350,7 @@ const A = {
       if (!opts.length) { toast(tableById(d.id) && R.people > 4 && !tableById(d.id).pair ? 'Esa mesa es chica para tu grupo' : 'Esa mesa no está libre en ese horario', 'alert'); return; }
       R.table = opts[0].id; R.error = ''; render();
       if (window.innerWidth < 900) document.querySelector('.pick')?.scrollIntoView({behavior:'smooth', block:'center'});
-    } else if (route.name === 'personal') { ui.staff.sel = ui.staff.sel === d.id ? null : d.id; render(); }
+    } else if (route.name === 'personal') A.selTable({id: ui.staff.sel === d.id ? '' : d.id});
   },
   resConfirm: () => {
     readForm(); const R = ui.res;
@@ -1160,19 +1381,38 @@ const A = {
   callWaiter: d => { S.calls.push({id:uid(), tableId:d.id, type:'mozo', at:Date.now()}); closeAll(); commit(); toast('Listo, el mozo ya viene', 'bell'); },
   askBill: d => { if (acct(d.id)?.items.length) billSheet(d.id); },
   sendBill: d => { const inp = $('#arcaNote'); if (inp) ui.mesa.arcaNote = inp.value.trim(); S.calls = S.calls.filter(c => !(c.tableId === d.id && c.type === 'cuenta')); S.calls.push({id:uid(), tableId:d.id, type:'cuenta', method:d.m, arca:ui.mesa.arca, arcaNote:ui.mesa.arca === 'Consumidor Final' ? '' : ui.mesa.arcaNote, at:Date.now()}); closeAll(); ui.mesa.tab = 'pedido'; commit(); toast('Le avisamos al mozo', 'receipt'); },
-  selTable: d => { ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
+  filtroEstado: d => { const s = ui.staff, otra = s.filtro !== d.v; s.filtro = otra ? d.v : null; s.lista = otra; s.sel = null; render(); if (hojaCelu.matches) $('.staff .content').scrollTop = 0; },
+  vistaSalon: d => { ui.staff.lista = d.v === 'lista'; if (!ui.staff.lista) ui.staff.filtro = null; ui.staff.sel = null; render(); if (hojaCelu.matches) $('.staff .content').scrollTop = 0; },
+  hojaMesa: () => ponerHoja(!ui.staff.hojaToda),
+  selTable: d => {
+    const panel = $('.staff .panel');
+    if (!d.id && !d.ya && panel && hojaCelu.matches && !quieto.matches) { // la hoja baja antes de irse
+      if (panel.dataset.sale) return;
+      panel.dataset.sale = 1;
+      panel.animate([{translate: '0 0'}, {translate: '0 100%'}], {duration: 220, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards'});
+      sacarHoja(panel, 220);
+      return volverPlano();
+    }
+    if (panel?.dataset.sale) panel.getAnimations().forEach(x => x.cancel()); // eligió otra mesa mientras bajaba
+    if ((d.id || null) !== ui.staff.sel) ui.staff.hojaToda = false;
+    ui.staff.sel = d.id || null;
+    if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render();
+    if (hojaCelu.matches) d.id ? mostrarMesa() : volverPlano();
+  },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },
-  advance: d => {
+  kdsFold: (d, el) => { ui.staff.kds[d.col] = el.getAttribute('aria-expanded') !== 'true'; render(); },
+  advance: (d, el) => {
     const [tid, batch, status] = d.key.split('|'), next = {pendiente:'preparando', preparando:'listo', listo:'entregado'}[status];
     const a = S.accounts[tid]; if (!a) return;
     a.items.forEach(i => { if (i.batch === batch && i.station === d.st && i.status === status) i.status = next; });
-    commit(); if (next === 'listo') toast(`${tname(tid)}: listo para servir`);
+    save(); sacarFila(el?.closest('.kt'), () => { render(); if (next === 'listo') toast(`${tname(tid)}: listo para servir`); });
   },
   deliverReady: d => { S.accounts[d.id].items.forEach(i => { if (i.status === 'listo') i.status = 'entregado'; }); commit(); toast('Entregado en la mesa', 'check'); },
   itemAdd: d => { const a = S.accounts[d.id]; const it = a && a.items.find(x => x.uid === d.uid); if (!it) return; it.qty += 1; commit(); },
   itemSub: d => { const a = S.accounts[d.id]; if (!a) return; const it = a.items.find(x => x.uid === d.uid); if (!it) return; if (it.qty > 1) it.qty -= 1; else a.items = a.items.filter(x => x.uid !== d.uid); if (!a.items.length) delete S.accounts[d.id]; commit(); },
   itemDel: d => { const a = S.accounts[d.id]; if (!a) return; a.items = a.items.filter(x => x.uid !== d.uid); if (!a.items.length) delete S.accounts[d.id]; commit(); toast('Ítem quitado del pedido', 'x'); },
   resArrive: d => { const r = S.reservations.find(x => x.id === d.id); if (!r) return; r.status = 'llego'; const f = ids(r.tableId)[0]; if (!S.accounts[f]) S.accounts[f] = {openedAt:Date.now(), guest:r.name, items:[]}; else S.accounts[f].guest ||= r.name; commit(); toast(`${esc(r.name)} en la ${tlow(r.tableId)}`, 'door'); },
+  resMas: d => { ui.staff.resMas = ui.staff.resMas === d.id ? null : d.id; render(); },
   staffResDate: d => { ui.staff.resDate = d.v; render(); },
   staffCancel: d => { if (!confirm('¿Cancelar esta reserva?')) return; const r = S.reservations.find(x => x.id === d.id); if (r) r.status = 'cancelada'; commit(); },
   openReassign: d => {
@@ -1257,12 +1497,23 @@ document.addEventListener('click', e => {
   fn(el.dataset, el);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); if (ui.lightbox) { ui.lightbox = null; render(); } if (ui.drawer) { ui.drawer = false; render(); } } if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('g.t')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', {bubbles:true})); } });
+/* Computadora: 1-5 cambia de sección, / busca en la carta del mozo, flechas pasan de foto */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select')) return;
+  if (ui.lightbox && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const i = CLUB_GALLERY.findIndex(g => g.src === ui.lightbox.src), g = CLUB_GALLERY[(i + (e.key === 'ArrowRight' ? 1 : -1) + CLUB_GALLERY.length) % CLUB_GALLERY.length];
+    ui.lightbox = {src:g.src, cap:`${g.title} · ${g.tag}`}; render(); return;
+  }
+  if (e.key === '/' && $('#posQ')) { e.preventDefault(); $('#posQ').focus(); return; }
+  if (route.name === 'personal' && !ui.modal && SECTIONS[+e.key - 1]) location.hash = '#/personal/' + SECTIONS[+e.key - 1].k;
+});
 document.addEventListener('input', e => {
   if (e.target.id === 'posQ') { pos.q = e.target.value; refreshPOS(); }
   else if (e.target.dataset && e.target.dataset.noteI !== undefined) { ui.mesa.notes.set(+e.target.dataset.noteI, e.target.value); }
   else if (e.target.id === 'arcaNote') { ui.mesa.arcaNote = e.target.value; }
   else if (e.target.id === 'payArcaNote') { pay.arcaNote = e.target.value; }
   else if (e.target.id === 'ptsPhone') { ui.mesa.ptsPhone = e.target.value; }
+  else if (e.target.closest('form[data-submit="evSubmit"]')) readEvForm();
 });
 document.addEventListener('submit', async e => {
   const form = e.target.closest('form[data-submit="evSubmit"]');
@@ -1280,6 +1531,20 @@ document.addEventListener('submit', async e => {
   } catch { E.err = 'No pudimos conectar. Escribinos por WhatsApp.'; E.ok = ''; render(); return; }
   ui.ev = {...freshEv(), ok:`¡Gracias, ${E.name.trim().split(' ')[0]}! Recibimos tu consulta.`};
   render();
+});
+
+/* ---------- Galería: deslizar de costado pasa de foto, hacia abajo cierra ---------- */
+let gesto = null;
+document.addEventListener('touchstart', e => { gesto = e.touches.length === 1 && e.target.closest('.gc-lightbox') ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if (!gesto || !ui.lightbox || window.visualViewport?.scale > 1) return;
+  const dx = e.changedTouches[0].clientX - gesto.x, dy = e.changedTouches[0].clientY - gesto.y; gesto = null;
+  if (dy > 80 && dy > Math.abs(dx)) return A.clubLBClose();
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+  const i = CLUB_GALLERY.findIndex(g => g.src === ui.lightbox.src); if (i < 0) return;
+  const paso = dx < 0 ? 1 : -1, g = CLUB_GALLERY[(i + paso + CLUB_GALLERY.length) % CLUB_GALLERY.length];
+  ui.lightbox = {src:g.src, cap:`${g.title} · ${g.tag}`}; render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('.gc-lightbox img')?.animate([{translate:`${paso * 60}px 0`, opacity:0}, {translate:'0 0', opacity:1}], {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'});
 });
 
 /* ---------- Sincronización entre pestañas y marcos ---------- */
