@@ -355,6 +355,8 @@ function render(scrollTop) {
     else pintar(viewHome());
     document.querySelectorAll('#app [data-qr]').forEach(el => { el.innerHTML = qrSVG(el.dataset.qr); });
     mountKonvaPlans(app);
+    const dia = app.querySelector('.res-days .rday.on'); // el día elegido siempre a la vista en la fila deslizable
+    if (dia) dia.parentElement.scrollLeft = dia.offsetLeft - (dia.parentElement.clientWidth - dia.offsetWidth) / 2;
   } catch (err) {
     console.error(err);
     app.innerHTML = `<div class="fatal">${ic('alert')}<h2>Algo no salió bien</h2><p class="muted">Tocá el botón y la pantalla vuelve a cargarse con los datos de prueba.</p><button class="btn primary lg block" style="margin-top:18px" data-act="hardReset">${ic('refresh')} Volver a cargar</button></div>`;
@@ -910,27 +912,27 @@ function staffReservas() {
   return `<div class="res-layout">
       <section class="res-main">
         <div class="res-head">
-          <div class="res-days">${days.map(k => `<button class="rday ${k === d ? 'on' : ''}" data-act="staffResDate" data-v="${k}">${dateLabel(k)}</button>`).join('')}</div>
-          <div class="res-kpis"><span>${ic('calendar')} <b>${active.length}</b></span><span>${ic('users')} <b>${people}</b></span></div>
+          <div class="res-days">${days.map(k => `<button class="rday ${k === d ? 'on' : ''}" data-act="staffResDate" data-v="${k}" aria-pressed="${k === d}">${dateLabel(k).replace(/^(\S+) (.+)$/, '<b>$1</b><span>$2</span>')}</button>`).join('')}</div>
+          <div class="res-kpis"><span>${ic('calendar')} <b>${active.length}</b> ${active.length === 1 ? 'reserva' : 'reservas'}</span><span>${ic('users')} <b>${people}</b> ${people === 1 ? 'persona' : 'personas'}</span></div>
         </div>
-        <div class="rlist">${list.length ? list.map(r => `<article class="rrow ${r.status === 'cancelada' ? 'cancel' : ''} ${r.status === 'llego' ? 'arrived' : ''}">
+        <div class="rlist">${list.length ? list.map(r => `<article class="rrow ${r.status === 'cancelada' ? 'cancel' : r.status === 'finalizada' ? 'fin' : ''} ${r.status === 'llego' ? 'arrived' : ''}">
           <div class="rtime"><b>${r.time}</b></div>
-          <div class="rmesa">${ids(r.tableId).join('+')}</div>
+          <div class="rmesa">${ids(r.tableId).join('+<wbr>')}</div>
           <div class="rinfo">
             <div class="rtop"><b>${esc(r.name)}</b><span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span></div>
             <div class="rmeta"><span>${ic('users')} ${r.people}</span><span>${ic('phone')} ${esc(r.phone || '—')}</span></div>
           </div>
-          <div class="acts">${r.status === 'confirmada' ? `${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn" data-act="openReassign" data-id="${r.id}" aria-label="Mover">${ic('transfer')}</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}" aria-label="Cancelar">${ic('x')}</button>` : ''}</div>
+          <div class="acts">${r.status === 'confirmada' ? `${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn" data-act="openReassign" data-id="${r.id}">${ic('transfer')} Mover</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}">${ic('x')} Cancelar</button>` : ''}</div>
         </article>`).join('')
         : `<div class="kempty"><p>Sin reservas</p></div>`}</div>
       </section>
       <aside class="ev-panel">
         <header class="ev-hd"><h3>${ic('sparkles')} Eventos (+8)</h3><span class="ev-cnt">${evs.length}</span></header>
         <div class="ev-list">${evs.length ? evs.map(ev => `<article class="ev-card ${ev.status === 'contactado' ? 'done' : ''}">
-          <div class="ev-top"><span class="ev-pill">${ev.people}p</span><b>${esc(ev.name)}</b><span class="tag ${ev.status === 'contactado' ? 'ok' : 'res'}" style="margin-left:auto">${ev.status === 'contactado' ? 'Listo' : 'Nueva'}</span></div>
+          <div class="ev-top"><span class="ev-pill">${ic('users')} ${ev.people}</span><b>${esc(ev.name)}</b><span class="tag ${ev.status === 'contactado' ? 'ok' : 'res'}" style="margin-left:auto">${ev.status === 'contactado' ? 'Listo' : 'Nueva'}</span></div>
           <div class="ev-meta"><span>${ic('calendar')} ${dateLabel(ev.date)}</span><span>${esc(ev.sector)}</span><span>${esc(ev.phone || '—')}</span></div>
           ${ev.notes ? `<p class="ev-note">${esc(ev.notes)}</p>` : ''}
-          <div class="ev-acts">${ev.status !== 'contactado' ? `<button class="sbtn primary" data-act="evMark" data-id="${ev.id}">${ic('check')} Contactado</button>` : ''}<button class="sbtn danger" data-act="evDel" data-id="${ev.id}" aria-label="Eliminar">${ic('x')}</button></div>
+          <div class="ev-acts">${ev.status !== 'contactado' ? `<button class="sbtn primary" data-act="evMark" data-id="${ev.id}">${ic('check')} Contactado</button>` : ''}<button class="sbtn danger" data-act="evDel" data-id="${ev.id}">${ic('x')} Eliminar</button></div>
         </article>`).join('') : `<div class="kempty"><p>Sin consultas</p></div>`}</div>
       </aside>
     </div>`;

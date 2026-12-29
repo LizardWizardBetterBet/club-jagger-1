@@ -1039,3 +1039,75 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
   .staff .stat b{font-size:19px}
   .staff .stat span:not(.ic){font-size:11px;line-height:1.15}
 }
+
+/* ===== Reservas de gestión: días en una fila, estados por color y botones con texto ===== */
+.res-main{container:reservas/inline-size}
+.staff .res-head{gap:14px}
+.staff .res-days{position:relative;flex-wrap:nowrap;gap:8px;margin:-4px -16px;padding:4px 16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-padding:0 16px;scrollbar-width:none}
+.staff .res-days::-webkit-scrollbar{display:none}
+.staff .rday{flex:1 0 88px;height:54px;padding:0 10px;display:grid;place-content:center;justify-items:center;gap:1px;border-radius:12px !important;border:1.5px solid transparent;background:var(--surface2);color:var(--ink2);line-height:1.2}
+.staff .rday b{font-size:14px;font-weight:800;color:var(--ink)}
+.staff .rday span{font-size:12.5px;font-weight:600}
+.staff .rday:hover{border-color:var(--violet)}
+.staff .rday.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.staff .rday.on b{color:#fff}
+.staff .res-kpis{justify-content:center;gap:6px 28px}
+.staff .res-kpis span{gap:6px;font-size:14.5px;font-weight:600}
+.staff .res-kpis b{font-size:19px;line-height:1.2}
+.staff .res-kpis svg.i{font-size:18px}
+.staff .rlist{gap:10px}
+.staff .rrow{grid-template-columns:62px 56px minmax(0,1fr) auto;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px !important}
+.staff .rrow .rtime{text-align:center}
+.staff .rrow .rtime b{font-size:20px}
+.staff .rrow .rmesa{height:46px;padding:0 3px;text-align:center;line-height:1.1;border-radius:12px !important;background:#f7bd45;color:#3d2800;font-size:17px}
+.staff .rrow.arrived{border-color:#c4b5fd;background:#f7f4ff}
+.staff .rrow.arrived .rmesa{background:var(--violet);color:#fff}
+.staff .rrow.arrived .tag{background:var(--violet);color:#fff}
+.staff .rrow:is(.cancel,.fin) .rmesa{background:var(--line2);color:var(--ink2)}
+.staff .rrow.cancel{opacity:.65}
+.staff .rrow.cancel .rtop b{text-decoration:line-through}
+.staff .rtop{gap:4px 8px}
+.staff .rtop b{font-size:16px}
+.staff .rmeta{font-size:13.5px}
+.staff .rrow .acts{grid-column:auto;display:grid;grid-auto-flow:column;gap:10px}
+.staff .rrow .acts:empty{display:none}
+.staff .res-layout .sbtn{height:44px;padding:0 12px;border-radius:12px !important;border-width:1.5px;font-size:14px;font-weight:700}
+.staff .res-layout .sbtn svg.i{font-size:17px}
+.staff .res-layout .sbtn:not(.primary,.danger){background:var(--violetSoft);border-color:var(--violetSoft);color:var(--violetInk)}
+.staff .res-layout .sbtn:not(.primary,.danger):hover{border-color:var(--violet)}
+.staff .res-layout .sbtn.danger{background:var(--redSoft);border-color:var(--redSoft);color:var(--redInk)}
+.staff .res-layout .sbtn.danger:hover{border-color:var(--red)}
+.staff .ev-card{padding:14px;border-radius:14px !important;border-width:1.5px}
+.staff .ev-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:9px !important;background:var(--violet);color:#fff;font-size:14px}
+.staff .ev-top b{font-size:16px}
+.staff .ev-meta{gap:4px 12px;margin-top:9px;font-size:13.5px}
+.staff .ev-card .ev-note{margin-top:9px;padding:9px 11px;border-radius:10px !important;border:0;background:var(--surface2);font-size:13.5px}
+.staff .ev-acts{justify-content:flex-end;gap:10px;margin-top:12px}
+.staff .ev-acts .sbtn{flex:1;max-width:220px}
+/* agenda angosta: los botones bajan y se reparten todo el ancho */
+@container reservas (max-width:659px){
+  .staff .rrow{grid-template-columns:62px 56px minmax(0,1fr)}
+  .staff .rrow .acts{grid-column:1/-1;grid-auto-columns:1fr}
+}
+@container reservas (max-width:420px){
+  .staff .rrow{grid-template-columns:52px 48px minmax(0,1fr);gap:10px;padding:12px}
+  .staff .rrow .rtime b{font-size:18px}
+  .staff .rrow .rmesa{font-size:16px}
+  .staff .rmeta{gap:2px 10px;font-size:13px}
+  .staff .rrow .acts{gap:8px}
+  .staff .rtop b{flex-basis:100%}
+  .staff .rrow .acts .sbtn{padding:0 6px}
+}
+@media (min-width:1025px) and (max-width:1300px){.res-layout{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:1024px){.res-layout{grid-template-columns:minmax(0,1fr)}}
+/* teléfono: la barra superior entra completa, con el reloj entero */
+.main:has(.res-layout) .topbar .clk{flex:none}
+@media (max-width:480px){
+  .staff .content:has(.res-layout){padding:12px 12px 16px}
+  .main:has(.res-layout) .topbar{gap:8px}
+  .main:has(.res-layout) .topbar h1{font-size:20px}
+  .main:has(.res-layout) .topbar .club{width:34px;height:34px;flex:none}
+  .main:has(.res-layout) .topbar .tag{font-size:12px;padding:4px 8px;gap:5px}
+  .main:has(.res-layout) .topbar .clk{font-size:18px}
+}
+@media (max-width:380px){.main:has(.res-layout) .topbar .nova-firma{display:none}}
