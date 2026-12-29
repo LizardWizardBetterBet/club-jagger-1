@@ -351,7 +351,7 @@ function viewHome() {
 const ctop = (title, sub, back, href = '#/club') => `<div class="ctop">${back ? `<button class="icon-btn" data-act="${back}" aria-label="Volver">${ic('chevL')}</button>` : `<a class="icon-btn" href="${href}" aria-label="Volver">${ic('chevL')}</a>`}<img src="../carta-logo.png" alt="Club Jagger"><div class="t"><b>${title}</b><span>${sub}</span></div></div>`;
 const CLUB_ADDR = 'Av. Mitre 1155, Campana, Buenos Aires';
 const CLUB_MAPS = 'https://www.google.com/maps/search/?api=1&query=Av.+Mitre+1155,+Campana,+Buenos+Aires';
-const CLUB_WA = '5493489000000';
+const CLUB_WA = '5493489216598';
 const CLUB_GALLERY = [
   {src:'../media/ig-03-brindis-vino.jpg', title:'Brindis en la mesa', tag:'Noche Jagger', wide:true},
   {src:'../media/ig-05-brindis-amigas.jpg', title:'Tragos de autor', tag:'Barra'},
