@@ -1160,16 +1160,16 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 @media (min-width:1025px) and (max-width:1300px){.res-layout{grid-template-columns:minmax(0,1fr) 300px}}
 @media (max-width:1024px){.res-layout{grid-template-columns:minmax(0,1fr)}}
 /* teléfono: la barra superior entra completa, con el reloj entero */
-.main:has(.res-layout) .topbar .clk{flex:none}
+.staff .main .topbar .clk{flex:none}
 @media (max-width:480px){
   .staff .content:has(.res-layout){padding:12px 12px 16px}
-  .main:has(.res-layout) .topbar{gap:8px}
-  .main:has(.res-layout) .topbar h1{font-size:20px}
-  .main:has(.res-layout) .topbar .club{width:34px;height:34px;flex:none}
-  .main:has(.res-layout) .topbar .tag{font-size:12px;padding:4px 8px;gap:5px}
-  .main:has(.res-layout) .topbar .clk{font-size:18px}
+  .staff .main .topbar{gap:8px}
+  .staff .main .topbar h1{font-size:20px}
+  .staff .main .topbar .club{width:34px;height:34px;flex:none}
+  .staff .main .topbar .tag{font-size:12px;padding:4px 8px;gap:5px}
+  .staff .main .topbar .clk{font-size:18px}
 }
-@media (max-width:380px){.main:has(.res-layout) .topbar .nova-firma{display:none}}
+@media (max-width:380px){.staff .main .topbar .nova-firma{display:none}}
 
 /* Cocina y Barra: cada columna lleva el color de su estado en título, contador, comanda y botón */
 .staff .kcol{--c:var(--violet);--ch:var(--violet2);--cs:var(--violetSoft);--ct:var(--violetInk);border-radius:16px !important}
@@ -1311,3 +1311,22 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .panel .ph .muted{display:block;font-size:13px;line-height:1.3}
 .staff .panel .ph .icon-btn{width:44px;height:44px}
 @media (max-height:500px) and (orientation:landscape){.staff .panel .ph{padding:6px 12px}.staff .panel .ph .muted{display:none}}
+
+/* filas de platos compactas: estado y cantidades en la misma línea, pie bajo */
+.staff .panel .oi{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;grid-template-areas:"img name name amt" "st st ctrl ctrl" "note note note note";align-items:center;gap:4px 8px;padding:6px 0}
+.staff .panel .oi>div{display:contents}
+.staff .panel .oi img{grid-area:img;width:36px;height:36px;border-radius:10px}
+.staff .panel .oi>div>b{grid-area:name;padding:0;min-width:0}
+.staff .panel .oi .amt{grid-area:amt;position:static;margin:0}
+.staff .panel .oi small{grid-area:st;margin:0;gap:2px 6px;min-width:0}
+.staff .panel .oi-note{grid-area:note;justify-self:start;margin:0}
+.staff .panel .oi-ctrl{grid-area:ctrl;justify-self:end;margin:0;gap:4px}
+.staff .panel .oi-ctrl button{width:40px;height:40px;border-radius:11px}
+.staff .panel .oi-ctrl button.del{margin-left:12px}
+.staff .panel .oi-ctrl span{min-width:22px;font-size:16px}
+.staff .panel h4.sta{margin:8px 0 0}
+.staff .panel .ptotal{padding:8px 0}
+.staff .panel .ptotal b{font-size:24px}
+.staff .panel .pf{padding:8px 12px;gap:8px}
+.staff .panel .pf .btn{min-height:44px;font-size:14px}
+.staff .panel .pf .icon-btn{width:44px!important;height:44px!important}
