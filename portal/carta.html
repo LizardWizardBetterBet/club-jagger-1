@@ -17,7 +17,7 @@
 :root{--lat:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));--arriba:env(safe-area-inset-top,0px);--abajo:max(14px,env(safe-area-inset-bottom))}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:dark;background:#121110}
 :focus-visible{outline:2px solid #f2eee6;outline-offset:2px}
-body{margin:0;background:#121110;color:#f2eee6;font:300 14px/1.5 Poppins,system-ui,sans-serif;padding-bottom:calc(var(--abajo) + 92px)}
+body{margin:0;background:#121110;color:#f2eee6;font:300 14px/1.5 Poppins,system-ui,sans-serif;padding-bottom:calc(var(--abajo) + 30px)}
 header{position:relative;height:calc(250px + var(--arriba));display:flex;align-items:center;justify-content:center;overflow:hidden}
 header .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 35%}
 header::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,17,16,.35),rgba(18,17,16,.55) 55%,#121110)}
@@ -36,16 +36,10 @@ main{max-width:720px;margin:0 auto;padding:0 var(--lat)}
 section{padding-top:36px;scroll-margin-top:calc(var(--arriba) + 46px)}
 h2{display:flex;align-items:center;gap:14px;margin:0 0 10px;font:600 19px/1.25 "EB Garamond",serif;letter-spacing:.28em;text-transform:uppercase}
 h2::after{content:"";flex:1;min-width:20px;height:1px;background:#6d675d}
-.item{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-content:center;min-height:48px;margin:0 -12px 2px;padding:9px 12px;cursor:pointer;background:none;border:0;border-radius:6px;width:calc(100% + 24px);text-align:left;color:inherit;font:inherit}
-.item:disabled{cursor:default}
-.item:not(:disabled):active{background:#24211d}
-/* lo que ya está en el pedido queda marcado */
-.item:has(.n){background:#1e1b18;box-shadow:inset 3px 0 #f2eee6}
-@media(hover:hover) and (pointer:fine){.item:not(:disabled):hover{background:#1e1b18}}
+.item{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-content:center;min-height:48px;margin:0 -12px 2px;padding:9px 12px}
 .item h3{margin:0;overflow-wrap:anywhere;font:600 16px/1.3 "EB Garamond",serif;letter-spacing:.04em;text-transform:uppercase}
 .item .price{font:600 16px/1.3 "EB Garamond",serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .item p{margin:3px 0 0;color:#c4beb3;max-width:46ch}
-.item .n{display:inline-block;min-width:24px;margin-left:8px;padding:0 6px;letter-spacing:0;background:#f2eee6;color:#121110;border-radius:3px;font:500 13px/22px Poppins,sans-serif;text-align:center;vertical-align:2px}
 figure{margin:32px calc(0px - var(--lat)) 0}
 figure img{display:block;width:100%;height:240px;object-fit:cover}
 figure.tall img{height:auto}
@@ -61,30 +55,10 @@ figure.tall img{height:auto}
   .item p{font-size:14.5px;max-width:58ch}
 }
 .empty{color:#a39d92;padding:40px 0;text-align:center}
-.bar{position:fixed;left:calc(var(--lat) - 8px);right:calc(var(--lat) - 8px);bottom:var(--abajo);z-index:6;max-width:704px;margin:0 auto;height:58px;border:0;border-radius:10px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.55);background:#f2eee6;color:#121110;font-variant-numeric:lining-nums;font:600 18px "EB Garamond",serif;letter-spacing:.1em;white-space:nowrap;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
-/* la carta se funde detrás del botón, sin texto asomando por debajo */
-body:has(.bar:not([hidden]))::after{content:"";position:fixed;inset:auto 0 0;z-index:5;height:calc(var(--abajo) + 92px);background:linear-gradient(transparent,#121110 55%);pointer-events:none}
-.bar[hidden]{display:none}
-dialog{width:min(520px,100%);max-width:100%;max-height:88vh;max-height:88dvh;margin:auto auto 0;padding:10px var(--lat) 0;border:0;border-top:1px solid #6d675d;border-radius:16px 16px 0 0;background:#191715;color:#f2eee6;font:inherit}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-dialog::before{content:"";display:block;width:38px;height:4px;margin:0 auto 16px;border-radius:2px;background:#6d675d}
-@media(min-width:900px) and (pointer:fine){dialog{padding-top:24px}dialog::before{display:none}}
-dialog h2{margin-bottom:8px}
-.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #33302b}
-.row b{display:block;overflow-wrap:anywhere;font:600 17px/1.3 "EB Garamond",serif;text-transform:uppercase;letter-spacing:.04em}
-.step{display:flex;align-items:center;gap:4px}
-.step button{width:44px;height:44px;padding:0;cursor:pointer;border:1px solid #6d675d;border-radius:8px;background:none;color:#f2eee6;font-size:20px}
-.step span{min-width:28px;font-weight:500;font-size:16px;text-align:center}
-.total{position:sticky;bottom:calc(var(--abajo) + 62px);background:#191715;display:flex;justify-content:space-between;font:600 22px "EB Garamond",serif;font-variant-numeric:lining-nums;letter-spacing:.1em;text-transform:uppercase;margin:0;padding:16px 0 14px}
-.acts{position:sticky;bottom:0;padding-bottom:calc(var(--abajo) + 10px);background:#191715;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.acts button{height:52px;padding:0 8px;cursor:pointer;border:1px solid #6d675d;border-radius:8px;background:none;color:#f2eee6;font:500 14px Poppins,sans-serif}
-.acts button:last-child{background:#f2eee6;border-color:#f2eee6;color:#121110}
+.pedir{margin:44px 0 0;padding:20px 0 0;border-top:1px solid #33302b;color:#c4beb3;text-align:center}
 nav .tabs{position:relative}
 .tabs button.active{border-color:transparent}
 .tabs i{position:absolute;bottom:0;left:0;height:2px;width:0;background:#f2eee6;transition:translate .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1)}
-dialog[open]{animation:subir .3s cubic-bezier(.2,.8,.2,1)}
-.bar:not([hidden]){animation:subir .3s cubic-bezier(.2,.8,.2,1)}
-@keyframes subir{from{translate:0 100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="touch.css">
@@ -94,30 +68,26 @@ dialog[open]{animation:subir .3s cubic-bezier(.2,.8,.2,1)}
 <nav><div class="tabs" id="tabs" aria-label="Categorías"></div></nav>
 <div class="find"><input id="search" type="search" enterkeyhint="search" placeholder="Buscar en la carta" aria-label="Buscar en la carta"></div>
 <main id="menu"></main>
-<button class="bar" id="bar" type="button" hidden></button>
-<dialog id="dlg" aria-label="Tu pedido"><h2>Tu pedido</h2><div id="list"></div><p class="total"><span>Total</span><span id="total"></span></p><div class="acts"><button type="button" id="empty">Vaciar</button><button type="button" id="close">Seguir viendo</button></div></dialog>
+<main><p class="pedir">Para pedir, escaneá el QR de tu mesa en el bar.</p></main>
 <script src="touch.js"></script>
 <script>
-const $=s=>document.querySelector(s),menu=$('#menu'),tabs=$('#tabs'),search=$('#search'),bar=$('#bar'),dlg=$('#dlg'),list=$('#list');
+const $=s=>document.querySelector(s),menu=$('#menu'),tabs=$('#tabs'),search=$('#search');
 const fmt=n=>'$'+n.toLocaleString('es-AR');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const PHOTOS={'Hamburguesas':['photos/local-mesa.jpg'],'Picadas':['photos/local-ventana.jpg'],'Vinos y espumantes':['photos/local-barra.jpg'],'Bebidas de autor':['photos/carta-autor.jpg','tall']};
-let data=[];const basket=new Map(),ink=el('i');
+let data=[];const ink=el('i');
 const priced=m=>Number.isFinite(m.price)&&m.price>0;
 function render(){
   menu.replaceChildren();
   const q=norm(search.value.trim()),groups=new Map();
-  data.forEach((m,i)=>{if(q&&!norm(m.name+' '+(m.description||'')+' '+m.category).includes(q))return;(groups.get(m.category)||groups.set(m.category,[]).get(m.category)).push([m,i])});
+  data.forEach(m=>{if(q&&!norm(m.name+' '+(m.description||'')+' '+m.category).includes(q))return;(groups.get(m.category)||groups.set(m.category,[]).get(m.category)).push(m)});
   for(const [category,items] of groups){
     const sec=el('section');sec.dataset.cat=category;sec.append(el('h2','',category));
-    for(const [m,i] of items){
-      const it=el('button','item');it.type='button';it.dataset.i=i;
-      const left=el('div'),h=el('h3','',m.name),n=basket.get(i);
-      if(n)h.append(el('span','n',String(n)));
-      left.append(h);if(m.description)left.append(el('p','',m.description));
+    for(const m of items){
+      const it=el('div','item'),left=el('div');
+      left.append(el('h3','',m.name));if(m.description)left.append(el('p','',m.description));
       it.append(left,el('span','price',priced(m)?fmt(m.price):'Consultar'));
-      if(priced(m)){it.setAttribute('aria-label','Agregar '+m.name+', '+fmt(m.price));it.onclick=()=>change(i,1)}else it.disabled=true;
       sec.append(it);
     }
     if(!q&&PHOTOS[category]){const f=el('figure',PHOTOS[category][1]),im=el('img');im.src=PHOTOS[category][0];im.alt='';im.loading='lazy';f.append(im);sec.append(f)}
@@ -125,36 +95,6 @@ function render(){
   }
   if(!groups.size)menu.append(el('p','empty','No encontramos resultados.'));
 }
-function change(i,d){const n=(basket.get(i)||0)+d;n>0?basket.set(i,n):basket.delete(i);sync()}
-function sync(){
-  let qty=0,sum=0;list.replaceChildren();
-  for(const [i,n] of basket){
-    const m=data[i];qty+=n;sum+=n*m.price;
-    const row=el('div','row'),label=el('div'),step=el('div','step'),minus=el('button','','−'),plus=el('button','','+');
-    label.append(el('b','',m.name),el('span','',fmt(m.price*n)));
-    minus.type=plus.type='button';minus.setAttribute('aria-label','Quitar '+m.name);plus.setAttribute('aria-label','Agregar '+m.name);
-    minus.onclick=()=>change(i,-1);plus.onclick=()=>change(i,1);
-    step.append(minus,el('span','',String(n)),plus);row.append(label,step);list.append(row);
-  }
-  $('#total').textContent=fmt(sum);bar.hidden=!qty;
-  bar.replaceChildren(el('span','','Ver pedido · '+qty),el('span','',fmt(sum)));
-  if(!qty&&dlg.open)dlg.close();
-  // solo cambian las cantidades: la carta no se vuelve a dibujar, así no parpadea ni se corta el toque
-  for(const it of menu.querySelectorAll('.item')){
-    const n=basket.get(+it.dataset.i);let s=it.querySelector('.n');
-    if(!n){s?.remove();continue}
-    if(!s){s=el('span','n');it.querySelector('h3').append(s)}
-    if(s.textContent!==String(n)){s.textContent=n;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)s.animate([{scale:1},{scale:1.35},{scale:1}],{duration:260})}
-  }
-}
-bar.onclick=()=>dlg.showModal();// sale por donde entró
-function cerrar(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return dlg.close();
-  const a=dlg.animate([{translate:'0 0',opacity:1},{translate:'0 60%',opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
-  a.onfinish=()=>{dlg.close();a.cancel()};
-}
-$('#close').onclick=cerrar;
-dlg.addEventListener('cancel',e=>{e.preventDefault();cerrar()});$('#empty').onclick=()=>{basket.clear();sync()};
 function mark(){
   const secs=[...menu.querySelectorAll('section')];if(!secs.length)return;
   const s=[...secs].reverse().find(s=>s.getBoundingClientRect().top<=120)||secs[0];

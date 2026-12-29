@@ -504,9 +504,9 @@ function viewClub() {
           <button data-act="clubScroll" data-v="eventos">Eventos y Grupos (+8) ${ic('arrowR')}</button>
           <button data-act="clubScroll" data-v="ubicacion">Ubicación y Horarios ${ic('arrowR')}</button>
           <a href="#/carta">Ver la carta ${ic('arrowR')}</a>
-          <a href="#/mesa/5">Pedir por QR (Mesa 5) ${ic('qr')}</a>
         </div>
         <a class="gc-btn solid" href="#/reservar" style="width:100%">Reservar</a>
+        <p style="font-size:14px;color:var(--gc-ivory);margin:0">¿Ya estás en el bar? Escaneá el QR de tu mesa y pedí desde el celular.</p>
         <p style="font-size:12.5px;color:var(--gc-dim);margin-top:auto">${CLUB_ADDR}<br>Todos los días desde las 19 hs.</p>
       </aside>` : ''}
 
@@ -687,12 +687,7 @@ function viewClub() {
           </div>
         </div>
         <div class="gc-foot-bottom">
-          <span>Demo interactiva con datos de prueba · Sin cobros reales · Basada en templates MIT (Grilli &amp; Konva.js).</span>
-          <div class="staff-links">
-            <a href="#/personal/salon">Panel Personal</a>
-            <a href="#/presentacion">Modo Presentación</a>
-            <a href="#/">Inicio Demo</a>
-          </div>
+          <span>Basada en templates MIT (Grilli &amp; Konva.js).</span>
         </div>
       </div>
     </footer>
