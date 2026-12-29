@@ -1330,3 +1330,15 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .panel .pf{padding:8px 12px;gap:8px}
 .staff .panel .pf .btn{min-height:44px;font-size:14px}
 .staff .panel .pf .icon-btn{width:44px!important;height:44px!important}
+
+/* teléfono acostado: el menú lateral se reparte el alto y entra entero, "Salir" incluido */
+@media (max-height:500px) and (orientation:landscape){
+  .staff .rail{overflow:hidden;min-height:0;gap:1px}
+  .staff .rail .sp{display:none}
+  .staff .rail .navb{flex:1 1 0;min-height:0;justify-content:center;padding-block:0;gap:2px}
+}
+
+/* contraste AA (4,5:1): solo cambia el color del texto */
+.staff{--ink3:#6d6a86}
+.navb .badge{color:#190504}
+.staff .ckpi.hero span{color:#f3f0ff}
