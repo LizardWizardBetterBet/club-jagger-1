@@ -8,9 +8,9 @@ html:has(.sheet-bg:not(.sale),.modal-bg:not(.sale),.pos-bg:not(.sale),.gc-drawer
 /* filas que se deslizan de costado: frenan alineadas */
 .chips-x,.hscroll,.tabs,.pnav{scroll-snap-type:x proximity;overscroll-behavior-x:contain;scroll-padding-inline:16px}
 .chips-x>*,.hscroll>*,.tabs>button,.pnav>button{scroll-snap-align:start}
-.sheet,dialog{touch-action:pan-y}
-.gc-drawer{touch-action:pan-y}
-.gc-lightbox{touch-action:none}
+.sheet,dialog{touch-action:pan-y pinch-zoom}
+.gc-drawer{touch-action:pan-y pinch-zoom}
+.gc-lightbox{touch-action:pinch-zoom}
 
 /* iPhone hace zoom al escribir en campos de menos de 16px */
 @media (pointer:coarse){input,select,textarea{font-size:16px!important}}
