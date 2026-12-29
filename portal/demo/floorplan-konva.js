@@ -343,20 +343,21 @@
     // Ajuste responsivo estricto: SIEMPRE entra el 100% del plano sin recortes
     function fit() {
       const floor = container.closest('.floor');
-      const availW = floor
-        ? Math.max(200, floor.clientWidth - 20)
-        : Math.max(200, (container.clientWidth || viewW) - 12);
-      const viewportCap = Math.max(280, window.innerHeight - (floor ? 175 : 275));
-      const availH = floor && floor.clientHeight > 140
-        ? Math.max(200, floor.clientHeight - 20)
-        : Math.min(opts.maxHeight || 680, viewportCap);
-
-      const scale = Math.min(availW / viewW, availH / viewH, 1.15);
-      const pw = Math.max(180, Math.floor(viewW * scale));
-      const ph = Math.max(160, Math.floor(viewH * scale));
+      let availW, availH;
+      if (floor) {
+        // .floor .konva-slot ya es flex:1, su caja es el espacio real
+        availW = container.clientWidth || viewW;
+        availH = container.clientHeight || viewH;
+      } else {
+        availW = Math.max(200, (container.clientWidth || viewW) - 12);
+        availH = Math.min(opts.maxHeight || 680, Math.max(280, window.innerHeight - 275));
+      }
+      const scale = Math.max(0.1, Math.min(availW / viewW, availH / viewH, floor ? 1.5 : 1.15));
+      const pw = Math.floor(viewW * scale);
+      const ph = Math.floor(viewH * scale);
       stage.width(pw);
       stage.height(ph);
-      stage.scale({ x: pw / viewW, y: ph / viewH });
+      stage.scale({ x: scale, y: scale });
       stage.batchDraw();
     }
 
