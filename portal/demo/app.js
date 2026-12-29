@@ -255,7 +255,7 @@ const ui = {
   res:freshRes(),
   mesa:{tab:'carta', cart:new Map(), notes:new Map(), lastTable:null, arca:'Consumidor Final', arcaNote:'', ptsPhone:'', ptsSaved:false},
   menu:freshMenu(),
-  staff:{sel:null, resDate:today()},
+  staff:{sel:null, resDate:today(), kds:{}},
   ev:freshEv(),
   drawer:false,
   lightbox:null,
@@ -879,6 +879,10 @@ function tablePanel(t) {
       ${items.length ? `<button class="btn primary lg" data-act="openPay" data-id="${t.id}">${ic('cash')} Cobrar ${$$(acctTotal(a))}</button>` : ''}
     </div></aside>`;
 }
+/* En teléfonos en vertical las columnas de Cocina y Barra son secciones desplegables.
+   ui.staff.kds guarda solo lo que se tocó a mano; el resto: abiertas las que tienen comandas. */
+const kdsPlegable = matchMedia('(max-width:699px) and (orientation:portrait)');
+kdsPlegable.addEventListener('change', () => { if (route.name === 'personal') render(); });
 function staffKDS(st) {
   const tk = stationTickets(st);
   const cols = [
@@ -888,8 +892,10 @@ function staffKDS(st) {
   ];
   return `<div class="kds">${cols.map(c => {
       const list = tk.filter(x => x.status === c.s);
-      return `<section class="kcol k-${c.s} ${list.length ? '' : 'vacia'}">
-        <header class="kh"><span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span></header>
+      const pleg = kdsPlegable.matches, abierta = ui.staff.kds[`${st}-${c.s}`] ?? list.length > 0, idc = `kds-${st}-${c.s}`;
+      const cab = `<span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span>`;
+      return `<section class="kcol k-${c.s} ${list.length ? '' : 'vacia'} ${pleg ? `pleg ${abierta ? '' : 'cerrada'}` : ''}">
+        ${pleg ? `<button type="button" class="kh" data-act="kdsFold" data-col="${st}-${c.s}" aria-expanded="${abierta}" aria-controls="${idc}">${cab}${ic('chevL')}</button><div class="kfold" id="${idc}">` : `<header class="kh">${cab}</header>`}
         <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}">
           <div class="kth">
             <span class="mpill">${tname(x.tableId)}</span>
@@ -899,7 +905,7 @@ function staffKDS(st) {
           <ul>${x.items.map(i => `<li><span class="q">${i.qty}×</span><div class="ki"><b>${esc(i.name)}</b>${i.note ? `<span class="k-note">${esc(i.note)}</span>` : ''}</div></li>`).join('')}</ul>
           <div class="ka"><button class="kbtn ${c.b}" data-act="advance" data-st="${st}" data-key="${esc(x.key)}">${ic(c.ni)} ${c.next}</button></div>
         </article>`).join('')
-        : `<p class="kvacio">Sin pedidos</p>`}</div>
+        : `<p class="kvacio">Sin pedidos</p>`}</div>${pleg ? '</div>' : ''}
       </section>`;
     }).join('')}</div>`;
 }
@@ -1217,6 +1223,7 @@ const A = {
   filtroEstado: d => { ui.staff.filtro = ui.staff.filtro === d.v ? null : d.v; render(); },
   selTable: d => { ui.staff.sel = d.id || null; if (d.id && route.parts[1] !== 'salon') location.hash = '#/personal/salon'; else render(); },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },
+  kdsFold: (d, el) => { ui.staff.kds[d.col] = el.getAttribute('aria-expanded') !== 'true'; render(); },
   advance: d => {
     const [tid, batch, status] = d.key.split('|'), next = {pendiente:'preparando', preparando:'listo', listo:'entregado'}[status];
     const a = S.accounts[tid]; if (!a) return;
