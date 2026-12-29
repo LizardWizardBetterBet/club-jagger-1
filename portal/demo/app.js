@@ -1062,6 +1062,8 @@ function waNum(phone) {
   return n && '549' + n;
 }
 const waBtn = r => { const n = waNum(r.phone); return n ? `<a class="rwa" href="https://wa.me/${n}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp a ${esc(r.name)}">${WA_ICO}</a>` : ''; };
+// reserva ya sentada: abre su mesa (si son varias, la que tiene la cuenta)
+const verMesa = r => { const m = ids(r.tableId), id = m.find(acct) || m[0]; return `<button type="button" class="rver" data-act="selTable" data-id="${id}" aria-label="Ver ${tlow(id)}">En mesa ${ic('chevL')}</button>`; };
 function staffReservas() {
   const d = ui.staff.resDate, days = Array.from({length:7}, (_, i) => ymd(addDays(new Date(), i)));
   const list = S.reservations.filter(r => r.date === d).sort((a, b) => tmin(a.time) - tmin(b.time));
@@ -1079,11 +1081,11 @@ function staffReservas() {
           <div class="rtime"><b>${r.time}</b></div>
           <div class="rmesa">${ids(r.tableId).join('+<wbr>')}</div>
           <div class="rinfo">
-            <div class="rtop"><b>${esc(r.name)}</b>${r.status === 'confirmada' ? '' : `<span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span>`}</div>
+            <div class="rtop"><b>${esc(r.name)}</b>${r.status === 'confirmada' || r.status === 'llego' ? '' : `<span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span>`}</div>
             <div class="rmeta"><span class="rnum">Mesa <b>${ids(r.tableId).join('+')}</b></span><span>${ic('users')} ${r.people}<span class="rpers">pers.</span></span><span class="rtel">${ic('phone')} ${esc(r.phone || '—')}</span></div>
           </div>
           ${r.status === 'confirmada' ? `<div class="acts">${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn rmas" data-act="resMas" data-id="${r.id}" aria-expanded="${ui.staff.resMas === r.id}" aria-controls="mas-${r.id}" aria-label="Más opciones para ${esc(r.name)}">${ic('chevL')}</button></div>
-          <div class="rextra" id="mas-${r.id}"><div><div class="rpie"><span class="rtel2">${esc(r.phone || 'Sin teléfono')}</span><button class="sbtn" data-act="openReassign" data-id="${r.id}">${ic('transfer')} Mover</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}">${ic('x')} Cancelar</button>${waBtn(r)}</div></div></div>` : waBtn(r)}
+          <div class="rextra" id="mas-${r.id}"><div><div class="rpie"><span class="rtel2">${esc(r.phone || 'Sin teléfono')}</span><button class="sbtn" data-act="openReassign" data-id="${r.id}">${ic('transfer')} Mover</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}">${ic('x')} Cancelar</button>${waBtn(r)}</div></div></div>` : r.status === 'llego' ? verMesa(r) : waBtn(r)}
         </article>`).join('')
         : `<div class="kempty"><p>Sin reservas</p></div>`}</div>
       </section>

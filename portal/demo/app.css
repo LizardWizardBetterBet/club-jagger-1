@@ -1332,6 +1332,9 @@ body.jg .ctop .t b,body.jg .mh h2,body.jg h3.sect,body.jg .ticket .tt h2,body.jg
 .staff .rwa{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--line2);border-radius:12px;color:#128c4a;transition:background .15s,border-color .15s,color .15s}
 .staff .rwa svg{width:21px;height:21px}
 .staff .rwa:active{background:#128c4a;border-color:#128c4a;color:#fff}
+.staff .rver{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 10px 0 14px;border-radius:12px;background:var(--violetSoft);color:var(--violetInk);font-size:14.5px;font-weight:750;white-space:nowrap}
+.staff .rver svg.i{font-size:18px;rotate:180deg}
+.staff .rver:active{background:var(--violet);color:#fff}
 .staff .rrow .rmas,.staff :is(.rnum,.rpers,.rtel2){display:none}
 .staff .rrow .rmas svg.i{rotate:-90deg}
 .staff .rrow.abierta .rmas svg.i{rotate:90deg}
