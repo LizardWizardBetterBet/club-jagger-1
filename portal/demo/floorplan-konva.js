@@ -296,6 +296,7 @@
           shadowBlur: cls === 'sel' || isPicked ? 12 : 4,
           shadowOffsetY: 2,
           shadowOpacity: cls === 'no' ? 0 : 0.45,
+          shadowForStrokeEnabled: false, // evita un lienzo auxiliar por mesa: el plano se redibuja mucho más rápido
         });
         grp.add(shape);
 
@@ -420,8 +421,6 @@
       stage.batchDraw();
     }
 
-    bgLayer.draw();
-    tablesLayer.draw();
     fit();
 
     const rec = { stage, ro: null, rafId: 0, centro: () => {
