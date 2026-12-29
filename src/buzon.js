@@ -11,6 +11,7 @@ const MAX_PENDIENTES = 200;
 // La web reserva desde 5 personas; hasta 8 entran en una mesa o en dos juntas, y más van como consulta al local.
 const PERSONAS = { '/jagger/reservar': [5, 8], '/jagger/evento': [9, 80] };
 const SECTORES = ['Salón', 'Vereda'];
+const ULTIMA_HORA = '21:30'; // la última hora que se puede pedir por la web
 
 const error = (estado, texto) => ({ estado, cuerpo: { error: texto } });
 
@@ -54,6 +55,9 @@ export class Buzon extends DurableObject {
       return error(400, 'Revisá los datos.');
     }
     if (estaCerrado(datos.date)) return error(400, 'Ese día el local está cerrado. Elegí otro.');
+    if (ruta === '/jagger/reservar' && String(datos.time) > ULTIMA_HORA) {
+      return error(400, `Por la web se reserva hasta las ${ULTIMA_HORA}.`);
+    }
     const [minimo, maximo] = PERSONAS[ruta];
     if (Number(datos.people) < minimo) return error(400, `Es a partir de ${minimo} personas.`);
     if (Number(datos.people) > maximo) return error(400, `Es hasta ${maximo} personas.`);
