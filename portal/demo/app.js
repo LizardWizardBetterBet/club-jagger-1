@@ -241,8 +241,10 @@ const ITEM_IC = {pendiente:'clock', preparando:'flame', listo:'checkCircle', ent
 /* ---------- Router ---------- */
 let route = {name:'home', parts:[]};
 function parseHash() { const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean); return {name: parts[0] || 'home', parts}; }
-window.addEventListener('hashchange', () => { clearTimeout(toastT); $('#toast')?.classList.remove('show'); const antes = route.name; route = parseHash();
+window.addEventListener('hashchange', () => { clearTimeout(toastT); $('#toast')?.classList.remove('show'); const antes = route.name, secAntes = route.parts[1] || 'salon'; route = parseHash();
   const pintar = () => { closeAll(true); render(true); };
+  // entre secciones de gestión se mueve solo el contenido: las barras quedan quietas
+  if (antes === 'personal' && route.name === 'personal') return cambiarSeccion(secAntes, pintar);
   // cambio de pantalla: empuje como en una app (sin soporte del navegador, pinta directo)
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return pintar();
   document.documentElement.classList.toggle('volver', route.name === 'club' || (route.name === 'home' && antes !== 'home'));
@@ -337,6 +339,7 @@ function render(scrollTop) {
   // misma pantalla: se actualiza en el lugar; pantalla nueva: se dibuja de cero
   const misma = !scrollTop && r === prevView;
   const pintar = html => misma ? morph(app, html) : (app.innerHTML = html);
+  const filasAntes = r === 'personal' && clavesDe();
   if (r === 'carta' && prevView !== 'carta') ui.menu = freshMenu();
   prevView = r;
   document.documentElement.dataset.view = r;
@@ -356,6 +359,7 @@ function render(scrollTop) {
     else pintar(viewHome());
     document.querySelectorAll('#app [data-qr]').forEach(el => { el.innerHTML = qrSVG(el.dataset.qr); });
     mountKonvaPlans(app);
+    if (filasAntes) entrarNuevas(filasAntes);
     const dia = app.querySelector('.res-days .rday.on'); // el día elegido siempre a la vista en la fila deslizable
     if (dia) dia.parentElement.scrollLeft = dia.offsetLeft - (dia.parentElement.clientWidth - dia.offsetWidth) / 2;
   } catch (err) {
@@ -364,6 +368,37 @@ function render(scrollTop) {
   }
   if (scrollTop) window.scrollTo(0, 0);
   tick();
+}
+/* ---------- Movimiento en gestión ---------- */
+const SUAVE = 'cubic-bezier(.2,.8,.2,1)';
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FILAS = '.staff :is(.kt,.rrow,.ev-card,.crow2)';
+const clavesDe = () => new Set([...app.querySelectorAll(FILAS)].map(e => e.dataset.key));
+// lo que no estaba en pantalla entra de a uno
+function entrarNuevas(antes) {
+  if (sinMovimiento()) return;
+  [...app.querySelectorAll(FILAS)].filter(e => !antes.has(e.dataset.key)).forEach((e, i) =>
+    e.animate([{opacity:0, translate:'0 14px'}, {opacity:1, translate:'0 0'}], {duration:300, delay:Math.min(i, 8) * 40, easing:SUAVE, fill:'backwards'}));
+}
+// lo que sale se corre, se desvanece y libera su lugar; recién después se redibuja
+function sacarFila(el, listo) {
+  if (!el || sinMovimiento()) return listo();
+  const alto = el.offsetHeight, hueco = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
+  Object.assign(el.style, {pointerEvents:'none', overflow:'hidden', minHeight:0});
+  el.animate([
+    {height:`${alto}px`, marginBottom:0, opacity:1, translate:'0 0', easing:'cubic-bezier(.4,0,1,1)'},
+    {height:`${alto}px`, marginBottom:0, opacity:0, translate:'36px 0', offset:.5, easing:SUAVE},
+    {height:0, marginBottom:`${-hueco}px`, opacity:0, translate:'36px 0'}
+  ], {duration:340, fill:'forwards'}).onfinish = listo;
+}
+function cambiarSeccion(antes, pintar) {
+  const marca = () => [...app.querySelectorAll('.navb.on')].find(b => b.offsetWidth)?.getBoundingClientRect();
+  const desde = marca(); pintar();
+  const hacia = marca(), i = k => SECTIONS.findIndex(s => s.k === k), ahora = route.parts[1] || 'salon';
+  if (sinMovimiento() || antes === ahora) return;
+  if (desde && hacia) [...app.querySelectorAll('.navb.on')].find(b => b.offsetWidth).animate([{translate:`${desde.x - hacia.x}px ${desde.y - hacia.y}px`}, {translate:'0 0'}], {duration:320, easing:SUAVE, pseudoElement:'::before'});
+  app.querySelector('.staff .content')?.animate([{opacity:0, translate:`${i(ahora) > i(antes) ? 28 : -28}px 0`}, {opacity:1, translate:'0 0'}], {duration:280, easing:SUAVE});
+  app.querySelectorAll('.staff .mbar2 .tr i').forEach((b, n) => b.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration:620, delay:120 + n * 60, easing:SUAVE, fill:'backwards'}));
 }
 let rsT;
 window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (landscape() !== lastLand) render(); }, 150); });
@@ -1003,7 +1038,7 @@ function staffKDS(st) {
       const cab = `<span class="kdot ${c.dot}"></span><span>${c.t}</span><span class="n">${list.length}</span>`;
       return `<section class="kcol k-${c.s} ${list.length ? '' : 'vacia'} ${pleg ? `pleg ${abierta ? '' : 'cerrada'}` : ''}">
         ${pleg ? `<button type="button" class="kh" data-act="kdsFold" data-col="${st}-${c.s}" aria-expanded="${abierta}" aria-controls="${idc}">${cab}${ic('chevL')}</button><div class="kfold" id="${idc}">` : `<header class="kh">${cab}</header>`}
-        <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}">
+        <div class="kb">${list.length ? list.map(x => `<article class="kt ${c.s}" data-key="${esc(x.key)}">
           <div class="kth">
             <span class="mpill">${tname(x.tableId)}</span>
             <span class="ksrc ${x.by === 'QR' ? 'qr' : ''}">${x.by === 'QR' ? 'QR' : 'Mozo'}</span>
@@ -1029,20 +1064,21 @@ function staffReservas() {
           <div class="res-days">${days.map(k => `<button class="rday ${k === d ? 'on' : ''}" data-act="staffResDate" data-v="${k}" aria-pressed="${k === d}">${dateLabel(k).replace(/^(\S+) (.+)$/, '<b>$1</b><span>$2</span>')}</button>`).join('')}</div>
           <div class="res-kpis"><span>${ic('calendar')} <b>${active.length}</b> ${active.length === 1 ? 'reserva' : 'reservas'}</span><span>${ic('users')} <b>${people}</b> ${people === 1 ? 'persona' : 'personas'}</span></div>
         </div>
-        <div class="rlist">${list.length ? list.map(r => `<article class="rrow ${r.status === 'cancelada' ? 'cancel' : r.status === 'finalizada' ? 'fin' : ''} ${r.status === 'llego' ? 'arrived' : ''}">
+        <div class="rlist">${list.length ? list.map(r => `<article class="rrow ${r.status === 'cancelada' ? 'cancel' : r.status === 'finalizada' ? 'fin' : ''} ${r.status === 'llego' ? 'arrived' : ''} ${ui.staff.resMas === r.id ? 'abierta' : ''}" data-key="${d}-${r.id}">
           <div class="rtime"><b>${r.time}</b></div>
           <div class="rmesa">${ids(r.tableId).join('+<wbr>')}</div>
           <div class="rinfo">
-            <div class="rtop"><b>${esc(r.name)}</b><span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span></div>
+            <div class="rtop"><b>${esc(r.name)}</b>${r.status === 'confirmada' ? '' : `<span class="tag ${stTxt[r.status][1]}">${stTxt[r.status][0]}</span>`}</div>
             <div class="rmeta"><span>${ic('users')} ${r.people}</span><span>${ic('phone')} ${esc(r.phone || '—')}</span></div>
           </div>
-          <div class="acts">${r.status === 'confirmada' ? `${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn" data-act="openReassign" data-id="${r.id}">${ic('transfer')} Mover</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}">${ic('x')} Cancelar</button>` : ''}</div>
+          ${r.status === 'confirmada' ? `<div class="acts">${d === today() ? `<button class="sbtn primary" data-act="resArrive" data-id="${r.id}">${ic('door')} Llegó</button>` : ''}<button class="sbtn rmas" data-act="resMas" data-id="${r.id}" aria-expanded="${ui.staff.resMas === r.id}" aria-controls="mas-${r.id}" aria-label="Más opciones para ${esc(r.name)}">${ic('chevL')}</button></div>
+          <div class="rextra" id="mas-${r.id}"><div><button class="sbtn" data-act="openReassign" data-id="${r.id}">${ic('transfer')} Mover</button><button class="sbtn danger" data-act="staffCancel" data-id="${r.id}">${ic('x')} Cancelar</button></div></div>` : ''}
         </article>`).join('')
         : `<div class="kempty"><p>Sin reservas</p></div>`}</div>
       </section>
       <aside class="ev-panel">
         <header class="ev-hd"><h3>${ic('sparkles')} Eventos (+8)</h3><span class="ev-cnt">${evs.length}</span></header>
-        <div class="ev-list">${evs.length ? evs.map(ev => `<article class="ev-card ${ev.status === 'contactado' ? 'done' : ''}">
+        <div class="ev-list">${evs.length ? evs.map(ev => `<article class="ev-card ${ev.status === 'contactado' ? 'done' : ''}" data-key="${ev.id}">
           <div class="ev-top"><span class="ev-pill">${ic('users')} ${ev.people}</span><b>${esc(ev.name)}</b><span class="tag ${ev.status === 'contactado' ? 'ok' : 'res'}" style="margin-left:auto">${ev.status === 'contactado' ? 'Listo' : 'Nueva'}</span></div>
           <div class="ev-meta"><span>${ic('calendar')} ${dateLabel(ev.date)}</span><span>${esc(ev.sector)}</span><span>${esc(ev.phone || '—')}</span></div>
           ${ev.notes ? `<p class="ev-note">${esc(ev.notes)}</p>` : ''}
@@ -1095,10 +1131,10 @@ function staffCaja() {
       </div>
       <section class="ccard caja-hist">
         <header class="ccard-hd"><h3>${ic('receipt')} Cobros</h3><span class="muted">${c.length}</span></header>
-        <div class="ctable">${c.length ? c.slice().reverse().slice(0, 8).map(x => `<div class="crow2">
+        <div class="ctable">${c.length ? c.slice().reverse().slice(0, 8).map(x => `<div class="crow2" data-key="${x.id}">
           <span class="ctb">${x.tableId}</span>
           <div class="cinfo">
-            <div class="ctop2"><b>${tname(x.tableId)}</b><span class="arca-tag">${esc((x.arca || 'Consumidor Final').startsWith('Factura') ? x.arca.slice(0, 9) : 'CF')}</span></div>
+            <div class="ctop2"><b>${tname(x.tableId)}</b><span class="arca-tag">${esc((x.arca || 'Consumidor Final').startsWith('Factura') ? x.arca.slice(0, 9) : 'Cons. Final')}</span></div>
             <small class="muted">${hhmm(x.at)} · ${x.method}</small>
           </div>
           <b class="camt">${$$(x.total)}</b>
@@ -1352,17 +1388,18 @@ const A = {
   },
   dismissCall: d => { S.calls = S.calls.filter(c => c.id !== d.id); commit(); },
   kdsFold: (d, el) => { ui.staff.kds[d.col] = el.getAttribute('aria-expanded') !== 'true'; render(); },
-  advance: d => {
+  advance: (d, el) => {
     const [tid, batch, status] = d.key.split('|'), next = {pendiente:'preparando', preparando:'listo', listo:'entregado'}[status];
     const a = S.accounts[tid]; if (!a) return;
     a.items.forEach(i => { if (i.batch === batch && i.station === d.st && i.status === status) i.status = next; });
-    commit(); if (next === 'listo') toast(`${tname(tid)}: listo para servir`);
+    save(); sacarFila(el?.closest('.kt'), () => { render(); if (next === 'listo') toast(`${tname(tid)}: listo para servir`); });
   },
   deliverReady: d => { S.accounts[d.id].items.forEach(i => { if (i.status === 'listo') i.status = 'entregado'; }); commit(); toast('Entregado en la mesa', 'check'); },
   itemAdd: d => { const a = S.accounts[d.id]; const it = a && a.items.find(x => x.uid === d.uid); if (!it) return; it.qty += 1; commit(); },
   itemSub: d => { const a = S.accounts[d.id]; if (!a) return; const it = a.items.find(x => x.uid === d.uid); if (!it) return; if (it.qty > 1) it.qty -= 1; else a.items = a.items.filter(x => x.uid !== d.uid); if (!a.items.length) delete S.accounts[d.id]; commit(); },
   itemDel: d => { const a = S.accounts[d.id]; if (!a) return; a.items = a.items.filter(x => x.uid !== d.uid); if (!a.items.length) delete S.accounts[d.id]; commit(); toast('Ítem quitado del pedido', 'x'); },
   resArrive: d => { const r = S.reservations.find(x => x.id === d.id); if (!r) return; r.status = 'llego'; const f = ids(r.tableId)[0]; if (!S.accounts[f]) S.accounts[f] = {openedAt:Date.now(), guest:r.name, items:[]}; else S.accounts[f].guest ||= r.name; commit(); toast(`${esc(r.name)} en la ${tlow(r.tableId)}`, 'door'); },
+  resMas: d => { ui.staff.resMas = ui.staff.resMas === d.id ? null : d.id; render(); },
   staffResDate: d => { ui.staff.resDate = d.v; render(); },
   staffCancel: d => { if (!confirm('¿Cancelar esta reserva?')) return; const r = S.reservations.find(x => x.id === d.id); if (r) r.status = 'cancelada'; commit(); },
   openReassign: d => {
