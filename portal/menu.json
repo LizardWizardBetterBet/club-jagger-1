@@ -1,5 +1,37 @@
 [
  {
+  "category": "Platitos",
+  "name": "Start Me Up",
+  "price": 15000,
+  "description": "Papas fritas, cheddar fundido, panceta crocante y verdeo.",
+  "photo": "f17"
+ },
+ {
+  "category": "Platitos",
+  "name": "Clásicas",
+  "price": 8000,
+  "description": "Papas fritas, aderezos a elección: BBQ, barbacoa, Mil Islas o mostaza.",
+  "photo": "f18"
+ },
+ {
+  "category": "Platitos",
+  "name": "Rabas",
+  "price": 25000,
+  "description": "Con salsa alioli de berenjenas ahumadas y provenzal."
+ },
+ {
+  "category": "Platitos",
+  "name": "Bastones de muzzarella",
+  "price": 15000,
+  "description": "Apanados crocantes, con barbacoa de la casa."
+ },
+ {
+  "category": "Platitos",
+  "name": "Buñuelos de espinaca y muzzarella",
+  "price": 15000,
+  "description": "Con salsa barbacoa de la casa y alioli."
+ },
+ {
   "category": "Braseados",
   "name": "Gimme Shelter",
   "price": 20000,
@@ -10,14 +42,14 @@
   "category": "Braseados",
   "name": "Midnight Rambler",
   "price": 20000,
-  "description": "Vacío braseado en Malbec, rúcula, tomate fresco, queso Dambo fundido y alioli de berenjenas ahumadas. Con papas fritas.",
+  "description": "Vacío braseado en Malbec, rúcula, tomate fresco, queso Dumbo fundido y alioli de berenjenas ahumadas. Con papas fritas.",
   "photo": "f02"
  },
  {
   "category": "Hamburguesas",
   "name": "Brown Sugar",
   "price": 20000,
-  "description": "Medallón de 200 g de tapa de asado, lechuga, tomate, cebolla, salsa Mil Islas y hongos de estación salteados. Pan brioche de papa. Con papas fritas.",
+  "description": "Medallón de 200 g de tapa de asado, lechuga, tomate, cebolla, salsa Mil Islas, cheddar fundido y pan brioche de papa. Con papas fritas.",
   "photo": "f03"
  },
  {
@@ -45,7 +77,7 @@
   "category": "Pizzas",
   "name": "Mozzarella",
   "price": 18000,
-  "description": "Mozzarella, salsa de tomate fresco y orégano.",
+  "description": "Pizza de mozzarella.",
   "photo": "f07"
  },
  {
@@ -66,7 +98,7 @@
   "category": "Pizzas",
   "name": "Beast of Burden",
   "price": 22000,
-  "description": "Mozzarella, hongos de estación salteados, rúcula, tomates cherry asados y pesto genovese.",
+  "description": "Mozzarella, hongos de estación salteados, rúcula, tomates cherry asados y romesco de pimientos amarillos.",
   "photo": "f10"
  },
  {
@@ -99,45 +131,31 @@
  },
  {
   "category": "Picadas",
-  "name": "Picada caliente · para 2",
+  "name": "Picada caliente · mediana",
   "price": 39000,
-  "description": "Milanesa de ternera, croquetas de papa, papas fritas, buñuelos de espinaca, albóndigas estofadas, bastoncitos de mozzarella y panificación.",
+  "description": "Comen 2, pican 3. Milanesa de ternera, croquetas de papa, papas fritas, buñuelos de espinaca, albóndigas estofadas, bastoncitos de mozzarella y panificación.",
   "photo": "f15"
  },
  {
   "category": "Picadas",
-  "name": "Picada caliente · para 4",
+  "name": "Picada caliente · grande",
   "price": 49000,
-  "description": "Milanesa de ternera, croquetas de papa, papas fritas, buñuelos de espinaca, albóndigas estofadas, bastoncitos de mozzarella y panificación.",
+  "description": "Comen 4, pican 5. Milanesa de ternera, croquetas de papa, papas fritas, buñuelos de espinaca, albóndigas estofadas, bastoncitos de mozzarella y panificación.",
   "photo": "f15"
  },
  {
   "category": "Picadas",
-  "name": "Picada de mar · para 2",
+  "name": "Picada de mar · mediana",
   "price": 49000,
-  "description": "Rabas, cornalitos, mejillones a la provenzal, tentáculos en escabeche, papas fritas, panes y alioli de berenjenas asadas.",
+  "description": "Comen 2, pican 3. Rabas, cornalitos, mejillones a la provenzal, papas fritas, buñuelos de espinaca, bastoncitos de mozzarella, panes con dips de alioli y barbacoa.",
   "photo": "f16"
  },
  {
   "category": "Picadas",
-  "name": "Picada de mar · para 4",
+  "name": "Picada de mar · grande",
   "price": 59000,
-  "description": "Rabas, cornalitos, mejillones a la provenzal, tentáculos en escabeche, papas fritas, panes y alioli de berenjenas asadas.",
+  "description": "Comen 4, pican 5. Rabas, cornalitos, mejillones a la provenzal, papas fritas, buñuelos de espinaca, bastoncitos de mozzarella, panes con dips de alioli y barbacoa.",
   "photo": "f16"
- },
- {
-  "category": "Fritas",
-  "name": "Start Me Up",
-  "price": 15000,
-  "description": "Papas fritas, cheddar fundido, panceta crocante y verdeo.",
-  "photo": "f17"
- },
- {
-  "category": "Fritas",
-  "name": "Clásicas",
-  "price": 8000,
-  "description": "Papas fritas, aderezos a elección: BBQ, barbacoa, Mil Islas o mostaza.",
-  "photo": "f18"
  },
  {
   "category": "Al plato",
@@ -158,6 +176,12 @@
   "price": 18000,
   "description": "Hojas verdes, tomates cherry, hongos de estación salteados, cebolla morada y crutones. Huevo duro y pollo salteado opcionales.",
   "photo": "f20"
+ },
+ {
+  "category": "Al plato",
+  "name": "Pollo grillé al limón",
+  "price": 20000,
+  "description": "Con ensalada de estación o fritas."
  },
  {
   "category": "Postres",
@@ -294,16 +318,16 @@
  },
  {
   "category": "Vinos y espumantes",
-  "name": "Cordero con piel de lobo Cabernet Sauvignon",
-  "price": 12000,
-  "description": ""
- },
- {
-  "category": "Vinos y espumantes",
   "name": "Don David Syrah Tinto",
   "price": 18000,
   "description": "750 ml.",
   "photo": "d12"
+ },
+ {
+  "category": "Vinos y espumantes",
+  "name": "Cordero con piel de lobo Cabernet Sauvignon",
+  "price": 12000,
+  "description": "750 ml."
  },
  {
   "category": "Vinos y espumantes",
@@ -358,14 +382,14 @@
   "category": "Bebidas de autor",
   "name": "La Pulga",
   "price": 12000,
-  "description": "400 ml. Vino Syrah, infusión de yerba mate, gaseosa lima-limón; menta y limón deshidratado.",
+  "description": "400 ml. Vino Syrah, infusión de yerba mate, gaseosa lima-limón y jugo de lima; menta fresca y limón deshidratado.",
   "photo": "d17"
  },
  {
   "category": "Bebidas de autor",
   "name": "El Comandante",
   "price": 20000,
-  "description": "600 ml. Jack Daniel’s clarificado de Marroc, almíbar simple, angostura de chocolate y champagne extra brut.",
+  "description": "600 ml. Beefeater, jugo de arándanos, almíbar de frutos rojos, jugo de lima y tónica; frutos rojos congelados y rodaja de limón.",
   "photo": "d18"
  },
  {
@@ -379,42 +403,42 @@
   "category": "Los de siempre",
   "name": "Fernet con Coca",
   "price": 9000,
-  "description": "430 ml. Fernet Branca y Coca-Cola.",
+  "description": "450 ml. Fernet Branca y Coca-Cola.",
   "photo": "d20"
  },
  {
   "category": "Los de siempre",
   "name": "Smirnoff + Speed",
   "price": 12000,
-  "description": "430 ml. Consultar sabores.",
+  "description": "450 ml. Consultar sabores.",
   "photo": "d05"
  },
  {
   "category": "Los de siempre",
   "name": "Absolut + Speed",
   "price": 15000,
-  "description": "430 ml. Consultar sabores.",
+  "description": "450 ml. Consultar sabores.",
   "photo": "d05"
  },
  {
   "category": "Los de siempre",
   "name": "Gin Tonic",
   "price": 8000,
-  "description": "430 ml. Gordon’s y tónica, consultar sabores.",
+  "description": "450 ml. Gordon’s y tónica, consultar sabores.",
   "photo": "d11"
  },
  {
   "category": "Los de siempre",
   "name": "Garibaldi",
   "price": 8000,
-  "description": "430 ml. Campari y jugo de naranja Citric.",
+  "description": "450 ml. Campari y jugo de naranja Citric.",
   "photo": "d21"
  },
  {
   "category": "Los de siempre",
   "name": "Cuba Libre",
   "price": 8000,
-  "description": "430 ml. Bacardí dorado, Coca-Cola y rodaja de limón.",
+  "description": "450 ml. Bacardí dorado, Coca-Cola y rodaja de limón.",
   "photo": "d20"
  },
  {
@@ -428,70 +452,70 @@
   "category": "Los de siempre",
   "name": "Negroni",
   "price": 10000,
-  "description": "430 ml. Gordon’s, Campari, Martini Rosso y piel de naranja.",
+  "description": "450 ml. Gordon’s, Campari, Martini Rosso y piel de naranja.",
   "photo": "d22"
  },
  {
   "category": "Los de siempre",
   "name": "Mojito cubano / Virgin",
   "price": 10000,
-  "description": "430 ml. Bacardí dorado, lima, menta, azúcar y agua gasificada. Virgin al mismo precio.",
+  "description": "450 ml. Bacardí dorado, lima, menta, azúcar y agua gasificada. Virgin al mismo precio.",
   "photo": "d23"
  },
  {
   "category": "Los de siempre",
   "name": "Tom Collins",
   "price": 10000,
-  "description": "430 ml. Gordon’s, mix sour, agua gasificada y limón.",
+  "description": "450 ml. Gordon’s, mix sour, agua gasificada y limón.",
   "photo": "d11"
  },
  {
   "category": "Los de siempre",
   "name": "Aperol Spritz",
   "price": 10000,
-  "description": "430 ml. Aperol, Champagne extra brut y soda.",
+  "description": "450 ml. Aperol, Champagne extra brut y soda.",
   "photo": "d24"
  },
  {
   "category": "Los de siempre",
   "name": "Daikiri Frozen / Virgin",
   "price": 10000,
-  "description": "430 ml. Bacardí blanco, azúcar, hielo y fruta. Virgin al mismo precio.",
+  "description": "450 ml. Bacardí blanco, azúcar, hielo y fruta. Virgin al mismo precio.",
   "photo": "d16"
  },
  {
   "category": "Los de siempre",
   "name": "Sex on the Beach / Virgin",
   "price": 10000,
-  "description": "430 ml. Vodka, naranja, licor de durazno y granadina. Virgin al mismo precio.",
+  "description": "450 ml. Vodka, naranja, licor de durazno y granadina. Virgin al mismo precio.",
   "photo": "d16"
  },
  {
   "category": "Los de siempre",
   "name": "Piña Colada Frozen / Virgin",
   "price": 15000,
-  "description": "430 ml. Ron blanco, leche de coco, hielo y ananá. Virgin al mismo precio.",
+  "description": "450 ml. Ron blanco, leche de coco, hielo y ananá. Virgin al mismo precio.",
   "photo": "d19"
  },
  {
   "category": "Mocktails",
   "name": "Limonada tradicional",
   "price": 5000,
-  "description": "430 ml. Lima, almíbar simple, hielo y agua sin gas.",
+  "description": "450 ml. Lima, almíbar simple, hielo y agua sin gas.",
   "photo": "d02"
  },
  {
   "category": "Mocktails",
   "name": "Limonada frutos rojos / maracuyá",
   "price": 8000,
-  "description": "430 ml. Base tradicional y frutos rojos o maracuyá.",
+  "description": "450 ml. Base tradicional y frutos rojos o maracuyá.",
   "photo": "d16"
  },
  {
   "category": "Mocktails",
   "name": "Limonada menta y jengibre",
   "price": 8000,
-  "description": "430 ml. Base tradicional, menta fresca y almíbar de jengibre.",
+  "description": "450 ml. Base tradicional, menta fresca y almíbar de jengibre.",
   "photo": "d23"
  },
  {
@@ -510,10 +534,9 @@
  },
  {
   "category": "Medidas",
-  "name": "Jack Daniel’s",
+  "name": "Jack Daniel’s Black / Honey",
   "price": 12000,
-  "description": "60 ml.",
-  "photo": "d18"
+  "description": "60 ml."
  },
  {
   "category": "Medidas",
@@ -526,7 +549,7 @@
   "category": "Medidas",
   "name": "Jameson",
   "price": 10000,
-  "description": ""
+  "description": "60 ml."
  },
  {
   "category": "Medidas",
@@ -544,6 +567,12 @@
  },
  {
   "category": "Medidas",
+  "name": "Beefeater",
+  "price": 12000,
+  "description": "60 ml."
+ },
+ {
+  "category": "Medidas",
   "name": "Tanqueray",
   "price": 12000,
   "description": "60 ml.",
@@ -551,15 +580,9 @@
  },
  {
   "category": "Medidas",
-  "name": "Beefeater",
-  "price": 12000,
-  "description": ""
- },
- {
-  "category": "Medidas",
   "name": "Johnnie Walker Black Label",
   "price": 15000,
-  "description": "60 ml. Consultar precio.",
+  "description": "60 ml.",
   "photo": "d18"
  },
  {

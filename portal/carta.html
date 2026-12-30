@@ -37,6 +37,8 @@ section{padding-top:36px;scroll-margin-top:calc(var(--arriba) + 46px)}
 h2{display:flex;align-items:center;gap:14px;margin:0 0 10px;font:600 19px/1.25 "EB Garamond",serif;letter-spacing:.28em;text-transform:uppercase}
 h2::after{content:"";flex:1;min-width:20px;height:1px;background:#6d675d}
 .item{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-content:center;min-height:48px;margin:0 -12px 2px;padding:9px 12px}
+.item.foto{grid-template-columns:72px 1fr auto;align-content:start;column-gap:14px;margin-bottom:8px}
+.item.foto img{width:72px;height:72px;object-fit:cover;border-radius:6px}
 .item h3{margin:0;overflow-wrap:anywhere;font:600 16px/1.3 "EB Garamond",serif;letter-spacing:.04em;text-transform:uppercase}
 .item .price{font:600 16px/1.3 "EB Garamond",serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .item p{margin:3px 0 0;color:#c4beb3;max-width:46ch}
@@ -76,6 +78,34 @@ const fmt=n=>'$'+n.toLocaleString('es-AR');
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const PHOTOS={'Hamburguesas':['photos/local-mesa.jpg'],'Picadas':['photos/local-ventana.jpg'],'Vinos y espumantes':['photos/local-barra.jpg'],'Bebidas de autor':['photos/carta-autor.jpg','tall']};
+// fotos por nombre, porque la lista puede venir del sistema del local
+const FOTOS={"start me up": "f17", "clasicas": "f18", "rabas": "p1", "bastones de muzzarella": "p2", "bunuelos de espinaca y muzzarella": "p3", "gimme shelter": "f01", "midnight rambler": "f02", "brown sugar": "f03", "bitch": "f04", "wild horses": "f05", "dead flowers": "f06", "mozzarella": "f07", "mozzarella especial": "f08", "miss you": "f09", "beast of burden": "f10", "jagger": "f11", "napolitana": "f12", "(i can’t get no) satisfaction": "f13", "the last time": "f14", "picada caliente · mediana": "f15", "picada caliente · grande": "f15", "picada de mar · mediana": "f16", "picada de mar · grande": "f16", "sympathy for the devil": "f19", "ruby tuesday": "f20", "pollo grille al limon": "po1", "angie": "f21", "flan con dulce de leche y crema": "f22", "little queenie": "f23", "milanesa de ternera": "f24", "agua sin gas / con gas": "d01", "agua saborizada": "d02", "coca-cola / zero": "d03", "sprite / zero": "d04", "speed": "d05", "corona": "bt1", "patagonia 24/7": "bt2", "patagonia amber": "bt3", "patagonia lager del sur": "bt4", "sin sol no hay corona": "d07", "avistamientos": "r5", "encuentro cercano": "r5", "anomalia calculada": "r6", "gin tonic lumpen": "r4", "cordero con piel de lobo malbec": "d12", "don david syrah tinto": "d12", "cordero con piel de lobo cabernet sauvignon": "d12", "santa julia chenin dulce": "d13", "cosecha tardia blanco": "d13", "don david torrontes": "d13", "alma mora syrah rose": "d14", "mumm": "d15", "baron b": "d15", "jagger sunrise": "b1", "la pulga": "b2", "el comandante": "r2", "fondo de bikini": "b4", "fernet con coca": "r3", "smirnoff + speed": "d05", "absolut + speed": "d05", "gin tonic": "r4", "garibaldi": "d21", "cuba libre": "d20", "caipirinha / caipiroska": "d11", "negroni": "d22", "mojito cubano / virgin": "d23", "tom collins": "d11", "aperol spritz": "d24", "daikiri frozen / virgin": "d16", "sex on the beach / virgin": "d16", "pina colada frozen / virgin": "d19", "limonada tradicional": "d02", "limonada frutos rojos / maracuya": "d16", "limonada menta y jengibre": "d23", "tequila jose cuervo blanco / dorado": "d18", "johnnie walker red label": "d18", "jack daniel’s black / honey": "d18", "j&b": "d18", "jameson": "d18", "gordon’s": "d11", "bombay": "d11", "beefeater": "d11", "tanqueray": "d11", "johnnie walker black label": "d18", "copa de vino": "d12", "copa de champagne": "d15", "fuego tropical": "d16", "tiramisu shot": "d18", "mordida azteca": "d21"};
+const PARECIDAS=[[/^rabas/,'p1'],[/^bastones/,'p2'],[/^bunuelos/,'p3'],[/muzza.*pintas/,'f07'],[/^jagger al plato/,'f02'],[/anomalia|recarga/,'r6'],[/avistamiento|encuentro/,'r5'],[/sin sol/,'d07'],[/^agua/,'d01'],[/^coca/,'d03'],[/schweppes|^sprite/,'d04'],[/cynar/,'d20'],[/^caipi/,'d11'],[/daikiri/,'d16'],[/mojito/,'d23'],[/colada/,'d19'],[/sex on/,'d16'],[/^limonada/,'d16'],[/^jack/,'d18'],[/^tequila/,'d18']];
+const POR_CATEGORIA={"Promos": "f07", "Happy hour": "r6", "Sin alcohol": "d03", "Tiradas": "r6", "Los de siempre": "d11", "Medidas": "d18"};
+const foto=m=>{const n=norm(m.name).trim();return FOTOS[n]||PARECIDAS.find(f=>f[0].test(n))?.[1]||POR_CATEGORIA[m.category]};
+// Pedidos del local que el sistema todavía no tiene. Cuando se carguen allá, sacar de acá.
+const TEXTOS={"el comandante": "600 ml. Beefeater, jugo de arándanos, almíbar de frutos rojos, jugo de lima y tónica; frutos rojos congelados y rodaja de limón.", "la pulga": "400 ml. Vino Syrah, infusión de yerba mate, gaseosa lima-limón y jugo de lima; menta fresca y limón deshidratado.", "picada de mar · mediana": "Comen 2, pican 3. Rabas, cornalitos, mejillones a la provenzal, papas fritas, buñuelos de espinaca, bastoncitos de mozzarella, panes con dips de alioli y barbacoa.", "picada de mar · grande": "Comen 4, pican 5. Rabas, cornalitos, mejillones a la provenzal, papas fritas, buñuelos de espinaca, bastoncitos de mozzarella, panes con dips de alioli y barbacoa."};
+function ajustar(lista){
+  const out=lista.map(m=>{
+    const n={...m};
+    if(n.category==='Picadas'){
+      n.name=n.name.replace(/chica$/i,'mediana');
+      const come=/mediana$/i.test(n.name)?'Comen 2, pican 3. ':/grande$/i.test(n.name)?'Comen 4, pican 5. ':'';
+      if(come&&!/^Comen /.test(n.description||''))n.description=come+(n.description||'');
+    }
+    const t=TEXTOS[norm(n.name)];if(t)n.description=t;
+    if(n.category==='Los de siempre'||n.category==='Mocktails')n.description=(n.description||'').replace(/^430 ml/,'450 ml');
+    return n;
+  });
+  if(!out.some(m=>/^pollo grille/.test(norm(m.name)))){
+    let i=out.map(m=>m.category).lastIndexOf('Al plato');
+    out.splice(i<0?out.length:i+1,0,{category:'Al plato',name:'Pollo grillé al limón',price:20000,description:'Con ensalada de estación o fritas.'});
+  }
+  // Platitos va antes que Braseados
+  const platitos=out.filter(m=>m.category==='Platitos'),resto=out.filter(m=>m.category!=='Platitos');
+  const b=resto.findIndex(m=>m.category==='Braseados');resto.splice(b<0?0:b,0,...platitos);
+  return resto;
+}
 let data=[];const ink=el('i');
 const priced=m=>Number.isFinite(m.price)&&m.price>0;
 function render(){
@@ -87,6 +117,7 @@ function render(){
     for(const m of items){
       const it=el('div','item'),left=el('div');
       left.append(el('h3','',m.name));if(m.description)left.append(el('p','',m.description));
+      const f=foto(m);if(f){it.classList.add('foto');const im=el('img');im.src='photos/real-'+f+'.jpg';im.alt='';im.loading='lazy';it.append(im)}
       it.append(left,el('span','price',priced(m)?fmt(m.price):'Consultar'));
       sec.append(it);
     }
@@ -110,7 +141,7 @@ search.addEventListener('input',render);
 const API=['localhost','127.0.0.1'].includes(location.hostname)||location.hostname.startsWith('192.168.')?'http://'+location.hostname+':18100':'';
 const leer=u=>fetch(u,{signal:AbortSignal.timeout(6000)}).then(r=>{if(!r.ok)throw Error();return r.json()});
 leer(API+'/jagger/carta').then(d=>d.length?d:Promise.reject()).catch(()=>leer('menu.json')).then(d=>{
-  data=d.map(m=>({...m,category:({'Menú Kids':'Menú infantil','Mocktails':'Tragos sin alcohol'})[m.category]||m.category}));
+  data=ajustar(d).map(m=>({...m,category:({'Menú Kids':'Menú infantil','Mocktails':'Tragos sin alcohol'})[m.category]||m.category}));
   for(const c of new Set(data.map(m=>m.category))){const b=el('button','',c);b.type='button';b.onclick=()=>{search.value='';render();[...menu.querySelectorAll('section')].find(s=>s.dataset.cat===c).scrollIntoView()};tabs.append(b)}
   tabs.append(ink);render();mark();document.fonts?.ready.then(()=>{const b=tabs.querySelector('.active');if(b){ink.style.width=b.offsetWidth+'px';ink.style.translate=b.offsetLeft+'px 0'}});
 }).catch(()=>menu.replaceChildren(el('p','empty','No pudimos cargar la carta. Volvé a intentarlo.')));
