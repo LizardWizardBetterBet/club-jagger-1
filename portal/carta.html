@@ -135,6 +135,7 @@ function ajustar(lista){
   out.forEach(m=>{
     const k=norm(m.name);
     if(!(m.description||'').trim())m.description=DESCRIPCIONES.find(d=>d[0].test(k))?.[1]||'';
+    if(m.category==='Medidas')m.description='';
     if(/^(sin sol no hay corona|encuentro cercano)/.test(k)&&!/El Fruto/.test(m.description))m.description=(m.description+' De la cervecería artesanal El Fruto.').trim();
   });
   // orden: promos, platitos y despues el resto
