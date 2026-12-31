@@ -93,7 +93,8 @@ function ajustar(lista){
     n.name=n.name.replace(/\baioli\b/gi,'alioli').replace(/^lata schweppes$/i,'Schweppes').replace(/^lata stella 473 sin tacc$/i,'Stella 473 sin TACC');
     if(n.description)n.description=n.description.replace(/\baioli\b/gi,'alioli');
     if(n.name==='Mozzarella Especial')n.name='Especial';
-    if(n.category==='Sin alcohol'){n.name=n.name.replace(/\blata\b\s*/i,'');n.description=(n.description||'').replace(/\s*\blata\b\.?/i,'').trim()}
+    if(n.category==='Sin alcohol'){n.name=n.name.replace(/\blata\b\s*/i,'');n.description=(n.description||'').replace(/\s*\blata\b\.?/i,'').trim();
+      const k=norm(n.name);if(!n.description){if(/^(coca|sprite|schweppes)/.test(k))n.description='354 cc.';else if(/^speed$/.test(k))n.description='250 cc.'}}
     if(/sin tacc/.test(norm(n.name))&&n.category==='Pizzas'){n.name='Menú sin TACC';n.description='Consultar menú.';n.price=null}
     if(n.category==='Picadas'){
       n.name=n.name.replace(/chica$/i,'mediana');
