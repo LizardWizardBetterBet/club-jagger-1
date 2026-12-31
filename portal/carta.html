@@ -140,7 +140,9 @@ function ajustar(lista){
   });
   // orden: promos, platitos y despues el resto
   const de=c=>out.filter(m=>m.category===c);
-  return [...de('Promos'),...de('Platitos'),...out.filter(m=>m.category!=='Promos'&&m.category!=='Platitos')];
+  out.forEach(m=>{if(/^(clasicas|start me up)$/.test(norm(m.name)))m.category='Nuestras fritas'});
+  const primero=['Promos','Platitos','Nuestras fritas'];
+  return [...primero.flatMap(de),...out.filter(m=>!primero.includes(m.category))];
 }
 let data=[];const ink=el('i');
 const priced=m=>Number.isFinite(m.price)&&m.price>0;
