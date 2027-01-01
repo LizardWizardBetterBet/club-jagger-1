@@ -152,6 +152,7 @@ function ajustar(lista){
     if(/^(clasicas|start me up)$/.test(k))m.category='Nuestras fritas';
     // pedido: el pollo va a 20000 aunque el sistema diga otra cosa; para cambiarlo, tocar aca
     if(/^pollo grille/.test(k))m.price=20000;
+    if(/^bastones.*bunuelos/.test(k))m.price=25000;
     if(/^copa de helado/.test(k)&&!priced(m))m.price=10000;
     if(/^gin tonic lumpen/.test(k)){m.size='Copón';m.description='Tirado. Tónica + London Dry.'}
     if(m.category==='Mocktails')m.category='Tragos sin alcohol';
