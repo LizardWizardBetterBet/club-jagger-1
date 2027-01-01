@@ -123,6 +123,8 @@ function ajustar(lista){
     out=out.filter(m=>!suelto(m));
     if(!hay)agregar('Platitos',{name:'Bastones de muzzarella y buñuelos de espinaca',price:20000,description:'Bastones crocantes y buñuelos de espinaca y muzzarella, con barbacoa y alioli.'});
   }
+  // el gin tonic de Gordon's a veces llega cargado como happy hour: es de Los de siempre, como en la carta
+  out.forEach(m=>{if(norm(m.name)==='gin tonic'&&m.category==='Happy hour'){m.category='Los de siempre';m.size='450 ml';m.description='Gordon\u2019s con tónica, en copón. Consultar sabores disponibles.'}});
   // happy hour: el sistema lo trae repartido y repetido; queda una sola seccion
   const esHH=m=>m.category==='Happy hour'||/happy hour/i.test(m.name);
   const HH=[[/sin sol/,'Sin sol no hay corona (rubia)'],[/avistamiento/,'Avistamientos (IPA)'],[/encuentro/,'Encuentro cercano (APA)'],[/anomalia/,'Anomalía calculada (roja)'],[/gin/,'Gin Tonic tirado']];
@@ -149,9 +151,7 @@ function ajustar(lista){
     const k=norm(m.name);
     if(/^(clasicas|start me up)$/.test(k))m.category='Nuestras fritas';
     if(/^copa de helado/.test(k)&&!priced(m))m.price=10000;
-    // el jefe: estos gin no son medida, son gin tonic (copon de 600, Gordon's en vaso de 450)
-    if(m.category==='Medidas'&&/^(beefeater|tanqueray|bombay|gordon)/.test(k)){m.category='Gin Tonic';m.size=/^gordon/.test(k)?'450 ml':'600 ml';m.description=/^gordon/.test(k)?'Vaso.':'Copón.'}
-    if(/^gin tonic lumpen/.test(k)){m.category='Gin Tonic';m.size='Copón';m.description='Tirado. Tónica + London Dry.'}
+    if(/^gin tonic lumpen/.test(k)){m.size='Copón';m.description='Tirado. Tónica + London Dry.'}
     if(m.category==='Mocktails')m.category='Tragos sin alcohol';
     if(m.category==='Menú Kids')m.category='Menú infantil';
     // la medida va en la columna del precio, como en la carta impresa
@@ -168,14 +168,18 @@ function ajustar(lista){
   });
   const pos=m=>{const i=ORDEN.indexOf(m.category);return i<0?ORDEN.length:i};
   const grupo=m=>{const g=GRUPOS[m.category];if(!g)return 0;const i=g.findIndex(x=>x[1].test(norm(m.name)));return i<0?g.length:i};
-  return out.sort((a,b)=>pos(a)-pos(b)||grupo(a)-grupo(b));
+  const fila=m=>{const o=EN_CARTA[m.category];if(!o)return 0;const i=o.findIndex(re=>re.test(norm(m.name)));return i<0?o.length:i};
+  return out.sort((a,b)=>pos(a)-pos(b)||grupo(a)-grupo(b)||fila(a)-fila(b));
 }
-const ORDEN=['Promos','Platitos','Braseados','Hamburguesas','Pizzas','Panchos','Picadas','Nuestras fritas','Al plato','Postres','Menú sin TACC','Menú infantil','Happy hour','Cervezas','Tiradas','Bebidas de autor','Los de siempre','Tragos sin alcohol','Medidas','Gin Tonic','Medidas de autor','Vinos y espumantes','Sin alcohol'];
-const TITULOS={'Braseados':'Nuestros braseados','Hamburguesas':'Nuestras hamburguesas','Pizzas':'Nuestras pizzas','Panchos':'Nuestros panchos','Picadas':'Nuestras picadas','Tiradas':'Tiradas · El Fruto','Tragos sin alcohol':'Mocktails','Sin alcohol':'Bebidas sin alcohol'};
-const GRUPOS={'Medidas':[['Tequila',/tequila/],['Whisky',/johnnie|jack|j&b|jameson/],['Otras',/./]],'Vinos y espumantes':[['Tintos',/malbec|cabernet|tinto/],['Blancos',/chenin|cosecha|torrontes|blanco/],['Rosados',/rose/],['Espumantes',/mumm|baron/]]};
+// orden de los renglones segun la carta impresa
+const EN_CARTA={'Los de siempre':[/^fernet/,/^smirnoff/,/^absolut/,/^gin tonic/,/^garibaldi/,/^cuba/,/^caipirinha/,/^caipiroska/,/^negroni/,/^mojito/,/^tom collins/,/^aperol/,/^daikiri/,/^sex/,/^pina/],
+  'Medidas':[/blanco/,/dorado/,/red label/,/black label/,/^jack/,/^j&b/,/^jameson/,/^gordon/,/^bombay/,/^beefeater/,/^tanqueray/]};
+const ORDEN=['Promos','Platitos','Braseados','Hamburguesas','Pizzas','Panchos','Picadas','Nuestras fritas','Al plato','Postres','Menú sin TACC','Menú infantil','Happy hour','Cervezas','Tiradas','Bebidas de autor','Los de siempre','Tragos sin alcohol','Medidas','Medidas de autor','Vinos y espumantes','Sin alcohol'];
+const TITULOS={'Braseados':'Nuestros braseados','Hamburguesas':'Nuestras hamburguesas','Pizzas':'Nuestras pizzas','Panchos':'Nuestros panchos','Picadas':'Nuestras picadas','Tiradas':'Tiradas · El Fruto / Lumpen','Tragos sin alcohol':'Mocktails','Sin alcohol':'Bebidas sin alcohol'};
+const GRUPOS={'Medidas':[['Tequila',/tequila/],['Whisky',/johnnie|jack|j&b|jameson/],['Gin',/beefeater|tanqueray|bombay|gordon/],['Otras',/./]],'Vinos y espumantes':[['Tintos',/malbec|cabernet|tinto/],['Blancos',/chenin|cosecha|torrontes|blanco/],['Rosados',/rose/],['Espumantes',/mumm|baron/]]};
 const CAMILA='Head bartender Camila C. Torres';
 const SUBTITULOS={'Happy hour':'Todos los días de 19 a 20:30 h','Bebidas de autor':CAMILA,'Los de siempre':CAMILA,'Medidas':CAMILA,'Medidas de autor':'Rondas de 4 chupitos'};
-const NOTAS={'Los de siempre':'*Virgin: versión sin alcohol, al mismo precio. Adicional: jarabe artesanal a elección, modifica el valor de la bebida.','Gin Tonic':'Consultá los sabores de fruta disponibles.'};
+const NOTAS={'Los de siempre':'*Virgin: versión sin alcohol, al mismo precio. Adicional: jarabe artesanal a elección, modifica el valor de la bebida.'};
 const TIRADAS=[[/sin sol/,'sinsol','Alcohol 4 % · amargor bajo.'],[/avistamiento/,'avistamientos','Alcohol 5,7 % · amargor alto.'],[/encuentro/,'encuentro','Alcohol 5,4 % · amargor medio.'],[/anomalia/,'anomalia','Alcohol 4 % · amargor bajo.']];
 const banda=m=>m.category==='Tiradas'?TIRADAS.find(x=>x[0].test(norm(m.name)))?.[1]:/^gin tonic lumpen/.test(norm(m.name))?'lumpen':'';
 let data=[];const ink=el('i');
