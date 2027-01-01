@@ -10,14 +10,14 @@
 <meta property="og:description" content="Club Jagger, bar en Campana. Reservas y carta. Av. Mitre 1155.">
 <meta property="og:image" content="https://club-jagger.ivaneliaspalavecino.workers.dev/photos/local-vereda.jpg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500&display=swap">
 <style>
 /* Calcada de la carta impresa del local: fondo negro, logo, títulos espaciados, nombre y precio en serif */
 *{box-sizing:border-box}
 :root{--lat:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));--arriba:env(safe-area-inset-top,0px);--abajo:max(14px,env(safe-area-inset-bottom))}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:dark;background:#121110}
 :focus-visible{outline:2px solid #f2eee6;outline-offset:2px}
-body{margin:0;background:#121110;color:#f2eee6;font:300 14px/1.5 Poppins,system-ui,sans-serif;padding-bottom:calc(var(--abajo) + 30px)}
+body{margin:0;background:#121110 url(photos/fondo.jpg) top center/720px auto repeat-y;color:#ece3d3;font:300 14px/1.5 Poppins,system-ui,sans-serif;padding-bottom:calc(var(--abajo) + 30px)}
 header{position:relative;height:calc(250px + var(--arriba));display:flex;align-items:center;justify-content:center;overflow:hidden}
 header .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 35%}
 header::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,17,16,.35),rgba(18,17,16,.55) 55%,#121110)}
@@ -34,19 +34,25 @@ nav{position:sticky;top:0;z-index:5;background:#121110;border-bottom:1px solid #
 .find input:focus{border-color:#f2eee6}
 main{max-width:720px;margin:0 auto;padding:0 var(--lat)}
 section{padding-top:36px;scroll-margin-top:calc(var(--arriba) + 46px)}
-h2{display:flex;align-items:center;gap:14px;margin:0 0 10px;font:600 19px/1.25 "EB Garamond",serif;letter-spacing:.28em;text-transform:uppercase}
-h2::after{content:"";flex:1;min-width:20px;height:1px;background:#6d675d}
+h2{display:flex;align-items:center;justify-content:center;text-align:center;gap:12px;margin:0 0 12px;font:600 18px/1.3 Cinzel,serif;letter-spacing:.24em;text-transform:uppercase}
+h2::before,h2::after{content:"";flex:1;min-width:16px;height:1px;background:linear-gradient(90deg,transparent,#a99c85)}
+h2::after{transform:scaleX(-1)}
 .item{display:grid;grid-template-columns:1fr auto;column-gap:16px;align-content:center;min-height:48px;margin:0 -12px 2px;padding:9px 12px}
 .item.foto{grid-template-columns:72px 1fr auto;align-content:start;column-gap:14px;margin-bottom:8px}
 .item.foto img{width:72px;height:72px;object-fit:cover;border-radius:6px}
-.horario{margin:0 0 10px;color:#c4beb3;letter-spacing:.04em}
-.item h3{margin:0;overflow-wrap:anywhere;font:600 16px/1.3 "EB Garamond",serif;letter-spacing:.04em;text-transform:uppercase}
-.item .price{font:600 16px/1.3 "EB Garamond",serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.horario{margin:-4px 0 14px;text-align:center;color:#c4beb3;font:500 11px/1.6 Cinzel,serif;letter-spacing:.2em;text-transform:uppercase}
+.item{border-bottom:1px solid rgba(169,156,133,.22)}
+.item .price small{display:block;margin-top:3px;font:400 12px/1.3 "EB Garamond",serif;color:#c4beb3}
+h4{margin:20px 0 4px;font:600 13px/1.4 Cinzel,serif;letter-spacing:.3em;text-transform:uppercase;color:#d9cdb6}
+.nota{margin:14px 0 0;text-align:center;font:italic 500 13px/1.5 "EB Garamond",serif;color:#b9b1a2}
+.item img.banda{grid-column:1/-1;width:100%;height:auto;border-radius:4px;margin-bottom:8px}
+.item h3{margin:0;overflow-wrap:anywhere;font:600 14.5px/1.35 Cinzel,serif;letter-spacing:.04em;text-transform:uppercase}
+.item .price{text-align:right;font:600 16px/1.3 "EB Garamond",serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .item p{margin:3px 0 0;color:#c4beb3;max-width:46ch}
 figure{margin:32px calc(0px - var(--lat)) 0}
 figure img{display:block;width:100%;height:auto}
 
-@media(max-width:380px){h2{font-size:17px;letter-spacing:.2em}}
+@media(max-width:380px){h2{font-size:15.5px;letter-spacing:.16em}}
 @media(min-width:720px){
   header{height:calc(320px + var(--arriba))}
   header .logo{width:250px}
@@ -54,7 +60,8 @@ figure img{display:block;width:100%;height:auto}
   figure img{border-radius:6px}
   section{padding-top:44px}
   h2{font-size:21px}
-  .item h3,.item .price{font-size:17px}
+  .item h3{font-size:16px}
+  .item .price{font-size:17px}
   .item p{font-size:14.5px;max-width:58ch}
 }
 .empty{color:#a39d92;padding:40px 0;text-align:center}
@@ -80,7 +87,7 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const PHOTOS={'Hamburguesas':['photos/banner-frente.jpg','tall'],'Picadas':['photos/banner-picada-mesa.jpg','tall'],'Happy hour':['photos/banner-pintas.jpg','tall'],'Vinos y espumantes':['photos/banner-tragos.jpg','tall'],'Bebidas de autor':['photos/carta-autor.jpg','tall'],'Los de siempre':['photos/banner-brindis.jpg','tall']};
 // fotos por nombre, porque la lista puede venir del sistema del local
-const FOTOS={"coca-cola": "n1", "coca-cola zero": "n2", "sprite": "n3", "sprite zero": "n4", "start me up": "f17", "clasicas": "f18", "rabas": "p1", "bastones de muzzarella": "p2", "bunuelos de espinaca y muzzarella": "p3", "gimme shelter": "f01", "midnight rambler": "f02", "brown sugar": "f03", "bitch": "f04", "wild horses": "f05", "dead flowers": "f06", "mozzarella": "f07", "mozzarella especial": "f08", "miss you": "f09", "beast of burden": "f10", "jagger": "f11", "napolitana": "f12", "(i can’t get no) satisfaction": "f13", "the last time": "f14", "picada caliente · mediana": "f15", "picada caliente · grande": "f15", "picada de mar · mediana": "f16", "picada de mar · grande": "f16", "sympathy for the devil": "f19", "ruby tuesday": "f20", "pollo grille al limon": "po1", "angie": "f21", "flan con dulce de leche y crema": "f22", "little queenie": "f23", "milanesa de ternera": "f24", "agua sin gas / con gas": "d01", "agua saborizada": "d02", "coca-cola / zero": "n1", "sprite / zero": "n3", "speed": "n6", "corona": "bt1", "patagonia 24/7": "bt2", "patagonia amber": "bt3", "patagonia lager del sur": "bt4", "sin sol no hay corona": "d07", "avistamientos": "r5", "encuentro cercano": "r5", "anomalia calculada": "r6", "gin tonic lumpen": "r4", "cordero con piel de lobo malbec": "w1", "don david syrah tinto": "w3", "cordero con piel de lobo cabernet sauvignon": "w2", "santa julia chenin dulce": "w5", "cosecha tardia blanco": "w6", "don david torrontes": "w4", "alma mora syrah rose": "w7", "mumm": "w8", "baron b": "w9", "jagger sunrise": "b1", "la pulga": "b2", "el comandante": "r2", "fondo de bikini": "b4", "fernet con coca": "r3", "smirnoff + speed": "d05", "absolut + speed": "d05", "gin tonic": "r4", "garibaldi": "d21", "cuba libre": "d20", "caipirinha / caipiroska": "d11", "negroni": "d22", "mojito cubano / virgin": "d23", "tom collins": "d11", "aperol spritz": "d24", "daikiri frozen / virgin": "d16", "sex on the beach / virgin": "d16", "pina colada frozen / virgin": "d19", "limonada tradicional": "d02", "limonada frutos rojos / maracuya": "d16", "limonada menta y jengibre": "d23", "tequila jose cuervo blanco / dorado": "m2", "johnnie walker red label": "m3", "jack daniel’s black / honey": "m5", "j&b": "m6", "jameson": "m7", "gordon’s": "m8", "bombay": "m9", "beefeater": "m10", "tanqueray": "m11", "johnnie walker black label": "m4", "copa de vino": "d12", "copa de champagne": "d15", "fuego tropical": "d16", "tiramisu shot": "d18", "mordida azteca": "d21", "bastones de muzzarella y bunuelos de espinaca": "p23", "jagger al plato": "jp", "especial": "f08", "copa de helado": "he", "schweppes": "n5", "stella 473 sin tacc": "st", "gin tonic tirado": "r4", "tequila jose cuervo blanco": "m1", "tequila jose cuervo dorado": "m2", "jack daniel’s": "m5", "jack daniel's": "m5", "gordon's": "m8", "medida de fernet con botella 500 ml": "m12", "cynar con levite de pomelo": "m13", "stella sin tacc": "st", "opciones sin tacc": "sg"};
+const FOTOS={"coca-cola": "q1", "coca-cola zero": "q2", "sprite": "q3", "sprite zero": "q4", "start me up": "f17", "clasicas": "f18", "rabas": "p1", "bastones de muzzarella": "p2", "bunuelos de espinaca y muzzarella": "p3", "gimme shelter": "f01", "midnight rambler": "f02", "brown sugar": "f03", "bitch": "f04", "wild horses": "f05", "dead flowers": "f06", "mozzarella": "f07", "mozzarella especial": "f08", "miss you": "f09", "beast of burden": "f10", "jagger": "f11", "napolitana": "f12", "(i can’t get no) satisfaction": "f13", "the last time": "f14", "picada caliente · mediana": "f15", "picada caliente · grande": "f15", "picada de mar · mediana": "f16", "picada de mar · grande": "f16", "sympathy for the devil": "f19", "ruby tuesday": "f20", "pollo grille al limon": "po1", "angie": "f21", "flan con dulce de leche y crema": "f22", "little queenie": "f23", "milanesa de ternera": "f24", "agua sin gas / con gas": "d01", "agua saborizada": "d02", "coca-cola / zero": "q1", "sprite / zero": "q3", "speed": "n6", "corona": "bt1", "patagonia 24/7": "bt2", "patagonia amber": "bt3", "patagonia lager del sur": "bt4", "sin sol no hay corona": "d07", "avistamientos": "r5", "encuentro cercano": "r5", "anomalia calculada": "r6", "gin tonic lumpen": "r4", "cordero con piel de lobo malbec": "w1", "don david syrah tinto": "w3", "cordero con piel de lobo cabernet sauvignon": "w2", "santa julia chenin dulce": "w5", "cosecha tardia blanco": "w6", "don david torrontes": "w4", "alma mora syrah rose": "w7", "mumm": "w8", "baron b": "w9", "jagger sunrise": "b1", "la pulga": "b2", "el comandante": "r2", "fondo de bikini": "b4", "fernet con coca": "r3", "smirnoff + speed": "d05", "absolut + speed": "d05", "gin tonic": "r4", "garibaldi": "d21", "cuba libre": "d20", "caipirinha / caipiroska": "d11", "negroni": "d22", "mojito cubano / virgin": "d23", "tom collins": "d11", "aperol spritz": "d24", "daikiri frozen / virgin": "d16", "sex on the beach / virgin": "d16", "pina colada frozen / virgin": "d19", "limonada tradicional": "d02", "limonada frutos rojos / maracuya": "d16", "limonada menta y jengibre": "d23", "tequila jose cuervo blanco / dorado": "m2", "johnnie walker red label": "m3", "jack daniel’s black / honey": "m5", "j&b": "m6", "jameson": "m7", "gordon’s": "m8", "bombay": "m9", "beefeater": "m10", "tanqueray": "m11", "johnnie walker black label": "m4", "copa de vino": "d12", "copa de champagne": "d15", "fuego tropical": "d16", "tiramisu shot": "d18", "mordida azteca": "d21", "bastones de muzzarella y bunuelos de espinaca": "p23", "jagger al plato": "jp", "especial": "f08", "copa de helado": "he", "schweppes": "n5", "stella 473 sin tacc": "st", "gin tonic tirado": "r4", "tequila jose cuervo blanco": "m1", "tequila jose cuervo dorado": "m2", "jack daniel’s": "m5", "jack daniel's": "m5", "gordon's": "m8", "medida de fernet con botella 500 ml": "m12", "cynar con levite de pomelo": "m13", "stella sin tacc": "st", "opciones sin tacc": "sg"};
 const PARECIDAS=[[/^rabas/,'p1'],[/^bastones/,'p2'],[/^bunuelos/,'p3'],[/muzza.*pintas/,'f07'],[/^jagger al plato/,'f02'],[/anomalia|recarga/,'r6'],[/avistamiento|encuentro/,'r5'],[/sin sol/,'d07'],[/^agua/,'d01'],[/^coca/,'d03'],[/schweppes|^sprite/,'d04'],[/cynar/,'d20'],[/^caipi/,'d11'],[/daikiri/,'d16'],[/mojito/,'d23'],[/colada/,'d19'],[/sex on/,'d16'],[/^limonada/,'d16'],[/^jack/,'d18'],[/^tequila/,'d18']];
 const POR_CATEGORIA={"Promos": "f07", "Happy hour": "r6", "Sin alcohol": "d03", "Tiradas": "r6", "Los de siempre": "d11", "Medidas": "d18"};
 const foto=m=>{const n=norm(m.name).trim();return FOTOS[n]||PARECIDAS.find(f=>f[0].test(n))?.[1]||POR_CATEGORIA[m.category]};
@@ -95,7 +102,7 @@ function ajustar(lista){
     if(n.description)n.description=n.description.replace(/\baioli\b/gi,'alioli');
     if(n.name==='Mozzarella Especial')n.name='Especial';
     if(n.category==='Sin alcohol'){n.name=n.name.replace(/\blata\b\s*/i,'');n.description=(n.description||'').replace(/\s*\blata\b\.?/i,'').trim();
-      const k=norm(n.name);if(!n.description){if(/^(coca|sprite|schweppes)/.test(k))n.description='354 cc.';else if(/^speed$/.test(k))n.description='250 cc.'}}
+      const k=norm(n.name);if(/^(coca|sprite)/.test(k))n.description='Botellita.';else if(!n.description){if(/^schweppes/.test(k))n.description='354 cc.';else if(/^speed$/.test(k))n.description='250 cc.'}}
     if(n.name==='Stella sin TACC')n.description='473 cc.';
     if(n.category==='Picadas'){
       n.name=n.name.replace(/chica$/i,'mediana');
@@ -108,7 +115,7 @@ function ajustar(lista){
   });
   const agregar=(cat,item)=>{const i=out.map(m=>m.category).lastIndexOf(cat);out.splice(i<0?out.length:i+1,0,{category:cat,...item})};
   if(!out.some(m=>/^pollo grille/.test(norm(m.name))))agregar('Al plato',{name:'Pollo grillé al limón',price:20000,description:'Con ensalada de estación o fritas.'});
-  if(!out.some(m=>/^copa de helado/.test(norm(m.name))))agregar('Postres',{name:'Copa de helado',price:null,description:'Helado de crema americana con salsa de chocolate y frutillas.'});
+  if(!out.some(m=>/^copa de helado/.test(norm(m.name))))agregar('Postres',{name:'Copa de helado',price:10000,description:'Helado de crema americana con salsa de chocolate y frutillas.'});
   // bastones y bunuelos van juntos
   const suelto=m=>m.category==='Platitos'&&/^(bastones|bunuelos)/.test(norm(m.name))&&!/bastones.*bunuelos/.test(norm(m.name));
   if(out.some(suelto)){
@@ -138,12 +145,39 @@ function ajustar(lista){
     if(m.category==='Medidas')m.description='';
     if(/^(sin sol no hay corona|encuentro cercano)/.test(k)&&!/El Fruto/.test(m.description))m.description=(m.description+' De la cervecería artesanal El Fruto.').trim();
   });
-  // orden: promos, platitos y despues el resto
-  const de=c=>out.filter(m=>m.category===c);
-  out.forEach(m=>{if(/^(clasicas|start me up)$/.test(norm(m.name)))m.category='Nuestras fritas'});
-  const primero=['Promos','Platitos','Nuestras fritas'];
-  return [...primero.flatMap(de),...out.filter(m=>!primero.includes(m.category))];
+  out.forEach(m=>{
+    const k=norm(m.name);
+    if(/^(clasicas|start me up)$/.test(k))m.category='Nuestras fritas';
+    if(/^copa de helado/.test(k)&&!priced(m))m.price=10000;
+    // el jefe: estos gin no son medida, son gin tonic (copon de 600, Gordon's en vaso de 450)
+    if(m.category==='Medidas'&&/^(beefeater|tanqueray|bombay|gordon)/.test(k)){m.category='Gin Tonic';m.size=/^gordon/.test(k)?'450 ml':'600 ml';m.description=/^gordon/.test(k)?'Vaso.':'Copón.'}
+    if(/^gin tonic lumpen/.test(k)){m.category='Gin Tonic';m.size='Copón';m.description='Tirado. Tónica + London Dry.'}
+    if(m.category==='Mocktails')m.category='Tragos sin alcohol';
+    if(m.category==='Menú Kids')m.category='Menú infantil';
+    // la medida va en la columna del precio, como en la carta impresa
+    const t=(m.description||'').match(/^(\d+ ?(ml|cc))\b\.?\s*/i);
+    if(t){m.size=t[1];m.description=m.description.slice(t[0].length)}
+    else if(/^botellita\.?$/i.test(m.description||'')){m.size='Botellita';m.description=''}
+    if(/^copa de (vino|champagne)/.test(k))m.size='150 ml';
+    if(m.category==='Medidas de autor')m.description=(m.description||'').replace(/^ronda de 4 chupitos[^.]*\.\s*/i,'');
+    if(!m.size&&m.category==='Medidas')m.size=/fernet/.test(k)?'':'60 ml';
+    if(!m.size&&m.category==='Medidas de autor')m.size='90 ml';
+    if(!m.size&&m.category==='Vinos y espumantes')m.size='750 ml';
+    const a=m.category==='Tiradas'&&TIRADAS.find(x=>x[0].test(k));
+    if(a&&!/Alcohol/.test(m.description))m.description=(m.description+' '+a[2]).trim();
+  });
+  const pos=m=>{const i=ORDEN.indexOf(m.category);return i<0?ORDEN.length:i};
+  const grupo=m=>{const g=GRUPOS[m.category];if(!g)return 0;const i=g.findIndex(x=>x[1].test(norm(m.name)));return i<0?g.length:i};
+  return out.sort((a,b)=>pos(a)-pos(b)||grupo(a)-grupo(b));
 }
+const ORDEN=['Promos','Platitos','Braseados','Hamburguesas','Pizzas','Panchos','Picadas','Nuestras fritas','Al plato','Postres','Menú sin TACC','Menú infantil','Happy hour','Cervezas','Tiradas','Bebidas de autor','Los de siempre','Tragos sin alcohol','Medidas','Gin Tonic','Medidas de autor','Vinos y espumantes','Sin alcohol'];
+const TITULOS={'Braseados':'Nuestros braseados','Hamburguesas':'Nuestras hamburguesas','Pizzas':'Nuestras pizzas','Panchos':'Nuestros panchos','Picadas':'Nuestras picadas','Tiradas':'Tiradas · El Fruto','Tragos sin alcohol':'Mocktails','Sin alcohol':'Bebidas sin alcohol'};
+const GRUPOS={'Medidas':[['Tequila',/tequila/],['Whisky',/johnnie|jack|j&b|jameson/],['Otras',/./]],'Vinos y espumantes':[['Tintos',/malbec|cabernet|tinto/],['Blancos',/chenin|cosecha|torrontes|blanco/],['Rosados',/rose/],['Espumantes',/mumm|baron/]]};
+const CAMILA='Head bartender Camila C. Torres';
+const SUBTITULOS={'Happy hour':'Todos los días de 19 a 20:30 h','Bebidas de autor':CAMILA,'Los de siempre':CAMILA,'Medidas':CAMILA,'Medidas de autor':'Rondas de 4 chupitos'};
+const NOTAS={'Los de siempre':'*Virgin: versión sin alcohol, al mismo precio. Adicional: jarabe artesanal a elección, modifica el valor de la bebida.','Gin Tonic':'Consultá los sabores de fruta disponibles.'};
+const TIRADAS=[[/sin sol/,'sinsol','Alcohol 4 % · amargor bajo.'],[/avistamiento/,'avistamientos','Alcohol 5,7 % · amargor alto.'],[/encuentro/,'encuentro','Alcohol 5,4 % · amargor medio.'],[/anomalia/,'anomalia','Alcohol 4 % · amargor bajo.']];
+const banda=m=>m.category==='Tiradas'?TIRADAS.find(x=>x[0].test(norm(m.name)))?.[1]:/^gin tonic lumpen/.test(norm(m.name))?'lumpen':'';
 let data=[];const ink=el('i');
 const priced=m=>Number.isFinite(m.price)&&m.price>0;
 function render(){
@@ -151,15 +185,20 @@ function render(){
   const q=norm(search.value.trim()),groups=new Map();
   data.forEach(m=>{if(q&&!norm(m.name+' '+(m.description||'')+' '+m.category).includes(q))return;(groups.get(m.category)||groups.set(m.category,[]).get(m.category)).push(m)});
   for(const [category,items] of groups){
-    const sec=el('section');sec.dataset.cat=category;sec.append(el('h2','',category));
-    if(category==='Happy hour')sec.append(el('p','horario','De 19 a 20 h'));
+    const sec=el('section');sec.dataset.cat=category;sec.append(el('h2','',TITULOS[category]||category));
+    if(SUBTITULOS[category])sec.append(el('p','horario',SUBTITULOS[category]));
+    let sub='';
     for(const m of items){
+      const g=GRUPOS[category]?.find(x=>x[1].test(norm(m.name)))?.[0];
+      if(g&&g!==sub){sub=g;sec.append(el('h4','',g))}
       const it=el('div','item'),left=el('div');
       left.append(el('h3','',m.name));if(m.description)left.append(el('p','',m.description));
-      const f=foto(m);if(f){it.classList.add('foto');const im=el('img');im.src='photos/real-'+f+'.jpg';im.alt='';im.loading='lazy';it.append(im)}
-      it.append(left,el('span','price',m.sinPrecio?'':priced(m)?fmt(m.price):'Consultar'));
+      const b=banda(m),f=!b&&foto(m);if(b){const im=el('img','banda');im.src='photos/fruto-'+b+'.jpg';im.alt='';im.loading='lazy';it.append(im)}if(f){it.classList.add('foto');const im=el('img');im.src='photos/real-'+f+'.jpg';im.alt='';im.loading='lazy';it.append(im)}
+      const pr=el('span','price',m.sinPrecio?'':priced(m)?fmt(m.price):'Consultar');if(m.size)pr.append(el('small','',m.size));
+      it.append(left,pr);
       sec.append(it);
     }
+    if(!q&&NOTAS[category])sec.append(el('p','nota',NOTAS[category]));
     if(!q&&PHOTOS[category]){const f=el('figure',PHOTOS[category][1]),im=el('img');im.src=PHOTOS[category][0];im.alt='';im.loading='lazy';f.append(im);sec.append(f)}
     menu.append(sec);
   }
@@ -180,7 +219,7 @@ search.addEventListener('input',render);
 const API=['localhost','127.0.0.1'].includes(location.hostname)||location.hostname.startsWith('192.168.')?'http://'+location.hostname+':18100':'';
 const leer=u=>fetch(u,{signal:AbortSignal.timeout(6000)}).then(r=>{if(!r.ok)throw Error();return r.json()});
 leer(API+'/jagger/carta').then(d=>d.length?d:Promise.reject()).catch(()=>leer('menu.json')).then(d=>{
-  data=ajustar(d).map(m=>({...m,category:({'Menú Kids':'Menú infantil','Mocktails':'Tragos sin alcohol'})[m.category]||m.category}));
+  data=ajustar(d);
   for(const c of new Set(data.map(m=>m.category))){const b=el('button','',c);b.type='button';b.onclick=()=>{search.value='';render();[...menu.querySelectorAll('section')].find(s=>s.dataset.cat===c).scrollIntoView()};tabs.append(b)}
   tabs.append(ink);render();mark();document.fonts?.ready.then(()=>{const b=tabs.querySelector('.active');if(b){ink.style.width=b.offsetWidth+'px';ink.style.translate=b.offsetLeft+'px 0'}});
 }).catch(()=>menu.replaceChildren(el('p','empty','No pudimos cargar la carta. Volvé a intentarlo.')));
